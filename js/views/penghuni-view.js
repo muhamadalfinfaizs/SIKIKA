@@ -1,10 +1,20 @@
 /**
  * VIEW MENU 3: DATA PENGHUNI & FILTER/PENCARIAN [US-04 & US-07] — KOST IKA
- * Merender daftar identitas penghuni, filter status kamar, dan pencarian instan.
+ * Merender tabel komposit 5 kolom (Stitch Precision Metric) untuk direktori identitas penghuni.
  */
 
 import { state } from "../core/state.js";
 import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js";
+
+function getInitials(name) {
+  const parts = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "PK";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 export function renderPenghuniView() {
   const tbody = document.getElementById("tbody-penghuni");
@@ -28,9 +38,9 @@ export function renderPenghuniView() {
         ? emptyRooms
             .map(
               (r) =>
-                `<span class="px-2.5 py-1 rounded-md bg-white border border-emerald-300 text-emerald-800 font-medium">${escapeHtml(
+                `<span class="font-mono-data px-2.5 py-1 rounded-md bg-white border border-emerald-300 text-emerald-800 font-semibold text-[11px]">${escapeHtml(
                   r.nomor_kamar
-                )} (${formatRupiah(r.harga_sewa)})</span>`
+                )} &bull; ${formatRupiah(r.harga_sewa)}</span>`
             )
             .join("")
         : `<span class="text-emerald-700">Seluruh 12 kamar saat ini sedang Terisi.</span>`;
@@ -70,7 +80,7 @@ export function renderPenghuniView() {
   if (filteredPenghuni.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="8" class="py-8 px-4 text-center text-xs text-slate-500">
+        <td colspan="5" class="py-10 px-6 text-center text-xs text-slate-500">
           Tidak ada data penghuni yang cocok dengan filter atau pencarian saat ini.
         </td>
       </tr>
@@ -83,57 +93,90 @@ export function renderPenghuniView() {
       const kamar = p.kamar_id ? kamarMap.get(p.kamar_id) : null;
       const isAktif = p.status_penghuni === "Aktif" && kamar;
       const ev = isAktif ? evaluasiJatuhTempo(kamar.tgl_akhir_sewa) : null;
+      const initials = getInitials(p.nama_lengkap);
 
       const statusBadge = isAktif
-        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">Aktif Menghuni</span>`
-        : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">Nonaktif/Checkout</span>`;
+        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Aktif Menghuni
+           </span>`
+        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Nonaktif / Checkout
+           </span>`;
 
       const dueTag =
         isAktif && ev && ev.isJatuhTempo
-          ? `<div class="mt-1 inline-block px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-semibold tabular-nums">${escapeHtml(
-              ev.label
-            )}</div>`
+          ? `<div class="mt-1.5">
+               <span class="font-mono-data inline-block px-2 py-0.5 rounded bg-amber-200/90 border border-amber-300 text-amber-950 text-[10px] font-bold">
+                 Jatuh Tempo: ${escapeHtml(ev.label)}
+               </span>
+             </div>`
           : "";
 
       return `
-        <tr class="hover:bg-slate-50/80">
-          <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(p.nama_lengkap)}</td>
-          <td class="py-3 px-4 font-mono text-[11px] text-slate-600 tabular-nums">${escapeHtml(
-            p.nik
-          )}</td>
-          <td class="py-3 px-4 tabular-nums">${escapeHtml(p.no_whatsapp)}</td>
-          <td class="py-3 px-4">${escapeHtml(p.asal_kota)}</td>
-          <td class="py-3 px-4">${escapeHtml(p.kontak_darurat)}</td>
-          <td class="py-3 px-4">
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200/90 text-slate-700 font-display font-bold text-[11px] flex items-center justify-center shrink-0">
+                ${escapeHtml(initials)}
+              </div>
+              <div>
+                <div class="font-display font-bold text-slate-900 text-xs">${escapeHtml(
+                  p.nama_lengkap
+                )}</div>
+                <div class="font-mono-data text-[11px] text-slate-500 mt-0.5">NIK: ${escapeHtml(
+                  p.nik
+                )}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="font-mono-data font-semibold text-slate-800 text-xs">WA: ${escapeHtml(
+              p.no_whatsapp
+            )}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">
+              Asal: <span class="font-medium text-slate-700">${escapeHtml(
+                p.asal_kota
+              )}</span> &bull; Darurat: <span class="text-slate-600">${escapeHtml(
+        p.kontak_darurat
+      )}</span>
+            </div>
+          </td>
+          <td>
             ${
               kamar
-                ? `<div class="font-semibold text-slate-900">${escapeHtml(kamar.nomor_kamar)}</div>
-                   <div class="text-[11px] text-slate-500 tabular-nums">s.d. ${formatTanggal(
+                ? `<div class="font-display font-bold text-slate-900 text-xs">${escapeHtml(
+                    kamar.nomor_kamar
+                  )} <span class="font-sans font-normal text-[11px] text-slate-500">(${escapeHtml(
+                    kamar.tipe
+                  )})</span></div>
+                   <div class="font-mono-data text-[11px] text-slate-500 mt-0.5">Akhir Sewa: ${formatTanggal(
                      kamar.tgl_akhir_sewa
-                   )}</div>
-                   ${dueTag}`
-                : `<span class="text-slate-400">Belum menempati kamar</span>`
+                   )}</div>`
+                : `<span class="text-[11px] text-slate-400">Belum menempati unit kamar</span>`
             }
           </td>
-          <td class="py-3 px-4">${statusBadge}</td>
-          <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+          <td>
+            <div>${statusBadge}</div>
+            ${dueTag}
+          </td>
+          <td class="text-right whitespace-nowrap space-x-1.5">
             ${
               !isAktif
                 ? `<button type="button" data-action="assign-kamar-penghuni" data-penghuni-id="${escapeHtml(
                     p.id
-                  )}" class="rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-slate-800">Check-In Kamar</button>`
+                  )}" class="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 transition-colors">Check-In Kamar</button>`
                 : ""
             }
             <button type="button" data-action="edit-penghuni" data-penghuni-id="${escapeHtml(
               p.id
-            )}" class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">
+            )}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
               Edit
             </button>
             ${
               !isAktif
                 ? `<button type="button" data-action="hapus-penghuni" data-penghuni-id="${escapeHtml(
                     p.id
-                  )}" class="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-100">Hapus</button>`
+                  )}" class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 transition-colors">Hapus</button>`
                 : ""
             }
           </td>
@@ -168,4 +211,3 @@ export function resetFormPenghuni() {
   document.getElementById("form-penghuni-title").textContent = "Tambah Data Identitas Penghuni Baru";
   document.getElementById("btn-submit-penghuni").textContent = "Simpan Data Penghuni";
 }
-

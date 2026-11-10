@@ -1,6 +1,6 @@
 /**
  * VIEW MENU 1: DASBOR UTAMA [US-02, US-06, & FILTER US-07] — KOST IKA
- * Merender kartu metrik, panel peringatan jatuh tempo <= 7 hari, dan grid 12 kamar.
+ * Implementasi Sistem Desain Stitch "Precision Metric" untuk KPI, Peringatan, dan Grid 12 Kamar.
  */
 
 import { state } from "../core/state.js";
@@ -25,7 +25,7 @@ export function renderSidebarBadges() {
 
   if (badgeJatuhTempo) {
     if (dueRooms.length > 0) {
-      badgeJatuhTempo.textContent = `${dueRooms.length} Jatuh Tempo`;
+      badgeJatuhTempo.textContent = `${dueRooms.length} Due`;
       badgeJatuhTempo.classList.remove("hidden");
     } else {
       badgeJatuhTempo.classList.add("hidden");
@@ -57,40 +57,42 @@ export function renderDasborView() {
 
   if (kamarJatuhTempo.length > 0) {
     panelJatuhTempo.classList.remove("hidden");
-    countJatuhTempo.textContent = `${kamarJatuhTempo.length} Kamar Perlu Tindakan`;
+    countJatuhTempo.textContent = `${kamarJatuhTempo.length} Unit Perlu Tindakan`;
     listJatuhTempo.innerHTML = kamarJatuhTempo
       .map(({ kamar, evaluasi }) => {
         const badgeStyle = evaluasi.isLewat
           ? "bg-amber-500 text-slate-950 font-bold"
-          : "bg-amber-300 text-amber-950 font-semibold";
+          : "bg-amber-200/90 text-amber-950 border border-amber-300 font-semibold";
 
         return `
-          <div class="rounded-lg bg-white border border-amber-300 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-            <div class="space-y-0.5">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-slate-900">${escapeHtml(kamar.nomor_kamar)}</span>
-                <span class="px-2 py-0.5 rounded text-[11px] tabular-nums ${badgeStyle}">
-                  ${escapeHtml(evaluasi.label)}
-                </span>
+          <div class="rounded-lg bg-white border border-amber-200/90 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+            <div class="flex items-start gap-3">
+              <div class="font-mono-data px-2.5 py-1.5 rounded-md bg-amber-100/80 border border-amber-300/80 text-amber-950 font-bold text-xs shrink-0">
+                ${escapeHtml(kamar.nomor_kamar)}
               </div>
-              <div class="text-xs text-slate-700">
-                Penghuni: <strong class="font-semibold text-slate-900">${escapeHtml(
-                  kamar.penghuni_aktif_nama || "-"
-                )}</strong>
-              </div>
-              <div class="text-[11px] text-slate-500 tabular-nums">
-                Batas Akhir Sewa: ${formatTanggal(kamar.tgl_akhir_sewa)}
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold text-slate-900">${escapeHtml(
+                    kamar.penghuni_aktif_nama || "-"
+                  )}</span>
+                  <span class="font-mono-data px-2 py-0.5 rounded text-[10px] ${badgeStyle}">
+                    ${escapeHtml(evaluasi.label)}
+                  </span>
+                </div>
+                <div class="font-mono-data text-[11px] text-slate-500">
+                  Tenggat Akhir: ${formatTanggal(kamar.tgl_akhir_sewa)}
+                </div>
               </div>
             </div>
-            <div class="flex items-center gap-2 self-end sm:self-center">
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
               <button type="button" data-action="quick-perpanjang" data-kamar-id="${escapeHtml(
                 kamar.id
-              )}" class="px-2.5 py-1.5 rounded-md bg-slate-900 text-white text-[11px] font-medium hover:bg-slate-800">
+              )}" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 transition-colors">
                 Perpanjang
               </button>
               <button type="button" data-action="quick-checkout" data-kamar-id="${escapeHtml(
                 kamar.id
-              )}" class="px-2.5 py-1.5 rounded-md border border-rose-300 bg-rose-50 text-rose-700 text-[11px] font-medium hover:bg-rose-100">
+              )}" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-[11px] font-semibold hover:bg-rose-100 transition-colors">
                 Check-Out
               </button>
             </div>
@@ -135,8 +137,8 @@ export function renderDasborView() {
 
   if (filteredKamar.length === 0) {
     gridEl.innerHTML = `
-      <div class="col-span-full bg-white border border-slate-200 rounded-xl p-8 text-center text-xs text-slate-500">
-        Tidak ada kamar yang sesuai dengan kata kunci pencarian atau filter status yang dipilih.
+      <div class="col-span-full surface-card p-10 text-center text-xs text-slate-500">
+        Tidak ada unit kamar yang sesuai dengan kata kunci pencarian atau filter status yang dipilih.
       </div>
     `;
     return;
@@ -148,83 +150,110 @@ export function renderDasborView() {
       const ev = isTerisi ? evaluasiJatuhTempo(kamar.tgl_akhir_sewa) : null;
       const isDue = isTerisi && ev && ev.isJatuhTempo;
 
-      const cardBorderClass = !isTerisi
-        ? "room-card-kosong"
+      const topBarColor = !isTerisi
+        ? "bg-emerald-500"
         : isDue
-        ? "room-card-jatuh-tempo"
-        : "room-card-terisi";
+        ? "bg-amber-500"
+        : "bg-rose-500";
+
+      const cardSurfaceClass = isDue
+        ? "bg-white border border-amber-300 ring-1 ring-amber-200/60"
+        : "surface-card";
 
       const statusBadgeHtml = !isTerisi
-        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
-             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Kosong
+        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Kosong
            </span>`
-        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-300">
-             <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Terisi
+        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Terisi
            </span>`;
 
-      const dueWarningBadge = isDue
-        ? `<div class="mt-2 px-2.5 py-1 rounded-md bg-amber-300/90 border border-amber-500 text-amber-950 text-[11px] font-semibold flex items-center justify-between tabular-nums">
-             <span>Jatuh Tempo</span><span>${escapeHtml(ev.label)}</span>
-           </div>`
-        : "";
+      const wellBoxClass = !isTerisi
+        ? "bg-emerald-50/40 border border-emerald-100/90"
+        : isDue
+        ? "bg-amber-50/70 border border-amber-200/80"
+        : "bg-slate-50/90 border border-slate-200/70";
 
       return `
-        <article class="room-card bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between ${cardBorderClass}">
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h4 class="text-sm font-bold text-slate-900">${escapeHtml(kamar.nomor_kamar)}</h4>
-                <p class="text-[11px] text-slate-500">Lantai ${escapeHtml(kamar.lantai)} &bull; ${escapeHtml(
-        kamar.tipe
-      )}</p>
+        <article class="room-card rounded-xl overflow-hidden flex flex-col justify-between ${cardSurfaceClass}">
+          <div class="h-1 w-full ${topBarColor}"></div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">LT. ${escapeHtml(
+                    kamar.lantai
+                  )} &bull; ${escapeHtml(kamar.tipe)}</span>
+                  <h4 class="font-display text-base font-bold text-slate-900 mt-0.5">${escapeHtml(
+                    kamar.nomor_kamar
+                  )}</h4>
+                </div>
+                ${statusBadgeHtml}
               </div>
-              ${statusBadgeHtml}
+
+              <div class="mt-3 pt-3 border-t border-slate-100 flex items-baseline justify-between">
+                <span class="text-[11px] text-slate-500 font-medium">Tarif Sewa</span>
+                <span class="font-mono-data text-xs font-bold text-slate-900">${formatRupiah(
+                  kamar.harga_sewa
+                )} <span class="font-sans font-normal text-slate-400">/bln</span></span>
+              </div>
+
+              <div class="mt-3 rounded-lg p-3 ${wellBoxClass} text-xs space-y-1.5">
+                ${
+                  isTerisi
+                    ? `<div class="flex items-center justify-between gap-2">
+                         <span class="text-[11px] text-slate-500">Penghuni</span>
+                         <span class="font-semibold text-slate-900 text-right truncate max-w-[140px]">${escapeHtml(
+                           kamar.penghuni_aktif_nama || "-"
+                         )}</span>
+                       </div>
+                       <div class="flex items-center justify-between gap-2">
+                         <span class="text-[11px] text-slate-500">Akhir Sewa</span>
+                         <span class="font-mono-data text-[11px] font-medium ${
+                           isDue ? "text-amber-900 font-bold" : "text-slate-700"
+                         }">${formatTanggal(kamar.tgl_akhir_sewa)}</span>
+                       </div>
+                       ${
+                         isDue
+                           ? `<div class="pt-1.5 border-t border-amber-200/80 flex items-center justify-between text-[11px] font-bold text-amber-900">
+                                <span>Jatuh Tempo</span>
+                                <span class="font-mono-data px-1.5 py-0.5 rounded bg-amber-300/80 text-amber-950 text-[10px]">${escapeHtml(
+                                  ev.label
+                                )}</span>
+                              </div>`
+                           : ""
+                       }`
+                    : `<div class="flex items-center justify-between">
+                         <span class="text-[11px] font-semibold text-emerald-800">Status Unit</span>
+                         <span class="text-[11px] font-semibold text-emerald-700">Siap Disewakan</span>
+                       </div>
+                       <div class="text-[11px] text-slate-500 truncate" title="${escapeHtml(
+                         kamar.fasilitas
+                       )}">${escapeHtml(kamar.fasilitas)}</div>`
+                }
+              </div>
             </div>
-            <div class="mt-3 pt-3 border-t border-slate-100 flex items-baseline justify-between">
-              <span class="text-[11px] text-slate-500">Harga Sewa</span>
-              <span class="text-xs font-bold text-slate-900 tabular-nums">${formatRupiah(
-                kamar.harga_sewa
-              )} <span class="font-normal text-slate-500">/ bln</span></span>
-            </div>
-            <div class="mt-3 rounded-lg p-2.5 ${
-              isTerisi
-                ? "bg-slate-50 border border-slate-200/80"
-                : "bg-emerald-50/50 border border-emerald-100"
-            } text-xs space-y-1">
-              ${
-                isTerisi
-                  ? `<div class="flex justify-between gap-2">
-                       <span class="text-slate-500">Penghuni:</span>
-                       <span class="font-semibold text-slate-900 text-right truncate">${escapeHtml(
-                         kamar.penghuni_aktif_nama || "-"
-                       )}</span>
-                     </div>
-                     <div class="flex justify-between gap-2 tabular-nums">
-                       <span class="text-slate-500">Akhir Sewa:</span>
-                       <span class="font-medium text-slate-800">${formatTanggal(
-                         kamar.tgl_akhir_sewa
-                       )}</span>
-                     </div>`
-                  : `<div class="text-emerald-800 font-medium text-center py-1.5">Kamar Kosong &mdash; Siap Disewakan</div>`
-              }
-            </div>
-            ${dueWarningBadge}
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+
+          <div class="px-4 py-3 bg-slate-50/70 border-t border-slate-100 flex items-center gap-2">
             ${
               !isTerisi
                 ? `<button type="button" data-action="quick-checkin" data-kamar-id="${escapeHtml(
                     kamar.id
-                  )}" class="flex-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">Check-In Sewa</button>
+                  )}" class="flex-1 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 transition-colors">Check-In Sewa</button>
                    <button type="button" data-action="jump-edit-kamar" data-kamar-id="${escapeHtml(
                      kamar.id
-                   )}" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Edit</button>`
+                   )}" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 transition-colors">Edit</button>`
                 : `<button type="button" data-action="quick-perpanjang" data-kamar-id="${escapeHtml(
                     kamar.id
-                  )}" class="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50">Perpanjang</button>
+                  )}" class="flex-1 rounded-lg ${
+                    isDue
+                      ? "bg-slate-900 text-white hover:bg-slate-800"
+                      : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                  } px-2.5 py-1.5 text-[11px] font-semibold transition-colors">Perpanjang</button>
                    <button type="button" data-action="quick-checkout" data-kamar-id="${escapeHtml(
                      kamar.id
-                   )}" class="flex-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100">Check-Out</button>`
+                   )}" class="flex-1 rounded-lg border border-rose-200 bg-rose-50/80 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 transition-colors">Check-Out</button>`
             }
           </div>
         </article>
@@ -232,4 +261,3 @@ export function renderDasborView() {
     })
     .join("");
 }
-

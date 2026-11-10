@@ -1,6 +1,6 @@
 /**
  * VIEW MENU 5: RIWAYAT & LAPORAN BULANAN [US-09 & US-10] — KOST IKA
- * Merender rekap laporan bulanan okupansi/pendapatan dan tabel riwayat penyewaan kamar.
+ * Merender rekap laporan bulanan dan tabel komposit 5 kolom (Stitch Precision Metric).
  */
 
 import { state } from "../core/state.js";
@@ -84,7 +84,7 @@ export function renderLaporanView() {
     if (filtered.length === 0) {
       tbodyBulanan.innerHTML = `
         <tr>
-          <td colspan="8" class="py-8 px-4 text-center text-xs text-slate-500">
+          <td colspan="5" class="py-10 px-6 text-center text-xs text-slate-500">
             Tidak ada transaksi sewa tercatat pada periode <strong>${escapeHtml(
               labelPeriode
             )}</strong>.
@@ -96,28 +96,48 @@ export function renderLaporanView() {
         .map((t) => {
           const isLunas = t.status_bayar === "Lunas";
           return `
-            <tr class="hover:bg-slate-50/80">
-              <td class="py-2.5 px-4 tabular-nums text-slate-500">${formatTanggal(t.tgl_mulai)}</td>
-              <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(t.nomor_kamar)}</td>
-              <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtml(t.nama_penghuni)}</td>
-              <td class="py-2.5 px-4 tabular-nums">${formatTanggal(
-                t.tgl_mulai
-              )} &ndash; ${formatTanggal(t.tgl_akhir)}</td>
-              <td class="py-2.5 px-4 tabular-nums">${escapeHtml(t.durasi_bulan)} Bulan</td>
-              <td class="py-2.5 px-4">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${
-                  isLunas
-                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                    : "bg-amber-50 text-amber-800 border border-amber-300"
-                }">${escapeHtml(t.status_bayar)}</span>
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td>
+                <div class="font-display font-bold text-slate-900 text-xs">${escapeHtml(
+                  t.nomor_kamar
+                )}</div>
+                <div class="font-mono-data text-[11px] text-slate-400 mt-0.5">Input: ${formatTanggal(
+                  t.tgl_mulai
+                )}</div>
               </td>
-              <td class="py-2.5 px-4 text-right font-semibold text-slate-900 tabular-nums">${formatRupiah(
-                t.nominal_bayar
-              )}</td>
-              <td class="py-2.5 px-4 text-right">
+              <td>
+                <div class="font-semibold text-slate-900 text-xs">${escapeHtml(
+                  t.nama_penghuni
+                )}</div>
+              </td>
+              <td>
+                <div class="font-mono-data text-xs font-medium text-slate-800">${formatTanggal(
+                  t.tgl_mulai
+                )} &ndash; ${formatTanggal(t.tgl_akhir)}</div>
+                <div class="font-mono-data text-[11px] text-slate-500 mt-0.5">Durasi: ${escapeHtml(
+                  t.durasi_bulan
+                )} Bulan</div>
+              </td>
+              <td class="text-right">
+                <div class="font-mono-data font-bold text-slate-900 text-xs">${formatRupiah(
+                  t.nominal_bayar
+                )}</div>
+                <div class="mt-1">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                    isLunas
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : "bg-amber-50 text-amber-800 border border-amber-300"
+                  }">
+                    <span class="w-1.5 h-1.5 rounded-full ${
+                      isLunas ? "bg-emerald-500" : "bg-amber-500"
+                    }"></span>${escapeHtml(t.status_bayar)}
+                  </span>
+                </div>
+              </td>
+              <td class="text-right whitespace-nowrap">
                 <button type="button" data-action="cetak-kwitansi" data-trx-id="${escapeHtml(
                   t.id
-                )}" class="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">
+                )}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
                   Cetak Kwitansi
                 </button>
               </td>
@@ -160,7 +180,7 @@ export function renderLaporanView() {
   if (riwayatList.length === 0) {
     tbodyRiwayat.innerHTML = `
       <tr>
-        <td colspan="8" class="py-8 px-4 text-center text-xs text-slate-500">
+        <td colspan="5" class="py-10 px-6 text-center text-xs text-slate-500">
           Belum ada log riwayat penyewaan kamar untuk filter yang dipilih.
         </td>
       </tr>
@@ -173,40 +193,58 @@ export function renderLaporanView() {
       const isLunas = t.status_bayar === "Lunas";
       const isBerjalan = t.status_sewa === "Berjalan";
       return `
-        <tr class="hover:bg-slate-50/80">
-          <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(t.nomor_kamar)}</td>
-          <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(t.nama_penghuni)}</td>
-          <td class="py-3 px-4 tabular-nums">${formatTanggal(t.tgl_mulai)} &ndash; ${formatTanggal(
-        t.tgl_akhir
-      )}</td>
-          <td class="py-3 px-4 tabular-nums">${escapeHtml(t.durasi_bulan)} Bulan</td>
-          <td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">${formatRupiah(
-            t.nominal_bayar
-          )}</td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${
-              isLunas
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "bg-amber-50 text-amber-800 border border-amber-300"
-            }">${escapeHtml(t.status_bayar)}</span>
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td>
+            <div class="font-display font-bold text-slate-900 text-xs">${escapeHtml(
+              t.nomor_kamar
+            )}</div>
+            <div class="font-mono-data text-[11px] text-slate-400 mt-0.5">ID: ${escapeHtml(
+              t.kamar_id || "-"
+            )}</div>
           </td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${
-              isBerjalan
-                ? "bg-slate-900 text-white"
-                : "bg-slate-100 text-slate-600 border border-slate-200"
-            }">${escapeHtml(t.status_sewa)}</span>
+          <td>
+            <div class="font-semibold text-slate-900 text-xs">${escapeHtml(t.nama_penghuni)}</div>
           </td>
-          <td class="py-3 px-4 text-right">
-            <button type="button" data-action="cetak-kwitansi" data-trx-id="${escapeHtml(
-              t.id
-            )}" class="rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">
-              Cetak Kwitansi
-            </button>
+          <td>
+            <div class="font-mono-data text-xs font-medium text-slate-800">${formatTanggal(
+              t.tgl_mulai
+            )} &ndash; ${formatTanggal(t.tgl_akhir)}</div>
+            <div class="font-mono-data text-[11px] text-slate-500 mt-0.5">Durasi: ${escapeHtml(
+              t.durasi_bulan
+            )} Bulan</div>
+          </td>
+          <td class="text-right">
+            <div class="font-mono-data font-bold text-slate-900 text-xs">${formatRupiah(
+              t.nominal_bayar
+            )}</div>
+            <div class="mt-1">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                isLunas
+                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  : "bg-amber-50 text-amber-800 border border-amber-300"
+              }">
+                <span class="w-1.5 h-1.5 rounded-full ${
+                  isLunas ? "bg-emerald-500" : "bg-amber-500"
+                }"></span>${escapeHtml(t.status_bayar)}
+              </span>
+            </div>
+          </td>
+          <td class="text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-2">
+              <span class="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                isBerjalan
+                  ? "bg-slate-900 text-white"
+                  : "bg-slate-100 text-slate-600 border border-slate-200"
+              }">${escapeHtml(t.status_sewa)}</span>
+              <button type="button" data-action="cetak-kwitansi" data-trx-id="${escapeHtml(
+                t.id
+              )}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
+                Cetak Kwitansi
+              </button>
+            </div>
           </td>
         </tr>
       `;
     })
     .join("");
 }
-

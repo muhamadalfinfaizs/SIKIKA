@@ -1,10 +1,10 @@
 /**
  * VIEW MENU 2: DATA MASTER 12 KAMAR [US-03] — KOST IKA
- * Merender tabel master kamar, pengisian form edit, dan reset form.
+ * Merender tabel komposit 5 kolom (Stitch Precision Metric) agar kolom tidak saling bertempelan.
  */
 
 import { state } from "../core/state.js";
-import { formatRupiah, escapeHtml } from "../core/utils.js";
+import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js";
 
 export function renderKamarView() {
   const countEl = document.getElementById("kamar-table-count");
@@ -18,14 +18,14 @@ export function renderKamarView() {
   if (btnGen) {
     if (state.kamarList.length < 12) {
       btnGen.className =
-        "rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700";
+        "rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors";
       btnGen.textContent =
         state.kamarList.length === 0
           ? "Generate 12 Kamar Awal"
           : `Lengkapi 12 Kamar Awal (Kurang ${12 - state.kamarList.length})`;
     } else {
       btnGen.className =
-        "rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50";
+        "rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors";
       btnGen.textContent = "Generate 12 Kamar Awal";
     }
   }
@@ -35,7 +35,7 @@ export function renderKamarView() {
   if (state.kamarList.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="9" class="py-8 px-4 text-center text-xs text-slate-500">
+        <td colspan="5" class="py-10 px-6 text-center text-xs text-slate-500">
           Koleksi kamar masih kosong. Klik tombol <strong>"Generate 12 Kamar Awal"</strong> di atas untuk membuat Kamar 01 s.d. Kamar 12.
         </td>
       </tr>
@@ -47,27 +47,62 @@ export function renderKamarView() {
     .map((kamar) => {
       const isTerisi = kamar.status === "Terisi";
       const badgeStatus = isTerisi
-        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">Terisi</span>`
-        : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Kosong</span>`;
+        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Terisi
+           </span>`
+        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Kosong
+           </span>`;
+
+      const hunianInfo = isTerisi
+        ? `<div class="text-[11px] text-slate-600 mt-1">
+             Penghuni: <strong class="font-semibold text-slate-900">${escapeHtml(
+               kamar.penghuni_aktif_nama || "-"
+             )}</strong>
+             ${
+               kamar.tgl_akhir_sewa
+                 ? `<span class="font-mono-data text-slate-400"> &bull; s.d. ${formatTanggal(
+                     kamar.tgl_akhir_sewa
+                   )}</span>`
+                 : ""
+             }
+           </div>`
+        : `<div class="text-[11px] text-slate-400 mt-1">Unit siap disewakan</div>`;
 
       return `
-        <tr class="hover:bg-slate-50/80">
-          <td class="py-3 px-4 font-mono text-[11px] text-slate-500">${escapeHtml(kamar.id)}</td>
-          <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(kamar.nomor_kamar)}</td>
-          <td class="py-3 px-4 tabular-nums">Lantai ${escapeHtml(kamar.lantai)}</td>
-          <td class="py-3 px-4">${escapeHtml(kamar.tipe)}</td>
-          <td class="py-3 px-4 max-w-xs truncate" title="${escapeHtml(kamar.fasilitas)}">${escapeHtml(
-        kamar.fasilitas
-      )}</td>
-          <td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">${formatRupiah(
-            kamar.harga_sewa
-          )}</td>
-          <td class="py-3 px-4">${badgeStatus}</td>
-          <td class="py-3 px-4 text-slate-600">${escapeHtml(kamar.penghuni_aktif_nama || "-")}</td>
-          <td class="py-3 px-4 text-right">
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td>
+            <div class="font-display font-bold text-slate-900 text-xs">${escapeHtml(
+              kamar.nomor_kamar
+            )}</div>
+            <div class="font-mono-data text-[11px] text-slate-400 mt-0.5">ID: ${escapeHtml(
+              kamar.id
+            )}</div>
+          </td>
+          <td>
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 border border-slate-200/80 text-slate-700 font-semibold text-[11px]">
+              <span>Lantai ${escapeHtml(kamar.lantai)}</span>
+              <span class="text-slate-300">&bull;</span>
+              <span>${escapeHtml(kamar.tipe)}</span>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-1.5 leading-relaxed max-w-md">${escapeHtml(
+              kamar.fasilitas
+            )}</div>
+          </td>
+          <td class="text-right">
+            <div class="font-mono-data font-bold text-slate-900 text-xs">${formatRupiah(
+              kamar.harga_sewa
+            )}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">per bulan</div>
+          </td>
+          <td>
+            <div>${badgeStatus}</div>
+            ${hunianInfo}
+          </td>
+          <td class="text-right whitespace-nowrap">
             <button type="button" data-action="edit-kamar" data-kamar-id="${escapeHtml(
               kamar.id
-            )}" class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">
+            )}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
               Edit Kamar
             </button>
           </td>
@@ -88,7 +123,9 @@ export function populateFormKamar(kamarId) {
   document.getElementById("kamar-harga").value = String(kamar.harga_sewa || 0);
   document.getElementById("kamar-fasilitas").value = kamar.fasilitas || "";
 
-  document.getElementById("form-kamar-title").textContent = `Edit Detail ${kamar.nomor_kamar} (${kamar.id})`;
+  document.getElementById(
+    "form-kamar-title"
+  ).textContent = `Edit Spesifikasi ${kamar.nomor_kamar} (${kamar.id})`;
   document.getElementById("btn-submit-kamar").textContent = "Perbarui Kamar";
 
   document.getElementById("card-form-kamar")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -101,4 +138,3 @@ export function resetFormKamar() {
   document.getElementById("form-kamar-title").textContent = "Form Data Master Kamar";
   document.getElementById("btn-submit-kamar").textContent = "Simpan Kamar";
 }
-
