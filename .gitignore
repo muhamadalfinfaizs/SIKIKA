@@ -1,0 +1,30 @@
+# Dependencies & Package Managers
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build & Temp Outputs
+dist/
+build/
+.cache/
+.temp/
+*.tmp
+*.bak
+*.log
+
+# Environment & Private Credentials
+.env
+.env.*
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+secrets.json
+
+# OS & Editor Metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
