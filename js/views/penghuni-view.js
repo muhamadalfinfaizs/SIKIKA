@@ -1,0 +1,171 @@
+/**
+ * VIEW MENU 3: DATA PENGHUNI & FILTER/PENCARIAN [US-04 & US-07] — KOST IKA
+ * Merender daftar identitas penghuni, filter status kamar, dan pencarian instan.
+ */
+
+import { state } from "../core/state.js";
+import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js";
+
+export function renderPenghuniView() {
+  const tbody = document.getElementById("tbody-penghuni");
+  const countEl = document.getElementById("penghuni-table-count");
+  const bannerKosong = document.getElementById("penghuni-kamar-kosong-banner");
+  const listKosongEl = document.getElementById("penghuni-kamar-kosong-list");
+  if (!tbody) return;
+
+  const searchVal = (document.getElementById("penghuni-search-input")?.value || "")
+    .trim()
+    .toLowerCase();
+  const statusFilter = document.getElementById("penghuni-filter-status")?.value || "Semua";
+
+  const kamarMap = new Map(state.kamarList.map((k) => [k.id, k]));
+
+  if (statusFilter === "Kosong" && bannerKosong && listKosongEl) {
+    const emptyRooms = state.kamarList.filter((k) => k.status === "Kosong");
+    bannerKosong.classList.remove("hidden");
+    listKosongEl.innerHTML =
+      emptyRooms.length > 0
+        ? emptyRooms
+            .map(
+              (r) =>
+                `<span class="px-2.5 py-1 rounded-md bg-white border border-emerald-300 text-emerald-800 font-medium">${escapeHtml(
+                  r.nomor_kamar
+                )} (${formatRupiah(r.harga_sewa)})</span>`
+            )
+            .join("")
+        : `<span class="text-emerald-700">Seluruh 12 kamar saat ini sedang Terisi.</span>`;
+  } else if (bannerKosong) {
+    bannerKosong.classList.add("hidden");
+  }
+
+  const filteredPenghuni = state.penghuniList.filter((p) => {
+    const kamarDitempati = p.kamar_id ? kamarMap.get(p.kamar_id) : null;
+    const isAktifKamar = p.status_penghuni === "Aktif" && kamarDitempati;
+    const ev = isAktifKamar ? evaluasiJatuhTempo(kamarDitempati.tgl_akhir_sewa) : null;
+
+    if (statusFilter === "Terisi" && !isAktifKamar) return false;
+    if (statusFilter === "Segera Jatuh Tempo" && (!isAktifKamar || !ev || !ev.isJatuhTempo)) {
+      return false;
+    }
+    if (statusFilter === "Kosong" && isAktifKamar) return false;
+
+    if (searchVal) {
+      const matchNama = String(p.nama_lengkap || "").toLowerCase().includes(searchVal);
+      const matchNik = String(p.nik || "").toLowerCase().includes(searchVal);
+      const matchWa = String(p.no_whatsapp || "").toLowerCase().includes(searchVal);
+      const matchKota = String(p.asal_kota || "").toLowerCase().includes(searchVal);
+      const matchNomorKamar = String(kamarDitempati?.nomor_kamar || "")
+        .toLowerCase()
+        .includes(searchVal);
+      return matchNama || matchNik || matchWa || matchKota || matchNomorKamar;
+    }
+
+    return true;
+  });
+
+  if (countEl) {
+    countEl.textContent = `${filteredPenghuni.length} Penghuni Ditampilkan`;
+  }
+
+  if (filteredPenghuni.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="py-8 px-4 text-center text-xs text-slate-500">
+          Tidak ada data penghuni yang cocok dengan filter atau pencarian saat ini.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = filteredPenghuni
+    .map((p) => {
+      const kamar = p.kamar_id ? kamarMap.get(p.kamar_id) : null;
+      const isAktif = p.status_penghuni === "Aktif" && kamar;
+      const ev = isAktif ? evaluasiJatuhTempo(kamar.tgl_akhir_sewa) : null;
+
+      const statusBadge = isAktif
+        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">Aktif Menghuni</span>`
+        : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">Nonaktif/Checkout</span>`;
+
+      const dueTag =
+        isAktif && ev && ev.isJatuhTempo
+          ? `<div class="mt-1 inline-block px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-semibold tabular-nums">${escapeHtml(
+              ev.label
+            )}</div>`
+          : "";
+
+      return `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(p.nama_lengkap)}</td>
+          <td class="py-3 px-4 font-mono text-[11px] text-slate-600 tabular-nums">${escapeHtml(
+            p.nik
+          )}</td>
+          <td class="py-3 px-4 tabular-nums">${escapeHtml(p.no_whatsapp)}</td>
+          <td class="py-3 px-4">${escapeHtml(p.asal_kota)}</td>
+          <td class="py-3 px-4">${escapeHtml(p.kontak_darurat)}</td>
+          <td class="py-3 px-4">
+            ${
+              kamar
+                ? `<div class="font-semibold text-slate-900">${escapeHtml(kamar.nomor_kamar)}</div>
+                   <div class="text-[11px] text-slate-500 tabular-nums">s.d. ${formatTanggal(
+                     kamar.tgl_akhir_sewa
+                   )}</div>
+                   ${dueTag}`
+                : `<span class="text-slate-400">Belum menempati kamar</span>`
+            }
+          </td>
+          <td class="py-3 px-4">${statusBadge}</td>
+          <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+            ${
+              !isAktif
+                ? `<button type="button" data-action="assign-kamar-penghuni" data-penghuni-id="${escapeHtml(
+                    p.id
+                  )}" class="rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-slate-800">Check-In Kamar</button>`
+                : ""
+            }
+            <button type="button" data-action="edit-penghuni" data-penghuni-id="${escapeHtml(
+              p.id
+            )}" class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">
+              Edit
+            </button>
+            ${
+              !isAktif
+                ? `<button type="button" data-action="hapus-penghuni" data-penghuni-id="${escapeHtml(
+                    p.id
+                  )}" class="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-100">Hapus</button>`
+                : ""
+            }
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+export function populateFormPenghuni(penghuniId) {
+  const p = state.penghuniList.find((item) => item.id === penghuniId);
+  if (!p) return;
+
+  document.getElementById("penghuni-edit-id").value = p.id;
+  document.getElementById("penghuni-nama").value = p.nama_lengkap || "";
+  document.getElementById("penghuni-nik").value = p.nik || "";
+  document.getElementById("penghuni-wa").value = p.no_whatsapp || "";
+  document.getElementById("penghuni-kota").value = p.asal_kota || "";
+  document.getElementById("penghuni-darurat").value = p.kontak_darurat || "";
+  document.getElementById("nik-counter").textContent = `${String(p.nik || "").length}/16`;
+
+  document.getElementById("form-penghuni-title").textContent = `Edit Identitas: ${p.nama_lengkap}`;
+  document.getElementById("btn-submit-penghuni").textContent = "Perbarui Penghuni";
+  document.getElementById("form-penghuni")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("penghuni-nama")?.focus();
+}
+
+export function resetFormPenghuni() {
+  document.getElementById("form-penghuni")?.reset();
+  document.getElementById("penghuni-edit-id").value = "";
+  document.getElementById("nik-counter").textContent = "0/16";
+  document.getElementById("form-penghuni-title").textContent = "Tambah Data Identitas Penghuni Baru";
+  document.getElementById("btn-submit-penghuni").textContent = "Simpan Data Penghuni";
+}
+

@@ -1,0 +1,113 @@
+/**
+ * STYLESHEET UTAMA & KONFIGURASI CETAK (@media print)
+ * Sistem Informasi Manajemen Penyewaan Kamar Kos — Kost Ika
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar minimalis */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Navigasi Sidebar Aktif */
+.nav-item {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  border-left: 3px solid transparent;
+}
+
+.nav-item.active {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  font-weight: 600;
+  border-left-color: #0f172a;
+}
+
+/* Indikator Kartu Kamar di Dasbor [US-02 & US-06] */
+.room-card {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.room-card:hover {
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+}
+
+.room-card-kosong {
+  border-top: 3px solid #10b981; /* Hijau = Kosong */
+}
+
+.room-card-terisi {
+  border-top: 3px solid #e11d48; /* Merah = Terisi */
+}
+
+.room-card-jatuh-tempo {
+  border-top: 3px solid #f59e0b; /* Kuning/Oranye = Masa sewa <= 7 hari / lewat */
+  background-color: #fffbeb;
+}
+
+/* Area Cetak Kwitansi & Laporan [US-12 & US-10] */
+#print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #login-view,
+  #app-view,
+  #modal-backdrop,
+  #toast-container,
+  .no-print {
+    display: none !important;
+  }
+
+  #print-area {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}
+
