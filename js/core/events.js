@@ -7,7 +7,7 @@ import { state } from "./state.js";
 import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js";
 import { getTodayISO, addMonthsISO, escapeHtml } from "./utils.js";
 
-import { loginAdmin, logoutAdmin } from "../services/auth-service.js";
+import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=3";
 import { generate12KamarAwal, simpanDataKamar } from "../services/kamar-service.js";
 import { simpanDataPenghuni, hapusDataPenghuni } from "../services/penghuni-service.js";
 import {

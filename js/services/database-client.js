@@ -15,7 +15,7 @@ export const localSubscribers = {
 
 async function readSupabaseConfig() {
   try {
-    const { supabaseConfig } = await import("../supabase-config.js?v=2");
+    const { supabaseConfig } = await import("../supabase-config.js?v=3");
     if (typeof supabaseConfig?.url !== "string" || typeof supabaseConfig.publishableKey !== "string") {
       throw new Error("Ekspor supabaseConfig harus memiliki url dan publishableKey.");
     }
@@ -26,14 +26,14 @@ async function readSupabaseConfig() {
 }
 
 export async function initDatabaseService() {
-  const localRequested = new URLSearchParams(location.search).get("mode") === "local";
-  const config = localRequested ? {} : await readSupabaseConfig();
-  const url = String(config?.url ?? "").trim();
-  const key = String(config?.publishableKey ?? "").trim();
-  if (!url && !key) {
+  if (new URLSearchParams(location.search).get("mode") === "local") {
     migrateLegacyDemo();
-    return { mode: "local", localRequested };
+    return { mode: "local" };
   }
+
+  const config = await readSupabaseConfig();
+  const url = config.url.trim();
+  const key = config.publishableKey.trim();
 
   if (!/^https:\/\/[^/]+\/?$/.test(url) || !key.startsWith("sb_publishable_")) {
     throw new Error("Isi Project URL dan Publishable key Supabase pada js/supabase-config.js.");
@@ -61,7 +61,7 @@ export async function initDatabaseService() {
     throw new Error("Pustaka Supabase belum siap. Muat ulang halaman untuk mencoba lagi.");
   }
   cloudClient = globalThis.supabase.createClient(url, key, { auth: { detectSessionInUrl: false } });
-  return { mode: "supabase", localRequested };
+  return { mode: "supabase" };
 }
 
 export function getCloudClient() {

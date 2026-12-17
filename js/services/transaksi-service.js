@@ -4,7 +4,7 @@
 
 import { hitungDurasiBulan } from "../core/utils.js";
 import { STORAGE_KEYS } from "./local-storage.js";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=3";
 
 export async function catatTransaksiSewa(payload, { kamarList, penghuniList }) {
   const kamarId = String(payload.kamar_id || "").trim();

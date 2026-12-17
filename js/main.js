@@ -6,10 +6,10 @@
 import { state } from "./core/state.js";
 import { setMobileMenuOpen, showToast, switchMenu } from "./core/ui.js";
 import { formatTanggalLengkap, getTodayISO } from "./core/utils.js";
-import { bindAppEvents } from "./core/events.js";
+import { bindAppEvents } from "./core/events.js?v=3";
 
-import { initDatabaseService } from "./services/database-client.js";
-import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js";
+import { initDatabaseService } from "./services/database-client.js?v=3";
+import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=3";
 import { subscribeAllCollections } from "./services/realtime-service.js";
 
 import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js";
@@ -83,16 +83,7 @@ function showAppView(user) {
 }
 
 export async function bootstrap() {
-  const localLink = document.getElementById("login-switch-mode");
-  const { mode, localRequested } = await initDatabaseService();
-
-  if (mode === "supabase" || localRequested) {
-    const isCloud = mode === "supabase";
-    localLink.href = isCloud ? "?mode=local" : location.pathname;
-    localLink.textContent = isCloud ? "Buka mode lokal" : "Buka mode Supabase";
-    localLink.classList.remove("hidden");
-  }
-
+  const { mode } = await initDatabaseService();
   const storageMode = mode === "supabase" ? "Supabase" : "Penyimpanan lokal di browser ini";
   document.getElementById("login-storage-badge").textContent = storageMode;
   document.getElementById("sidebar-db-mode").textContent = storageMode;

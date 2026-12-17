@@ -4,7 +4,7 @@
  */
 
 import { STORAGE_KEYS } from "./local-storage.js";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=3";
 
 export async function simpanDataPenghuni(payload, existingPenghuniList = [], editId = null) {
   const namaLengkap = String(payload.nama_lengkap || "").trim();

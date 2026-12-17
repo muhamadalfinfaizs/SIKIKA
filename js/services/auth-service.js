@@ -4,7 +4,7 @@
  */
 
 import { STORAGE_KEYS, getLocalCollection } from "./local-storage.js";
-import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js";
+import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js?v=3";
 
 export function needsLocalAdminSetup() {
   return !getCloudClient() && !getLocalCollection(STORAGE_KEYS.ADMIN, null);

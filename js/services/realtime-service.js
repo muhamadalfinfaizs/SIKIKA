@@ -1,5 +1,5 @@
 import { STORAGE_KEYS, DEFAULT_PROFIL_KOS } from "./local-storage.js";
-import { cloudResult, getCloudClient, getLocalCollection, localSubscribers, onCloudChange } from "./database-client.js";
+import { cloudResult, getCloudClient, getLocalCollection, localSubscribers, onCloudChange } from "./database-client.js?v=3";
 
 const sortKamar = (a, b) => String(a.nomor_kamar || a.id).localeCompare(
   String(b.nomor_kamar || b.id), "id", { numeric: true }
