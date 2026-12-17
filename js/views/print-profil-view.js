@@ -16,9 +16,9 @@ import { getFilteredLaporanBulanan } from "./laporan-view.js";
 export function renderProfilIdentity() {
   const p = state.profilKos || {};
   const namaKos = p.nama_kos || "Kost Ika";
-  const namaPengelola = p.nama_pengelola || "Ibu Ika";
-  const noWa = p.no_whatsapp_pengelola || "-";
-  const alamat = p.alamat_kos || "-";
+  const namaPengelola = p.nama_pengelola || "";
+  const noWa = p.no_whatsapp_pengelola || "";
+  const alamat = p.alamat_kos || "";
 
   const elLoginTitle = document.getElementById("login-brand-title");
   const elMobileBrand = document.getElementById("mobile-brand-name");
@@ -28,7 +28,7 @@ export function renderProfilIdentity() {
   if (elLoginTitle) elLoginTitle.textContent = namaKos;
   if (elMobileBrand) elMobileBrand.textContent = namaKos;
   if (elSidebarKos) elSidebarKos.textContent = namaKos;
-  if (elSidebarPengelola) elSidebarPengelola.textContent = `Pengelola: ${namaPengelola}`;
+  if (elSidebarPengelola) elSidebarPengelola.textContent = namaPengelola || "Pengelola";
 
   const inNamaKos = document.getElementById("profil-nama-kos");
   const inNamaPengelola = document.getElementById("profil-nama-pengelola");
@@ -51,8 +51,8 @@ export function renderProfilIdentity() {
   const kopKontak = document.getElementById("preview-kop-kontak");
 
   if (kopNama) kopNama.textContent = namaKos.toUpperCase();
-  if (kopAlamat) kopAlamat.textContent = alamat;
-  if (kopKontak) kopKontak.textContent = `Pengelola: ${namaPengelola} • Telp/WA: ${noWa}`;
+  if (kopAlamat) kopAlamat.textContent = alamat || "Alamat belum diisi";
+  if (kopKontak) kopKontak.textContent = namaPengelola && noWa ? `Pengelola: ${namaPengelola} • Telp/WA: ${noWa}` : "Kontak belum diisi";
 }
 
 function buildKwitansiHtml(trx) {
@@ -69,10 +69,10 @@ function buildKwitansiHtml(trx) {
             profil.nama_kos || "Kost Ika"
           )}</h1>
           <p class="text-xs text-slate-700 mt-0.5">${escapeHtml(
-            profil.alamat_kos || "Alamat Kost Ika"
+            profil.alamat_kos || "—"
           )}</p>
           <p class="text-xs text-slate-700 mt-0.5 tabular-nums">
-            Pengelola: ${escapeHtml(profil.nama_pengelola || "Ibu Ika")} &bull; WhatsApp: ${escapeHtml(
+            Pengelola: ${escapeHtml(profil.nama_pengelola || "—")} &bull; WhatsApp: ${escapeHtml(
     profil.no_whatsapp_pengelola || "-"
   )}
           </p>
@@ -140,7 +140,7 @@ function buildKwitansiHtml(trx) {
           )},</div>
           <div class="h-14"></div>
           <div class="font-bold text-xs underline text-slate-900">
-            ${escapeHtml(profil.nama_pengelola || "Ibu Ika")}
+            ${escapeHtml(profil.nama_pengelola || "—")}
           </div>
         </div>
       </div>
@@ -200,7 +200,7 @@ export function printLaporanBulanan() {
           <h1 class="text-lg font-bold uppercase">${escapeHtml(profil.nama_kos || "Kost Ika")}</h1>
           <p class="text-xs text-slate-700">${escapeHtml(profil.alamat_kos || "")}</p>
           <p class="text-xs text-slate-700">Pengelola: ${escapeHtml(
-            profil.nama_pengelola || "Ibu Ika"
+            profil.nama_pengelola || "—"
           )} (${escapeHtml(profil.no_whatsapp_pengelola || "-")})</p>
         </div>
         <div class="text-right">

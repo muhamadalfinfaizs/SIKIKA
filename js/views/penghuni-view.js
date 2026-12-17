@@ -31,7 +31,7 @@ export function renderPenghuniView() {
   const kamarMap = new Map(state.kamarList.map((k) => [k.id, k]));
 
   if (statusFilter === "Kosong" && bannerKosong && listKosongEl) {
-    const emptyRooms = state.kamarList.filter((k) => k.status === "Kosong");
+    const emptyRooms = state.kamarList.filter((k) => k.status === "Kosong" && Number(k.harga_sewa) > 0);
     bannerKosong.classList.remove("hidden");
     listKosongEl.innerHTML =
       emptyRooms.length > 0
@@ -43,7 +43,7 @@ export function renderPenghuniView() {
                 )} &bull; ${formatRupiah(r.harga_sewa)}</span>`
             )
             .join("")
-        : `<span class="text-emerald-700">Seluruh 12 kamar saat ini sedang Terisi.</span>`;
+        : `<span class="text-emerald-700">Belum ada kamar yang siap disewakan.</span>`;
   } else if (bannerKosong) {
     bannerKosong.classList.add("hidden");
   }

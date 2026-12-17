@@ -3,7 +3,6 @@
  * Menangani submit form, filter pencarian, navigasi, dan aksi tabel/kartu.
  */
 
-import { defaultLocalAdmin } from "../firebase-config.js";
 import { state } from "./state.js";
 import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js";
 import { getTodayISO, addMonthsISO, escapeHtml } from "./utils.js";
@@ -36,27 +35,27 @@ import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print
 export function bindAppEvents(renderAllViews) {
   const loginForm = document.getElementById("login-form");
   const loginError = document.getElementById("login-error");
+  const loginButton = document.getElementById("login-submit-btn");
 
   loginForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (loginButton.disabled) return;
+    loginButton.disabled = true;
     loginError.classList.add("hidden");
     const email = document.getElementById("login-email").value;
     const password = document.getElementById("login-password").value;
 
     try {
       await loginAdmin(email, password);
+      document.getElementById("login-password").value = "";
       showToast("Berhasil masuk ke Dasbor Pengelola Kost Ika.");
     } catch (err) {
       loginError.textContent =
         err.message || "Gagal masuk. Periksa kembali email dan password Anda.";
       loginError.classList.remove("hidden");
+    } finally {
+      loginButton.disabled = false;
     }
-  });
-
-  document.getElementById("btn-fill-demo-login")?.addEventListener("click", () => {
-    document.getElementById("login-email").value = defaultLocalAdmin.email;
-    document.getElementById("login-password").value = defaultLocalAdmin.password;
-    loginError?.classList.add("hidden");
   });
 
   const handleLogout = async () => {
@@ -104,30 +103,12 @@ export function bindAppEvents(renderAllViews) {
   document.getElementById("dasbor-filter-status")?.addEventListener("change", renderDasborView);
 
   const handleGenerate12Kamar = async () => {
-    if (state.kamarList.length >= 12) {
-      openModal({
-        title: "Atur ulang detail 12 kamar",
-        bodyHtml: `
-          <p class="text-slate-700 leading-relaxed">
-            Kembalikan lantai, tipe, fasilitas, dan tarif 12 kamar ke pengaturan awal?
-          </p>
-        `,
-        footerHtml: `
-          <button type="button" id="btn-cancel-gen12" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700">Batal</button>
-          <button type="button" id="btn-confirm-gen12" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-medium text-white">Atur ulang detail</button>
-        `
-      });
-      document.getElementById("btn-cancel-gen12")?.addEventListener("click", closeModal);
-      document.getElementById("btn-confirm-gen12")?.addEventListener("click", async () => {
-        await generate12KamarAwal(state.kamarList, true);
-        closeModal();
-        showToast("12 kamar awal berhasil diinisialisasi ulang.");
-      });
-      return;
+    try {
+      await generate12KamarAwal(state.kamarList);
+      showToast("Nomor kamar siap. Isi detail dan tarif setiap kamar sebelum mencatat sewa.");
+    } catch (err) {
+      showToast(err.message || "Gagal membuat nomor kamar.", "error");
     }
-
-    await generate12KamarAwal(state.kamarList, false);
-    showToast("12 Kamar Awal (Kamar 01 s.d. Kamar 12) berhasil dibuat.");
   };
 
   document.getElementById("btn-generate-12-kamar")?.addEventListener("click", handleGenerate12Kamar);

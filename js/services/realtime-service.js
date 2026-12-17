@@ -3,7 +3,7 @@
  * Memantau perubahan data pada koleksi `kamar`, `penghuni`, `transaksi_sewa`, dan `profil_kos`.
  */
 
-import { STORAGE_KEYS, DEFAULT_PROFIL_KOS } from "./seed-data.js";
+import { STORAGE_KEYS, DEFAULT_PROFIL_KOS } from "./local-storage.js";
 import { getFirebaseContext, getLocalCollection, localSubscribers } from "./firebase-client.js";
 
 export function subscribeAllCollections({ onKamar, onPenghuni, onTransaksi, onProfil }) {

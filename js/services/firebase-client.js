@@ -4,7 +4,9 @@
  */
 
 import { firebaseConfig } from "../firebase-config.js";
-import { ensureLocalSeedData } from "./seed-data.js";
+import { migrateLegacyDemo } from "./local-migration.js";
+
+export { getLocalCollection } from "./local-storage.js";
 
 let useCloudFirebase = false;
 let fbApp = null;
@@ -51,7 +53,7 @@ export async function initDatabaseService() {
     }
   }
 
-  ensureLocalSeedData();
+  migrateLegacyDemo();
   return { mode: "local" };
 }
 
@@ -63,15 +65,6 @@ export function getFirebaseContext() {
     fbDb,
     fbModules
   };
-}
-
-export function getLocalCollection(key, fallback = []) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
 }
 
 export function setLocalCollection(key, data, channel) {

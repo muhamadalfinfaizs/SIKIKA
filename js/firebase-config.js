@@ -24,13 +24,3 @@ export const firebaseConfig = {
   messagingSenderId: "123456789012",
   appId: "1:123456789012:web:abcdef1234567890"
 };
-
-/**
- * Kredensial Admin Default untuk Mode Lokal (ketika Firebase belum dikonfigurasi)
- */
-export const defaultLocalAdmin = {
-  email: "admin@kostika.com",
-  password: "admin123",
-  displayName: "Admin Kost Ika"
-};
-

@@ -3,7 +3,7 @@
  * Mengelola validasi NIK (16 digit), Nomor WhatsApp (10-14 digit), dan penyimpanan penghuni.
  */
 
-import { STORAGE_KEYS } from "./seed-data.js";
+import { STORAGE_KEYS } from "./local-storage.js";
 import { getFirebaseContext, getLocalCollection, setLocalCollection } from "./firebase-client.js";
 
 export async function simpanDataPenghuni(payload, existingPenghuniList = [], editId = null) {

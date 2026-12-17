@@ -4,20 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Informasi Manajemen Penyewaan Kamar Kos — Kost Ika</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="./css/tailwind.css" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body class="min-h-screen text-slate-900">
@@ -49,8 +36,8 @@
 
       <div class="surface-card p-6 sm:p-8">
         <div class="mb-6 border-b border-slate-100 pb-4">
-          <h2 class="font-display text-base font-bold text-slate-900">Masuk sebagai pengelola</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Kelola kamar, penghuni, dan masa sewa.</p>
+          <h2 id="login-heading" class="font-display text-base font-bold text-slate-900">Masuk sebagai pengelola</h2>
+          <p id="login-help" class="text-xs text-slate-500 mt-0.5">Kelola kamar, penghuni, dan masa sewa.</p>
         </div>
 
         <div id="login-error" role="alert" class="hidden mb-5 rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700 font-medium"></div>
@@ -58,25 +45,18 @@
         <form id="login-form" class="space-y-4" novalidate>
           <div>
             <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email pengelola</label>
-            <input type="email" id="login-email" required autocomplete="username" placeholder="admin@kostika.com" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900" />
+            <input type="email" id="login-email" required autocomplete="username" placeholder="Masukkan email" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900" />
           </div>
           <div>
             <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Kata sandi</label>
             <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900" />
           </div>
           <div class="pt-2">
-            <button type="submit" id="login-submit-btn" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 transition-colors">Masuk</button>
+            <button type="submit" id="login-submit-btn" disabled class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 transition-colors">Masuk</button>
           </div>
         </form>
 
-        <div id="login-demo-hint" class="mt-6 pt-4 border-t border-slate-100">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="login-storage-badge" class="text-xs text-slate-600">Memuat penyimpanan…</span>
-            <div id="login-local-credentials">
-              <button type="button" id="btn-fill-demo-login" class="text-sm font-semibold text-teal-800 underline underline-offset-4">Isi akun demo</button>
-            </div>
-          </div>
-        </div>
+        <p id="login-storage-badge" class="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-600">Memuat penyimpanan…</p>
       </div>
     </div>
   </main>
@@ -98,7 +78,7 @@
         <span class="brand-mark" aria-hidden="true"><svg><use href="#icon-building"></use></svg></span>
         <div class="min-w-0">
           <div id="sidebar-kos-name" class="font-display font-bold truncate">Kost Ika</div>
-          <p id="sidebar-pengelola-name" class="text-xs text-slate-500 truncate">Pengelola: Ibu Ika</p>
+          <p id="sidebar-pengelola-name" class="text-xs text-slate-500 truncate">Pengelola</p>
         </div>
       </div>
 
@@ -127,7 +107,7 @@
       </nav>
 
       <div class="sidebar-account">
-        <div id="sidebar-admin-email" class="text-sm font-semibold truncate">admin@kostika.com</div>
+        <div id="sidebar-admin-email" class="text-sm font-semibold truncate"></div>
         <div class="storage-label"><span id="sidebar-db-mode">Memuat penyimpanan…</span></div>
         <button type="button" id="btn-sidebar-logout" class="secondary-button w-full">Keluar</button>
       </div>
@@ -146,7 +126,7 @@
       <section id="view-dasbor" class="space-y-6" aria-labelledby="page-title">
         <div class="dashboard-stats">
           <div class="surface-card stat-card">
-            <span class="stat-label">Total kamar</span>
+            <span class="stat-label">Kapasitas</span>
             <strong id="stat-total-kamar" class="stat-value">12</strong>
           </div>
           <div class="surface-card stat-card stat-occupied">
@@ -178,7 +158,7 @@
           <section class="dashboard-rooms" aria-labelledby="rooms-heading">
             <div class="rooms-header">
               <h2 id="rooms-heading" class="section-title">Daftar kamar <span id="dasbor-room-count" class="count-pill" aria-live="polite">0</span></h2>
-              <button type="button" data-action="quick-checkin" class="primary-button">
+              <button type="button" id="btn-dasbor-checkin" data-action="quick-checkin" class="primary-button">
                 <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Check-in baru
               </button>
             </div>
@@ -200,8 +180,8 @@
             </div>
             <div id="dasbor-empty-kamar" class="hidden surface-card p-6 text-center">
               <h3 class="section-title">Data kamar masih kosong</h3>
-              <p class="mt-1 text-sm text-slate-500">Buat 12 kamar awal, lalu sesuaikan detailnya.</p>
-              <button type="button" id="btn-dasbor-generate-kamar" class="primary-button mt-4">Buat 12 kamar awal</button>
+              <p class="mt-1 text-sm text-slate-500">Buat nomor kamar 01–12, lalu isi detail dan tarifnya.</p>
+              <button type="button" id="btn-dasbor-generate-kamar" class="primary-button mt-4">Buat nomor kamar</button>
             </div>
             <div id="dasbor-kamar-grid" class="room-grid"></div>
           </section>
@@ -222,9 +202,9 @@
           <form id="form-kamar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5" novalidate>
             <input type="hidden" id="kamar-edit-id" value="" />
             <div class="lg:col-span-3"><label for="kamar-nomor" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Kamar <span class="text-rose-600">*</span></label><input type="text" id="kamar-nomor" required placeholder="Contoh: Kamar 01" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
-            <div class="lg:col-span-3"><label for="kamar-lantai" class="block text-xs font-semibold text-slate-700 mb-1.5">Lantai <span class="text-rose-600">*</span></label><select id="kamar-lantai" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"><option value="1">Lantai 1</option><option value="2">Lantai 2</option></select></div>
-            <div class="lg:col-span-3"><label for="kamar-tipe" class="block text-xs font-semibold text-slate-700 mb-1.5">Tipe Kamar <span class="text-rose-600">*</span></label><select id="kamar-tipe" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"><option value="Kamar Mandi Dalam">Kamar Mandi Dalam</option><option value="Standar">Standar</option></select></div>
-            <div class="lg:col-span-3"><label for="kamar-harga" class="block text-xs font-semibold text-slate-700 mb-1.5">Harga Sewa / Bulan (Rp) <span class="text-rose-600">*</span></label><input type="number" id="kamar-harga" required min="50000" step="25000" placeholder="750000" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
+            <div class="lg:col-span-3"><label for="kamar-lantai" class="block text-xs font-semibold text-slate-700 mb-1.5">Lantai <span class="text-rose-600">*</span></label><select id="kamar-lantai" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"><option value="">Pilih lantai</option><option value="1">Lantai 1</option><option value="2">Lantai 2</option></select></div>
+            <div class="lg:col-span-3"><label for="kamar-tipe" class="block text-xs font-semibold text-slate-700 mb-1.5">Tipe Kamar <span class="text-rose-600">*</span></label><select id="kamar-tipe" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"><option value="">Pilih tipe</option><option value="Kamar Mandi Dalam">Kamar Mandi Dalam</option><option value="Standar">Standar</option></select></div>
+            <div class="lg:col-span-3"><label for="kamar-harga" class="block text-xs font-semibold text-slate-700 mb-1.5">Harga Sewa / Bulan (Rp) <span class="text-rose-600">*</span></label><input type="number" id="kamar-harga" required min="50000" step="25000" placeholder="Isi nominal dalam rupiah" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
             <div class="sm:col-span-2 lg:col-span-9"><label for="kamar-fasilitas" class="block text-xs font-semibold text-slate-700 mb-1.5">Fasilitas Kamar <span class="text-rose-600">*</span></label><input type="text" id="kamar-fasilitas" required placeholder="Contoh: Kasur Springbed, Lemari Pakaian, Meja Belajar, WiFi" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
             <div class="sm:col-span-2 lg:col-span-3 flex items-end"><button type="submit" id="btn-submit-kamar" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Kamar</button></div>
           </form>
@@ -237,7 +217,7 @@
               <span id="kamar-table-count" class="text-xs font-medium text-slate-600">0 dari 12 kamar</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btn-generate-12-kamar" class="secondary-button">Buat 12 kamar awal</button>
+              <button type="button" id="btn-generate-12-kamar" class="secondary-button">Buat nomor kamar</button>
               <button type="button" id="btn-open-form-kamar" class="primary-button">Tambah kamar</button>
             </div>
           </div>
@@ -265,7 +245,7 @@
               <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1.5"><label for="penghuni-nik" class="block text-xs font-semibold text-slate-700">NIK / KTP (16 Digit Angka) <span class="text-rose-600">*</span></label><span id="nik-counter" class="font-mono-data text-[11px] text-slate-400">0/16</span></div>
               <input type="text" id="penghuni-nik" required maxlength="16" inputmode="numeric" placeholder="16 digit angka NIK" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" />
             </div>
-            <div><label for="penghuni-wa" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor WhatsApp (10–14 Digit) <span class="text-rose-600">*</span></label><input type="text" id="penghuni-wa" required maxlength="14" inputmode="numeric" placeholder="Contoh: 081234567890" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
+            <div><label for="penghuni-wa" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor WhatsApp (10–14 Digit) <span class="text-rose-600">*</span></label><input type="text" id="penghuni-wa" required maxlength="14" inputmode="numeric" placeholder="Nomor WhatsApp" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
             <div><label for="penghuni-kota" class="block text-xs font-semibold text-slate-700 mb-1.5">Asal Kota <span class="text-rose-600">*</span></label><input type="text" id="penghuni-kota" required placeholder="Contoh: Bandung" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
             <div><label for="penghuni-darurat" class="block text-xs font-semibold text-slate-700 mb-1.5">Kontak Darurat <span class="text-rose-600">*</span></label><input type="text" id="penghuni-darurat" required placeholder="Contoh: 0813xxxx (Orang Tua / Wali)" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
             <div class="flex items-end"><button type="submit" id="btn-submit-penghuni" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Data Penghuni</button></div>
@@ -282,7 +262,7 @@
         </div>
 
         <div id="penghuni-kamar-kosong-banner" class="hidden bg-emerald-50/80 border border-emerald-200 rounded-xl p-4">
-          <div class="text-xs font-semibold text-emerald-900 mb-2">Daftar Unit Kamar berstatus Kosong saat ini:</div>
+          <div class="text-xs font-semibold text-emerald-900 mb-2">Kamar kosong yang siap disewakan</div>
           <div id="penghuni-kamar-kosong-list" class="flex flex-wrap gap-2 text-xs"></div>
         </div>
 
@@ -332,7 +312,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 pt-1">
               <div><label for="trx-durasi" class="block text-xs font-semibold text-slate-700 mb-1.5">Durasi Sewa (Otomatis)</label><input type="text" id="trx-durasi" readonly value="1 Bulan" class="w-full rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-xs font-semibold text-slate-700 font-mono-data cursor-not-allowed" /></div>
-              <div><label for="trx-nominal" class="block text-xs font-semibold text-slate-700 mb-1.5">Nominal Pembayaran (Rp) <span class="text-rose-600">*</span></label><input type="number" id="trx-nominal" required min="1000" step="10000" placeholder="750000" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
+              <div><label for="trx-nominal" class="block text-xs font-semibold text-slate-700 mb-1.5">Nominal Pembayaran (Rp) <span class="text-rose-600">*</span></label><input type="number" id="trx-nominal" required min="1000" step="10000" placeholder="Isi nominal dalam rupiah" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
               <div><label for="trx-status-bayar" class="block text-xs font-semibold text-slate-700 mb-1.5">Status Pembayaran <span class="text-rose-600">*</span></label><select id="trx-status-bayar" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"><option value="Lunas">Lunas</option><option value="Belum Lunas">Belum Lunas</option></select></div>
               <div class="flex items-end"><button type="submit" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Transaksi Sewa</button></div>
             </div>
@@ -411,9 +391,9 @@
             <form id="form-profil-kos" class="space-y-5" novalidate>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div><label for="profil-nama-kos" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Kos <span class="text-rose-600">*</span></label><input type="text" id="profil-nama-kos" required placeholder="Kost Ika" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
-                <div><label for="profil-nama-pengelola" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pengelola <span class="text-rose-600">*</span></label><input type="text" id="profil-nama-pengelola" required placeholder="Ibu Ika" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
+                <div><label for="profil-nama-pengelola" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pengelola <span class="text-rose-600">*</span></label><input type="text" id="profil-nama-pengelola" required placeholder="Nama lengkap" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
               </div>
-              <div><label for="profil-wa-pengelola" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor WhatsApp Pengelola (10–14 Digit Angka) <span class="text-rose-600">*</span></label><input type="text" id="profil-wa-pengelola" required maxlength="14" inputmode="numeric" placeholder="081234567890" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
+              <div><label for="profil-wa-pengelola" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor WhatsApp Pengelola (10–14 Digit Angka) <span class="text-rose-600">*</span></label><input type="text" id="profil-wa-pengelola" required maxlength="14" inputmode="numeric" placeholder="Nomor WhatsApp" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
               <div><label for="profil-alamat-kos" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Lengkap Kos <span class="text-rose-600">*</span></label><textarea id="profil-alamat-kos" rows="3" required placeholder="Masukkan alamat lengkap kos untuk kop nota/kwitansi" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></textarea></div>
               <div class="pt-1 flex justify-end"><button type="submit" class="rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Profil Kos</button></div>
             </form>
@@ -424,14 +404,14 @@
               <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">Pratinjau kop kuitansi</div>
               <div class="border border-slate-300 rounded-lg p-4 bg-slate-50/70 text-center space-y-1">
                 <div id="preview-kop-nama" class="font-display text-base font-bold text-slate-900 uppercase">KOST IKA</div>
-                <div id="preview-kop-alamat" class="text-xs text-slate-600">Jl. Pendidikan No. 12, Sukabirus, Bandung</div>
-                <div id="preview-kop-kontak" class="font-mono-data text-[11px] text-slate-600">Pengelola: Ibu Ika &bull; Telp/WA: 081234567890</div>
+                <div id="preview-kop-alamat" class="text-xs text-slate-600">Alamat belum diisi</div>
+                <div id="preview-kop-kontak" class="font-mono-data text-[11px] text-slate-600">Kontak belum diisi</div>
               </div>
             </div>
             <div class="surface-card p-5 space-y-4">
               <div><h4 class="font-display text-sm font-bold text-slate-900">Akun pengelola</h4></div>
               <div class="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1.5">
-                <div class="flex justify-between"><span class="text-slate-500">Email Admin:</span><span id="profil-admin-email" class="font-mono-data font-medium text-slate-900">admin@kostika.com</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Email Admin:</span><span id="profil-admin-email" class="font-mono-data font-medium text-slate-900"></span></div>
                 <div class="flex justify-between"><span class="text-slate-500">Role Akses:</span><span class="font-semibold text-slate-900">Admin / Pengelola Kos</span></div>
               </div>
               <button type="button" id="btn-page-logout" class="w-full rounded-lg bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-rose-700 transition-colors">Keluar</button>

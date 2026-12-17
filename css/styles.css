@@ -1,8 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
-
 :root {
-  --font-display: "Plus Jakarta Sans", "Segoe UI", sans-serif;
-  --font-sans: "Inter", "Segoe UI", sans-serif;
+  --font-display: "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Segoe UI", system-ui, sans-serif;
   --ink: #172927;
   --muted: #526663;
   --border: #dce6e3;
@@ -71,6 +69,8 @@ button { cursor: pointer; }
   color: var(--ink);
 }
 
+.primary-button:disabled { opacity: .55; cursor: default; }
+
 .secondary-button:hover { background: var(--background); }
 .checkout-button { color: #a32640; }
 .checkout-button:hover { background: #fff1f3; border-color: #f0c6ce; }
@@ -110,6 +110,7 @@ button { cursor: pointer; }
 #login-view { background: radial-gradient(ellipse at top, #e1efe9, transparent 70%), var(--background); }
 #login-view h2, #modal-title { font-size: 1rem; }
 #login-submit-btn { min-height: 44px; font-size: .875rem; }
+#login-submit-btn:disabled { opacity: .65; cursor: wait; }
 
 .toast-stack {
   position: fixed;

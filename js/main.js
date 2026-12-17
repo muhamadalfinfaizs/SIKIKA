@@ -9,7 +9,7 @@ import { formatTanggalLengkap, getTodayISO } from "./core/utils.js";
 import { bindAppEvents } from "./core/events.js";
 
 import { initDatabaseService } from "./services/firebase-client.js";
-import { subscribeAuthState } from "./services/auth-service.js";
+import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js";
 import { subscribeAllCollections } from "./services/realtime-service.js";
 
 import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js";
@@ -29,6 +29,14 @@ export function renderAllViews() {
 }
 
 function showLoginView() {
+  const setup = needsLocalAdminSetup();
+  document.getElementById("login-heading").textContent = setup ? "Buat akun pengelola lokal" : "Masuk sebagai pengelola";
+  document.getElementById("login-help").textContent = setup
+    ? "Buat akun untuk laptop ini. Kata sandi minimal 8 karakter."
+    : "Kelola kamar, penghuni, dan masa sewa.";
+  document.getElementById("login-password").autocomplete = setup ? "new-password" : "current-password";
+  document.getElementById("login-submit-btn").textContent = setup ? "Buat akun dan masuk" : "Masuk";
+  document.getElementById("login-submit-btn").disabled = false;
   setMobileMenuOpen(false);
   if (state.unsubscribeData) {
     state.unsubscribeData();
@@ -44,8 +52,8 @@ function showAppView(user) {
 
   const emailEl1 = document.getElementById("sidebar-admin-email");
   const emailEl2 = document.getElementById("profil-admin-email");
-  if (emailEl1) emailEl1.textContent = user.email || "admin@kostika.com";
-  if (emailEl2) emailEl2.textContent = user.email || "admin@kostika.com";
+  if (emailEl1) emailEl1.textContent = user.email || "—";
+  if (emailEl2) emailEl2.textContent = user.email || "—";
 
   if (state.unsubscribeData) {
     state.unsubscribeData();
@@ -76,22 +84,9 @@ function showAppView(user) {
 async function bootstrap() {
   const { mode } = await initDatabaseService();
 
-  const loginStorageBadge = document.getElementById("login-storage-badge");
-  const loginLocalCreds = document.getElementById("login-local-credentials");
-  const sidebarDbMode = document.getElementById("sidebar-db-mode");
-
-  if (mode === "firebase") {
-    if (loginStorageBadge) {
-      loginStorageBadge.textContent = "Penyimpanan cloud";
-      loginStorageBadge.className =
-        "px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium";
-    }
-    if (loginLocalCreds) loginLocalCreds.classList.add("hidden");
-    if (sidebarDbMode) sidebarDbMode.textContent = "Penyimpanan cloud";
-  } else {
-    if (loginStorageBadge) loginStorageBadge.textContent = "Mode demo lokal";
-    if (sidebarDbMode) sidebarDbMode.textContent = "Mode demo lokal";
-  }
+  const storageMode = mode === "firebase" ? "Penyimpanan cloud" : "Penyimpanan lokal di browser ini";
+  document.getElementById("login-storage-badge").textContent = storageMode;
+  document.getElementById("sidebar-db-mode").textContent = storageMode;
 
   const headerDate = document.getElementById("header-current-date");
   if (headerDate) headerDate.textContent = formatTanggalLengkap(getTodayISO());

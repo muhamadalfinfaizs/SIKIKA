@@ -12,6 +12,8 @@ Project-Kost ika/
 ├── PRD.MD                            # Dokumen kebutuhan produk (PRD)
 ├── README.md                         # Dokumentasi arsitektur & panduan penggunaan
 ├── css/
+│   ├── tailwind.css                  # CSS hasil build, dipakai langsung saat offline
+│   ├── tailwind.input.css            # Sumber build Tailwind
 │   └── styles.css                    # Desain minimalis, indikator warna kamar, & aturan @media print
 └── js/
     ├── firebase-config.js            # Konfigurasi Firebase terpisah (tempat memasukkan API Key)
@@ -23,7 +25,8 @@ Project-Kost ika/
     │   └── events.js                 # Pengikat event DOM (submit form, filter, & delegasi klik)
     ├── services/
     │   ├── firebase-client.js        # Inisialisasi Firebase v10+ SDK & Local Realtime Engine
-    │   ├── seed-data.js              # Template 12 kamar awal & data sampel awal mode lokal
+    │   ├── local-storage.js          # Kunci data lokal dan profil kosong
+    │   ├── local-migration.js        # Pembersihan data contoh versi lama
     │   ├── auth-service.js           # [US-01] Layanan Login Email/Password, Sesi, & Logout Admin
     │   ├── realtime-service.js       # Listener real-time (onSnapshot) ke 4 koleksi Firestore
     │   ├── kamar-service.js          # [US-03] CRUD Master Kamar & Seeder 12 Kamar Awal
@@ -40,29 +43,35 @@ Project-Kost ika/
 
 ---
 
-## Cara Menjalankan Aplikasi
+## Jalankan Offline dari VS Code
 
-Karena aplikasi menggunakan **JavaScript ES6 Modules (`type="module"`)**, jalankan melalui local HTTP server:
+Buka folder proyek di VS Code. Di **Terminal → New Terminal**, jalankan:
 
-1. **Menggunakan VS Code Live Server**:
-   Klik kanan pada `index.html` lalu pilih **Open with Live Server**.
-2. **Menggunakan Node.js (`npx serve`) atau Python**:
-   ```bash
-   npx serve .
-   # atau
-   python -m http.server 8080
-   ```
-   Lalu buka `http://localhost:8080` di browser.
+```powershell
+py -3.12 -m http.server 8080 --bind 127.0.0.1
+```
 
----
+Buka [localhost:8080](http://localhost:8080/) di browser. Buat akun pengelola lokal saat pertama membuka aplikasi. Dasbor mulai tanpa data kamar, penghuni, transaksi, dan kontak contoh. Tambahkan kamar satu per satu atau pilih **Buat nomor kamar** untuk menyiapkan nomor 01–12. Isi detail dan tarif sebelum membuat transaksi. Tekan **Ctrl+C** di terminal untuk menghentikan server.
 
-## Konfigurasi Firebase (`js/firebase-config.js`)
+CSS sudah tersedia di repo dan font memakai font sistem. Menjalankan aplikasi cukup dengan server HTTP lokal. Jika memakai ekstensi Live Server yang sudah terpasang, gunakan alamat dan port yang sama setiap kali agar browser membaca kumpulan data yang sama.
 
-1. Buka file `js/firebase-config.js`.
-2. Ganti nilai objek `firebaseConfig` dengan kredensial Web App dari **Firebase Console** Anda (aktifkan **Authentication -> Email/Password** dan **Cloud Firestore**).
-3. Apabila `apiKey` masih bernilai placeholder (`"GANTI_DENGAN_API_KEY_ANDA"`), aplikasi secara otomatis berjalan menggunakan **Mode Penyimpanan Lokal (Local Realtime Store)** dengan skema koleksi yang identik (`kamar`, `penghuni`, `transaksi_sewa`, `profil_kos`).
-   - **Email Admin Default (Mode Lokal):** `admin@kostika.com`
-   - **Password Default (Mode Lokal):** `admin123`
+## Penyimpanan Data Lokal
+
+Akun, kamar, penghuni, transaksi, dan profil tersimpan di `localStorage` browser. Data tetap ada setelah server dimatikan atau tab ditutup. Gunakan profil browser, hostname, dan port yang sama. Sebagai contoh, `localhost:8080` dan `127.0.0.1:8080` punya penyimpanan terpisah. Menghapus data situs juga menghapus data lokal. Belum ada ekspor cadangan atau unggah foto.
+
+Untuk kebutuhan foto offline di browser, IndexedDB dapat menyimpan file gambar. Jika data perlu menjadi berkas yang dapat dicadangkan dan dipindahkan antarperangkat, aplikasi dapat dikembangkan dengan server lokal dan SQLite, dengan foto disimpan di folder lokal dan lokasinya dicatat di SQLite.
+
+### Membangun ulang CSS
+
+Jalankan perintah ini setelah mengubah kelas Tailwind dalam HTML atau JavaScript. Perintah ini memerlukan Node.js dan akses npm saat Tailwind CLI belum tersedia di cache. Presentasi menggunakan CSS hasil build, sehingga perintah ini tidak perlu dijalankan saat akan membuka aplikasi.
+
+```powershell
+npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.css -o css/tailwind.css --minify
+```
+
+### Firebase opsional
+
+Biarkan `apiKey` placeholder di `js/firebase-config.js` untuk presentasi lokal. Untuk memakai mode cloud, isi konfigurasi Firebase Web App, aktifkan Authentication Email/Password dan Cloud Firestore, serta buat akun pengelola di Firebase. Data lokal dan Firebase tersimpan terpisah.
 
 ---
 

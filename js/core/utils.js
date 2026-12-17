@@ -60,15 +60,6 @@ export function addMonthsISO(startIso, monthsToAdd = 1) {
   return `${y}-${m}-${d}`;
 }
 
-export function getOffsetDateISO(daysOffset = 0) {
-  const now = new Date();
-  now.setDate(now.getDate() + daysOffset);
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 /**
  * [US-05] Menghitung durasi bulan otomatis dari selisih tgl_mulai dan tgl_akhir
  */
@@ -153,18 +144,13 @@ export function getInitial12KamarTemplate() {
   const list = [];
   for (let i = 1; i <= 12; i++) {
     const numStr = String(i).padStart(2, "0");
-    const isLantai2 = i > 6;
-    const isKamarMandiDalam = i <= 4 || (i >= 7 && i <= 10);
-
     list.push({
       id: `kamar_${numStr}`,
       nomor_kamar: `Kamar ${numStr}`,
-      lantai: isLantai2 ? 2 : 1,
-      tipe: isKamarMandiDalam ? "Kamar Mandi Dalam" : "Standar",
-      fasilitas: isKamarMandiDalam
-        ? "Kasur Springbed, Lemari Pakaian, Meja Belajar, Kamar Mandi Dalam, WiFi"
-        : "Kasur Busa, Lemari Pakaian, Kipas Angin, Kamar Mandi Luar, WiFi",
-      harga_sewa: isKamarMandiDalam ? 850000 : 650000,
+      lantai: null,
+      tipe: "",
+      fasilitas: "",
+      harga_sewa: null,
       status: "Kosong",
       penghuni_aktif_id: null,
       penghuni_aktif_nama: null,

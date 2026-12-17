@@ -3,7 +3,7 @@
  */
 
 import { hitungDurasiBulan } from "../core/utils.js";
-import { STORAGE_KEYS } from "./seed-data.js";
+import { STORAGE_KEYS } from "./local-storage.js";
 import { getFirebaseContext, getLocalCollection, setLocalCollection } from "./firebase-client.js";
 
 export async function catatTransaksiSewa(payload, { kamarList, penghuniList, transaksiList }) {
@@ -16,6 +16,9 @@ export async function catatTransaksiSewa(payload, { kamarList, penghuniList, tra
 
   const kamar = kamarList.find((k) => k.id === kamarId);
   if (!kamar) throw new Error("Silakan pilih kamar terlebih dahulu.");
+  if (kamar.status === "Kosong" && !(Number(kamar.harga_sewa) > 0)) {
+    throw new Error("Lengkapi tarif kamar sebelum mencatat sewa.");
+  }
 
   const penghuni = penghuniList.find((p) => p.id === penghuniId);
   if (!penghuni) throw new Error("Silakan pilih nama penghuni terlebih dahulu.");
@@ -219,10 +222,11 @@ export async function prosesCheckoutKamar(kamarId, { kamarList, transaksiList })
 
 export async function simpanProfilKos(payload) {
   const namaKos = String(payload.nama_kos || "").trim() || "Kost Ika";
-  const namaPengelola = String(payload.nama_pengelola || "").trim() || "Ibu Ika";
+  const namaPengelola = String(payload.nama_pengelola || "").trim();
   const noWaPengelola = String(payload.no_whatsapp_pengelola || "").trim();
   const alamatKos = String(payload.alamat_kos || "").trim();
 
+  if (!namaPengelola) throw new Error("Nama pengelola wajib diisi.");
   if (!noWaPengelola || !/^\d{10,14}$/.test(noWaPengelola)) {
     throw new Error("Nomor WhatsApp Pengelola wajib berupa 10 hingga 14 digit angka.");
   }

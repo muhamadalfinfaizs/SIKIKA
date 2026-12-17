@@ -3,6 +3,8 @@
  * Menyimpan state reaktif koleksi Firestore dan konfigurasi halaman SPA.
  */
 
+import { DEFAULT_PROFIL_KOS } from "../services/local-storage.js";
+
 export const state = {
   user: null,
   activeMenu: "dasbor",
@@ -10,12 +12,7 @@ export const state = {
   kamarList: [],
   penghuniList: [],
   transaksiList: [],
-  profilKos: {
-    nama_kos: "Kost Ika",
-    nama_pengelola: "Ibu Ika",
-    no_whatsapp_pengelola: "081234567890",
-    alamat_kos: "Jl. Pendidikan No. 12, Sukabirus, Bandung"
-  },
+  profilKos: { ...DEFAULT_PROFIL_KOS },
   unsubscribeData: null
 };
 

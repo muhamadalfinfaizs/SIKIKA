@@ -42,6 +42,7 @@ function renderReminders(dueRooms) {
 function renderRoomCard({ room, occupied, due }) {
   const id = escapeHtml(room.id);
   const roomName = escapeHtml(room.nomor_kamar);
+  const hasRate = Number(room.harga_sewa) > 0;
   const status = occupied ? "Terisi" : "Kosong";
   const statusClass = occupied ? "status-occupied" : "status-vacant";
 
@@ -52,8 +53,8 @@ function renderRoomCard({ room, occupied, due }) {
           <h3>${roomName}</h3>
           <span class="status-pill ${statusClass}">${status}</span>
         </div>
-        <p class="room-type">Lantai ${escapeHtml(room.lantai)} &middot; ${escapeHtml(room.tipe)}</p>
-        <p class="room-price">${formatRupiah(room.harga_sewa)} <span>/ bulan</span></p>
+        <p class="room-type">${room.lantai && room.tipe ? `Lantai ${escapeHtml(room.lantai)} &middot; ${escapeHtml(room.tipe)}` : "Detail belum diisi"}</p>
+        <p class="room-price">${hasRate ? `${formatRupiah(room.harga_sewa)} <span>/ bulan</span>` : "Tarif belum diisi"}</p>
         ${occupied
           ? `<div class="room-details">
                <p class="room-resident">${escapeHtml(room.penghuni_aktif_nama || "—")}</p>
@@ -62,14 +63,14 @@ function renderRoomCard({ room, occupied, due }) {
                  ? `<span class="status-pill ${due.isLewat ? "status-overdue" : "status-due"}">${escapeHtml(due.label)}</span>`
                  : ""}
              </div>`
-          : `<p class="room-details">${escapeHtml(room.fasilitas || "—")}</p>`}
+          : `<p class="room-details">${escapeHtml(room.fasilitas || "Fasilitas belum diisi")}</p>`}
       </div>
       <div class="room-actions">
         ${occupied
           ? `<button type="button" data-action="quick-perpanjang" data-kamar-id="${id}" class="secondary-button" aria-label="Perpanjang ${roomName} dari kartu kamar">Perpanjang</button>
              <button type="button" data-action="quick-checkout" data-kamar-id="${id}" class="secondary-button checkout-button" aria-label="Check-out ${roomName} dari kartu kamar">Check-out</button>`
-          : `<button type="button" data-action="quick-checkin" data-kamar-id="${id}" class="primary-button" aria-label="Check-in ${roomName}">Check-in</button>
-             <button type="button" data-action="jump-edit-kamar" data-kamar-id="${id}" class="secondary-button" aria-label="Edit ${roomName}">Edit</button>`}
+          : `${hasRate ? `<button type="button" data-action="quick-checkin" data-kamar-id="${id}" class="primary-button" aria-label="Check-in ${roomName}">Check-in</button>` : ""}
+             <button type="button" data-action="jump-edit-kamar" data-kamar-id="${id}" class="secondary-button" aria-label="Edit ${roomName}">${hasRate ? "Edit" : "Isi detail"}</button>`}
       </div>
     </article>
   `;
@@ -83,9 +84,12 @@ export function renderDasborView() {
   const total = rooms.length;
   const occupiedCount = rooms.filter(({ occupied }) => occupied).length;
   const vacantCount = rooms.filter(({ room }) => room.status === "Kosong").length;
+  document.getElementById("btn-dasbor-checkin").disabled = !rooms.some(
+    ({ room }) => room.status === "Kosong" && Number(room.harga_sewa) > 0
+  );
   const occupancy = total > 0 ? Math.round(occupiedCount / total * 100) : 0;
 
-  document.getElementById("stat-total-kamar").textContent = String(total || 12);
+  document.getElementById("stat-total-kamar").textContent = "12";
   document.getElementById("stat-kamar-terisi").textContent = String(occupiedCount);
   document.getElementById("stat-kamar-kosong").textContent = String(vacantCount);
   document.getElementById("stat-persen-terisi").textContent = `${occupancy}% terisi`;

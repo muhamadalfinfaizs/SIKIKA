@@ -15,9 +15,8 @@ export function renderKamarView() {
   if (countEl) countEl.textContent = `${total} dari 12 kamar`;
 
   document.getElementById("btn-open-form-kamar")?.classList.toggle("hidden", total >= 12);
-  if (btnGen) {
-    btnGen.textContent = total >= 12 ? "Atur ulang detail" : "Lengkapi 12 kamar";
-  }
+  btnGen.classList.toggle("hidden", total >= 12);
+  btnGen.textContent = total === 0 ? "Buat nomor kamar" : "Lengkapi nomor kamar";
 
   if (!tbody) return;
 
@@ -25,7 +24,7 @@ export function renderKamarView() {
     tbody.innerHTML = `
       <tr>
         <td colspan="5" class="py-10 px-6 text-center text-xs text-slate-500">
-          Data kamar masih kosong. Pilih Lengkapi 12 kamar untuk mengisi daftar.
+          Data kamar masih kosong. Tambahkan kamar atau buat nomor kamar 01–12.
         </td>
       </tr>
     `;
@@ -56,7 +55,7 @@ export function renderKamarView() {
                  : ""
              }
            </div>`
-        : `<div class="text-[11px] text-slate-400 mt-1">Unit siap disewakan</div>`;
+        : `<div class="text-[11px] text-slate-400 mt-1">${Number(kamar.harga_sewa) > 0 ? "Siap disewakan" : "Isi tarif untuk mencatat sewa"}</div>`;
 
       return `
         <tr class="hover:bg-slate-50/80 transition-colors">
@@ -67,18 +66,14 @@ export function renderKamarView() {
           </td>
           <td><span class="mobile-cell-label" aria-hidden="true">Spesifikasi</span>
             <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 border border-slate-200/80 text-slate-700 font-semibold text-[11px]">
-              <span>Lantai ${escapeHtml(kamar.lantai)}</span>
-              <span class="text-slate-300">&bull;</span>
-              <span>${escapeHtml(kamar.tipe)}</span>
+              <span>${kamar.lantai && kamar.tipe ? `Lantai ${escapeHtml(kamar.lantai)} &bull; ${escapeHtml(kamar.tipe)}` : "Detail belum diisi"}</span>
             </div>
             <div class="text-[11px] text-slate-500 mt-1.5 leading-relaxed max-w-md">${escapeHtml(
-              kamar.fasilitas
+              kamar.fasilitas || "Fasilitas belum diisi"
             )}</div>
           </td>
           <td class="text-right"><span class="mobile-cell-label" aria-hidden="true">Tarif sewa</span>
-            <div class="font-mono-data font-bold text-slate-900 text-xs">${formatRupiah(
-              kamar.harga_sewa
-            )}</div>
+            <div class="font-mono-data font-bold text-slate-900 text-xs">${Number(kamar.harga_sewa) > 0 ? formatRupiah(kamar.harga_sewa) : "Tarif belum diisi"}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">per bulan</div>
           </td>
           <td><span class="mobile-cell-label" aria-hidden="true">Status kamar</span>
@@ -104,9 +99,9 @@ export function populateFormKamar(kamarId) {
 
   document.getElementById("kamar-edit-id").value = kamar.id;
   document.getElementById("kamar-nomor").value = kamar.nomor_kamar || "";
-  document.getElementById("kamar-lantai").value = String(kamar.lantai || 1);
-  document.getElementById("kamar-tipe").value = kamar.tipe || "Standar";
-  document.getElementById("kamar-harga").value = String(kamar.harga_sewa || 0);
+  document.getElementById("kamar-lantai").value = String(kamar.lantai ?? "");
+  document.getElementById("kamar-tipe").value = kamar.tipe || "";
+  document.getElementById("kamar-harga").value = String(kamar.harga_sewa ?? "");
   document.getElementById("kamar-fasilitas").value = kamar.fasilitas || "";
 
   document.getElementById(

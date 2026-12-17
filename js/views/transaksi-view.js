@@ -37,13 +37,13 @@ export function populateDropdownTransaksi(preselectKamarId = null, preselectPeng
 
   const eligibleRooms =
     state.trxMode === "checkin"
-      ? state.kamarList.filter((k) => k.status === "Kosong")
+      ? state.kamarList.filter((k) => k.status === "Kosong" && Number(k.harga_sewa) > 0)
       : state.kamarList.filter((k) => k.status === "Terisi");
 
   if (eligibleRooms.length === 0) {
-    selectKamar.innerHTML = `<option value="">-- Tidak ada kamar ${
-      state.trxMode === "checkin" ? "Kosong" : "Terisi"
-    } --</option>`;
+    selectKamar.innerHTML = state.trxMode === "checkin"
+      ? '<option value="">Belum ada kamar yang siap disewakan</option>'
+      : '<option value="">Belum ada kamar terisi</option>';
   } else {
     selectKamar.innerHTML = eligibleRooms
       .map(

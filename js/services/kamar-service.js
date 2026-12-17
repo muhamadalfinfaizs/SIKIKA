@@ -4,59 +4,42 @@
  */
 
 import { getInitial12KamarTemplate } from "../core/utils.js";
-import { STORAGE_KEYS } from "./seed-data.js";
+import { STORAGE_KEYS } from "./local-storage.js";
 import { getFirebaseContext, getLocalCollection, setLocalCollection } from "./firebase-client.js";
 
-export async function generate12KamarAwal(existingKamarList = [], resetAll = false) {
-  const templates = getInitial12KamarTemplate();
-  const existingMap = new Map(existingKamarList.map((k) => [k.id, k]));
+export async function generate12KamarAwal(existingKamarList = []) {
   const { useCloudFirebase, fbDb, fbModules } = getFirebaseContext();
+  const existing = useCloudFirebase ? existingKamarList : getLocalCollection(STORAGE_KEYS.KAMAR, []);
+  const ids = new Set(existing.map((room) => room.id));
+  const numbers = new Set(existing.map((room) => String(room.nomor_kamar).trim().toLowerCase()));
+  const newRooms = getInitial12KamarTemplate()
+    .filter((room) => !ids.has(room.id) && !numbers.has(room.nomor_kamar.toLowerCase()))
+    .slice(0, Math.max(0, 12 - existing.length));
+  if (newRooms.length === 0) return;
 
   if (useCloudFirebase && fbDb && fbModules) {
     const { doc, writeBatch } = fbModules;
     const batch = writeBatch(fbDb);
-
-    templates.forEach((tpl) => {
-      if (resetAll || !existingMap.has(tpl.id)) {
-        const ref = doc(fbDb, "kamar", tpl.id);
-        batch.set(ref, tpl);
-      }
-    });
-
+    for (const room of newRooms) batch.set(doc(fbDb, "kamar", room.id), room);
     await batch.commit();
     return;
   }
 
-  let nextList;
-  if (resetAll || existingKamarList.length === 0) {
-    nextList = templates;
-  } else {
-    nextList = [...existingKamarList];
-    templates.forEach((tpl) => {
-      const duplicateId = nextList.some((k) => k.id === tpl.id);
-      const duplicateNo = nextList.some(
-        (k) => String(k.nomor_kamar).toLowerCase() === String(tpl.nomor_kamar).toLowerCase()
-      );
-      if (!duplicateId && !duplicateNo && nextList.length < 12) {
-        nextList.push(tpl);
-      }
-    });
-  }
-
-  setLocalCollection(STORAGE_KEYS.KAMAR, nextList, "kamar");
+  setLocalCollection(STORAGE_KEYS.KAMAR, [...existing, ...newRooms], "kamar");
 }
 
 export async function simpanDataKamar(payload, existingKamarList = [], editId = null) {
   const nomorKamar = String(payload.nomor_kamar || "").trim();
-  const lantai = Number(payload.lantai) || 1;
+  const lantai = Number(payload.lantai);
   const tipe = String(payload.tipe || "").trim();
   const fasilitas = String(payload.fasilitas || "").trim();
   const hargaSewa = Number(payload.harga_sewa) || 0;
 
   if (!nomorKamar) throw new Error("Nomor Kamar wajib diisi.");
+  if (!Number.isInteger(lantai) || lantai < 1) throw new Error("Pilih lantai kamar.");
   if (!tipe) throw new Error("Tipe Kamar wajib diisi.");
   if (!fasilitas) throw new Error("Fasilitas kamar wajib diisi.");
-  if (hargaSewa <= 0) throw new Error("Harga sewa per bulan harus lebih dari Rp 0.");
+  if (!Number.isFinite(hargaSewa) || hargaSewa <= 0) throw new Error("Harga sewa per bulan harus lebih dari Rp 0.");
 
   const isDuplicate = existingKamarList.some(
     (k) =>
