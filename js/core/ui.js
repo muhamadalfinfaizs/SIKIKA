@@ -38,12 +38,19 @@ export function openModal({ title, bodyHtml, footerHtml, maxWidthClass = "max-w-
   bodyEl.innerHTML = bodyHtml || "";
   footerEl.innerHTML = footerHtml || "";
 
-  backdrop.classList.remove("hidden");
+  if (!backdrop.open) backdrop.showModal();
 }
 
 export function closeModal() {
   const backdrop = document.getElementById("modal-backdrop");
-  if (backdrop) backdrop.classList.add("hidden");
+  if (backdrop?.open) backdrop.close();
+}
+
+export function setMobileMenuOpen(isOpen) {
+  const sidebar = document.getElementById("sidebar-nav");
+  const button = document.getElementById("btn-mobile-menu");
+  sidebar.classList.toggle("is-open", isOpen);
+  button.setAttribute("aria-expanded", String(isOpen));
 }
 
 export function switchMenu(menuKey, onAfterSwitch = null) {
@@ -51,34 +58,21 @@ export function switchMenu(menuKey, onAfterSwitch = null) {
   state.activeMenu = menuKey;
 
   document.querySelectorAll(".nav-item[data-menu]").forEach((btn) => {
-    if (btn.getAttribute("data-menu") === menuKey) {
-      btn.classList.add("active");
-    } else {
-      btn.classList.remove("active");
-    }
+    const active = btn.dataset.menu === menuKey;
+    btn.classList.toggle("active", active);
+    if (active) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
   });
 
   Object.keys(MENU_META).forEach((key) => {
-    const sec = document.getElementById(`view-${key}`);
-    if (sec) {
-      if (key === menuKey) {
-        sec.classList.remove("hidden");
-      } else {
-        sec.classList.add("hidden");
-      }
-    }
+    document.getElementById(`view-${key}`)?.classList.toggle("hidden", key !== menuKey);
   });
 
-  document.getElementById("page-title").textContent = MENU_META[menuKey].title;
+  const heading = document.getElementById("page-title");
+  heading.textContent = MENU_META[menuKey].title;
   document.getElementById("page-subtitle").textContent = MENU_META[menuKey].subtitle;
-
-  const sidebar = document.getElementById("sidebar-nav");
-  if (window.innerWidth < 1024 && sidebar && !sidebar.classList.contains("hidden")) {
-    sidebar.classList.add("hidden");
-  }
-
-  if (typeof onAfterSwitch === "function") {
-    onAfterSwitch();
-  }
+  setMobileMenuOpen(false);
+  onAfterSwitch?.();
+  window.scrollTo(0, 0);
+  heading.focus({ preventScroll: true });
 }
-

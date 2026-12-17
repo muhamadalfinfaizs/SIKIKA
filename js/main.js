@@ -4,7 +4,7 @@
  */
 
 import { state } from "./core/state.js";
-import { switchMenu } from "./core/ui.js";
+import { setMobileMenuOpen, switchMenu } from "./core/ui.js";
 import { formatTanggalLengkap, getTodayISO } from "./core/utils.js";
 import { bindAppEvents } from "./core/events.js";
 
@@ -29,6 +29,7 @@ export function renderAllViews() {
 }
 
 function showLoginView() {
+  setMobileMenuOpen(false);
   if (state.unsubscribeData) {
     state.unsubscribeData();
     state.unsubscribeData = null;
@@ -81,15 +82,15 @@ async function bootstrap() {
 
   if (mode === "firebase") {
     if (loginStorageBadge) {
-      loginStorageBadge.textContent = "Firebase Cloud (Aktif)";
+      loginStorageBadge.textContent = "Penyimpanan cloud";
       loginStorageBadge.className =
         "px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium";
     }
     if (loginLocalCreds) loginLocalCreds.classList.add("hidden");
-    if (sidebarDbMode) sidebarDbMode.textContent = "Firebase Firestore";
+    if (sidebarDbMode) sidebarDbMode.textContent = "Penyimpanan cloud";
   } else {
-    if (loginStorageBadge) loginStorageBadge.textContent = "Mode Penyimpanan Lokal";
-    if (sidebarDbMode) sidebarDbMode.textContent = "Local Realtime Store";
+    if (loginStorageBadge) loginStorageBadge.textContent = "Mode demo lokal";
+    if (sidebarDbMode) sidebarDbMode.textContent = "Mode demo lokal";
   }
 
   const headerDate = document.getElementById("header-current-date");

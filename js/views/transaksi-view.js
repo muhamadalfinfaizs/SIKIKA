@@ -19,20 +19,8 @@ import { prosesCheckoutKamar } from "../services/transaksi-service.js";
 export function setTransaksiMode(mode, preselectKamarId = null, preselectPenghuniId = null) {
   state.trxMode = mode === "perpanjang" ? "perpanjang" : "checkin";
 
-  const btnCheckin = document.getElementById("btn-mode-checkin");
-  const btnPerpanjang = document.getElementById("btn-mode-perpanjang");
-
-  if (state.trxMode === "checkin") {
-    btnCheckin.className =
-      "px-3.5 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all";
-    btnPerpanjang.className =
-      "px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all";
-  } else {
-    btnPerpanjang.className =
-      "px-3.5 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all";
-    btnCheckin.className =
-      "px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all";
-  }
+  document.getElementById("btn-mode-checkin").setAttribute("aria-pressed", String(state.trxMode === "checkin"));
+  document.getElementById("btn-mode-perpanjang").setAttribute("aria-pressed", String(state.trxMode === "perpanjang"));
 
   populateDropdownTransaksi(preselectKamarId, preselectPenghuniId);
 }
@@ -190,7 +178,7 @@ export function renderTransaksiView() {
               kamar.lantai
             )} &bull; ${escapeHtml(kamar.tipe)}</div>
           </td>
-          <td>
+          <td><span class="mobile-cell-label" aria-hidden="true">Penghuni</span>
             <div class="font-semibold text-slate-900 text-xs">${escapeHtml(
               kamar.penghuni_aktif_nama || activeTrx?.nama_penghuni || "-"
             )}</div>
@@ -198,7 +186,7 @@ export function renderTransaksiView() {
               activeTrx ? `${activeTrx.durasi_bulan} Bulan` : "1 Bulan"
             }</div>
           </td>
-          <td>
+          <td><span class="mobile-cell-label" aria-hidden="true">Masa sewa</span>
             <div class="font-mono-data text-xs font-medium text-slate-800">
               ${activeTrx ? `${formatTanggal(activeTrx.tgl_mulai)} &ndash; ` : ""}${formatTanggal(
         kamar.tgl_akhir_sewa
@@ -206,7 +194,7 @@ export function renderTransaksiView() {
             </div>
             <div class="mt-1">${dueBadge}</div>
           </td>
-          <td class="text-right">
+          <td class="text-right"><span class="mobile-cell-label" aria-hidden="true">Pembayaran</span>
             <div class="font-mono-data font-bold text-slate-900 text-xs">
               ${formatRupiah(activeTrx ? activeTrx.nominal_bayar : kamar.harga_sewa)}
             </div>

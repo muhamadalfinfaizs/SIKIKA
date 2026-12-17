@@ -21,28 +21,28 @@ export const state = {
 
 export const MENU_META = {
   dasbor: {
-    title: "Dasbor Utama",
-    subtitle: "Pemantauan real-time status 12 kamar kos dan pengingat masa jatuh tempo sewa."
+    title: "Dasbor",
+    subtitle: "Pantau ketersediaan kamar dan masa sewa penghuni."
   },
   kamar: {
-    title: "Data Kamar (12 Unit)",
-    subtitle: "Manajemen data master ke-12 kamar Kost Ika (Nomor Kamar, Lantai, Tipe, Fasilitas, dan Harga Sewa)."
+    title: "Data Kamar",
+    subtitle: "Perbarui detail dan tarif 12 kamar kos."
   },
   penghuni: {
     title: "Data Penghuni",
-    subtitle: "Pencatatan identitas penghuni kos (NIK 16 digit & WhatsApp) beserta pencarian dan penyaringan status."
+    subtitle: "Kelola identitas dan kontak penghuni."
   },
   transaksi: {
     title: "Transaksi & Masa Sewa",
-    subtitle: "Pencatatan Check-In baru, perpanjangan masa sewa, proses Check-Out kamar, dan cetak kwitansi."
+    subtitle: "Catat check-in, perpanjangan, pembayaran, dan check-out."
   },
   laporan: {
     title: "Riwayat & Laporan",
-    subtitle: "Rekap laporan bulanan okupansi & pendapatan sewa serta log riwayat penyewaan kamar."
+    subtitle: "Lihat ringkasan sewa dan transaksi sebelumnya."
   },
   profil: {
-    title: "Profil Kos & Logout",
-    subtitle: "Pengaturan informasi dasar Kost Ika untuk kop kwitansi dan pengelolaan sesi login Admin."
+    title: "Profil Kos",
+    subtitle: "Atur informasi untuk kuitansi dan sesi pengelola."
   }
 };
 

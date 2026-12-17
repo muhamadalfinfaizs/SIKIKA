@@ -129,7 +129,7 @@ export function renderPenghuniView() {
               </div>
             </div>
           </td>
-          <td>
+          <td><span class="mobile-cell-label" aria-hidden="true">Kontak</span>
             <div class="font-mono-data font-semibold text-slate-800 text-xs">WA: ${escapeHtml(
               p.no_whatsapp
             )}</div>
@@ -141,7 +141,7 @@ export function renderPenghuniView() {
       )}</span>
             </div>
           </td>
-          <td>
+          <td><span class="mobile-cell-label" aria-hidden="true">Kamar dan masa sewa</span>
             ${
               kamar
                 ? `<div class="font-display font-bold text-slate-900 text-xs">${escapeHtml(
@@ -155,7 +155,7 @@ export function renderPenghuniView() {
                 : `<span class="text-[11px] text-slate-400">Belum menempati unit kamar</span>`
             }
           </td>
-          <td>
+          <td><span class="mobile-cell-label" aria-hidden="true">Status penghuni</span>
             <div>${statusBadge}</div>
             ${dueTag}
           </td>
@@ -198,9 +198,9 @@ export function populateFormPenghuni(penghuniId) {
   document.getElementById("penghuni-darurat").value = p.kontak_darurat || "";
   document.getElementById("nik-counter").textContent = `${String(p.nik || "").length}/16`;
 
-  document.getElementById("form-penghuni-title").textContent = `Edit Identitas: ${p.nama_lengkap}`;
+  document.getElementById("form-penghuni-title").textContent = `Edit ${p.nama_lengkap}`;
   document.getElementById("btn-submit-penghuni").textContent = "Perbarui Penghuni";
-  document.getElementById("form-penghuni")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("card-form-penghuni").classList.remove("hidden");
   document.getElementById("penghuni-nama")?.focus();
 }
 
@@ -208,6 +208,6 @@ export function resetFormPenghuni() {
   document.getElementById("form-penghuni")?.reset();
   document.getElementById("penghuni-edit-id").value = "";
   document.getElementById("nik-counter").textContent = "0/16";
-  document.getElementById("form-penghuni-title").textContent = "Tambah Data Identitas Penghuni Baru";
+  document.getElementById("form-penghuni-title").textContent = "Tambah penghuni";
   document.getElementById("btn-submit-penghuni").textContent = "Simpan Data Penghuni";
 }

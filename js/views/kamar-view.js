@@ -11,23 +11,12 @@ export function renderKamarView() {
   const tbody = document.getElementById("tbody-kamar");
   const btnGen = document.getElementById("btn-generate-12-kamar");
 
-  if (countEl) {
-    countEl.textContent = `${state.kamarList.length} / 12 Kamar Terdaftar`;
-  }
+  const total = state.kamarList.length;
+  if (countEl) countEl.textContent = `${total} dari 12 kamar`;
 
+  document.getElementById("btn-open-form-kamar")?.classList.toggle("hidden", total >= 12);
   if (btnGen) {
-    if (state.kamarList.length < 12) {
-      btnGen.className =
-        "rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors";
-      btnGen.textContent =
-        state.kamarList.length === 0
-          ? "Generate 12 Kamar Awal"
-          : `Lengkapi 12 Kamar Awal (Kurang ${12 - state.kamarList.length})`;
-    } else {
-      btnGen.className =
-        "rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors";
-      btnGen.textContent = "Generate 12 Kamar Awal";
-    }
+    btnGen.textContent = total >= 12 ? "Atur ulang detail" : "Lengkapi 12 kamar";
   }
 
   if (!tbody) return;
@@ -36,7 +25,7 @@ export function renderKamarView() {
     tbody.innerHTML = `
       <tr>
         <td colspan="5" class="py-10 px-6 text-center text-xs text-slate-500">
-          Koleksi kamar masih kosong. Klik tombol <strong>"Generate 12 Kamar Awal"</strong> di atas untuk membuat Kamar 01 s.d. Kamar 12.
+          Data kamar masih kosong. Pilih Lengkapi 12 kamar untuk mengisi daftar.
         </td>
       </tr>
     `;
@@ -75,11 +64,8 @@ export function renderKamarView() {
             <div class="font-display font-bold text-slate-900 text-xs">${escapeHtml(
               kamar.nomor_kamar
             )}</div>
-            <div class="font-mono-data text-[11px] text-slate-400 mt-0.5">ID: ${escapeHtml(
-              kamar.id
-            )}</div>
           </td>
-          <td>
+          <td><span class="mobile-cell-label" aria-hidden="true">Spesifikasi</span>
             <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 border border-slate-200/80 text-slate-700 font-semibold text-[11px]">
               <span>Lantai ${escapeHtml(kamar.lantai)}</span>
               <span class="text-slate-300">&bull;</span>
@@ -89,13 +75,13 @@ export function renderKamarView() {
               kamar.fasilitas
             )}</div>
           </td>
-          <td class="text-right">
+          <td class="text-right"><span class="mobile-cell-label" aria-hidden="true">Tarif sewa</span>
             <div class="font-mono-data font-bold text-slate-900 text-xs">${formatRupiah(
               kamar.harga_sewa
             )}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">per bulan</div>
           </td>
-          <td>
+          <td><span class="mobile-cell-label" aria-hidden="true">Status kamar</span>
             <div>${badgeStatus}</div>
             ${hunianInfo}
           </td>
@@ -125,16 +111,16 @@ export function populateFormKamar(kamarId) {
 
   document.getElementById(
     "form-kamar-title"
-  ).textContent = `Edit Spesifikasi ${kamar.nomor_kamar} (${kamar.id})`;
+  ).textContent = `Edit ${kamar.nomor_kamar}`;
   document.getElementById("btn-submit-kamar").textContent = "Perbarui Kamar";
 
-  document.getElementById("card-form-kamar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("card-form-kamar").classList.remove("hidden");
   document.getElementById("kamar-nomor")?.focus();
 }
 
 export function resetFormKamar() {
   document.getElementById("form-kamar")?.reset();
   document.getElementById("kamar-edit-id").value = "";
-  document.getElementById("form-kamar-title").textContent = "Form Data Master Kamar";
+  document.getElementById("form-kamar-title").textContent = "Detail kamar";
   document.getElementById("btn-submit-kamar").textContent = "Simpan Kamar";
 }

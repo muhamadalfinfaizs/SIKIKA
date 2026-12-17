@@ -105,12 +105,12 @@ export function renderLaporanView() {
                   t.tgl_mulai
                 )}</div>
               </td>
-              <td>
+              <td><span class="mobile-cell-label" aria-hidden="true">Penghuni</span>
                 <div class="font-semibold text-slate-900 text-xs">${escapeHtml(
                   t.nama_penghuni
                 )}</div>
               </td>
-              <td>
+              <td><span class="mobile-cell-label" aria-hidden="true">Masa sewa</span>
                 <div class="font-mono-data text-xs font-medium text-slate-800">${formatTanggal(
                   t.tgl_mulai
                 )} &ndash; ${formatTanggal(t.tgl_akhir)}</div>
@@ -118,7 +118,7 @@ export function renderLaporanView() {
                   t.durasi_bulan
                 )} Bulan</div>
               </td>
-              <td class="text-right">
+              <td class="text-right"><span class="mobile-cell-label" aria-hidden="true">Pembayaran</span>
                 <div class="font-mono-data font-bold text-slate-900 text-xs">${formatRupiah(
                   t.nominal_bayar
                 )}</div>
@@ -202,10 +202,10 @@ export function renderLaporanView() {
               t.kamar_id || "-"
             )}</div>
           </td>
-          <td>
+          <td><span class="mobile-cell-label" aria-hidden="true">Penghuni</span>
             <div class="font-semibold text-slate-900 text-xs">${escapeHtml(t.nama_penghuni)}</div>
           </td>
-          <td>
+          <td><span class="mobile-cell-label" aria-hidden="true">Masa sewa</span>
             <div class="font-mono-data text-xs font-medium text-slate-800">${formatTanggal(
               t.tgl_mulai
             )} &ndash; ${formatTanggal(t.tgl_akhir)}</div>
@@ -213,7 +213,7 @@ export function renderLaporanView() {
               t.durasi_bulan
             )} Bulan</div>
           </td>
-          <td class="text-right">
+          <td class="text-right"><span class="mobile-cell-label" aria-hidden="true">Pembayaran</span>
             <div class="font-mono-data font-bold text-slate-900 text-xs">${formatRupiah(
               t.nominal_bayar
             )}</div>

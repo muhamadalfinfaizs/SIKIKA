@@ -62,7 +62,7 @@ function buildKwitansiHtml(trx) {
   const nomorNota = `KW/${String(trx.id || "001").toUpperCase().slice(-6)}/${new Date().getFullYear()}`;
 
   return `
-    <div class="border-2 border-slate-900 p-6 sm:p-8 bg-white text-slate-900 max-w-2xl mx-auto">
+    <div class="receipt border-2 border-slate-900 p-6 sm:p-8 bg-white text-slate-900 max-w-2xl mx-auto">
       <div class="border-b-2 border-slate-900 pb-4 mb-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
           <h1 class="text-xl font-bold tracking-tight uppercase">${escapeHtml(
@@ -89,13 +89,13 @@ function buildKwitansiHtml(trx) {
       </div>
 
       <div class="space-y-3 text-xs">
-        <div class="grid grid-cols-3 py-1.5 border-b border-slate-200">
-          <span class="text-slate-600 font-medium">Telah Terima Dari (Penghuni)</span>
+        <div class="receipt-detail grid grid-cols-3 gap-2 py-1.5 border-b border-slate-200">
+          <span class="text-slate-600 font-medium">Penghuni</span>
           <span class="col-span-2 font-semibold text-slate-900">${escapeHtml(
             trx.nama_penghuni
           )} ${penghuni?.no_whatsapp ? `(${escapeHtml(penghuni.no_whatsapp)})` : ""}</span>
         </div>
-        <div class="grid grid-cols-3 py-1.5 border-b border-slate-200">
+        <div class="receipt-detail grid grid-cols-3 gap-2 py-1.5 border-b border-slate-200">
           <span class="text-slate-600 font-medium">Unit Kamar Disewa</span>
           <span class="col-span-2 font-semibold text-slate-900">
             ${escapeHtml(trx.nomor_kamar)} ${
@@ -103,7 +103,7 @@ function buildKwitansiHtml(trx) {
   }
           </span>
         </div>
-        <div class="grid grid-cols-3 py-1.5 border-b border-slate-200">
+        <div class="receipt-detail grid grid-cols-3 gap-2 py-1.5 border-b border-slate-200">
           <span class="text-slate-600 font-medium">Periode Masa Sewa</span>
           <span class="col-span-2 font-semibold text-slate-900 tabular-nums">
             ${formatTanggalLengkap(trx.tgl_mulai)} s.d. ${formatTanggalLengkap(
@@ -111,7 +111,7 @@ function buildKwitansiHtml(trx) {
   )} (${escapeHtml(trx.durasi_bulan)} Bulan)
           </span>
         </div>
-        <div class="grid grid-cols-3 py-1.5 border-b border-slate-200">
+        <div class="receipt-detail grid grid-cols-3 gap-2 py-1.5 border-b border-slate-200">
           <span class="text-slate-600 font-medium">Status Pembayaran</span>
           <span class="col-span-2">
             <span class="inline-block px-2.5 py-0.5 border border-slate-900 font-bold uppercase tracking-wider text-[11px]">
@@ -130,7 +130,7 @@ function buildKwitansiHtml(trx) {
             ${formatRupiah(trx.nominal_bayar)}
           </div>
           <p class="text-[11px] text-slate-500 mt-2">
-            Harap simpan kwitansi ini sebagai bukti pembayaran sewa kamar yang sah.
+            Simpan kuitansi ini sebagai bukti pembayaran.
           </p>
         </div>
         <div class="text-center sm:min-w-[180px]">
@@ -167,7 +167,7 @@ export function openKwitansiPreviewAndPrint(trxId) {
     bodyHtml: kwitansiHtml,
     footerHtml: `
       <button type="button" id="btn-close-kwitansi" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">Tutup Pratinjau</button>
-      <button type="button" id="btn-trigger-print-kwitansi" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800">Cetak / Simpan PDF (window.print)</button>
+      <button type="button" id="btn-trigger-print-kwitansi" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800">Cetak / simpan PDF</button>
     `
   });
 
@@ -204,7 +204,7 @@ export function printLaporanBulanan() {
           )} (${escapeHtml(profil.no_whatsapp_pengelola || "-")})</p>
         </div>
         <div class="text-right">
-          <h2 class="text-sm font-bold uppercase">Rekap Laporan Bulanan Okupansi &amp; Pendapatan</h2>
+          <h2 class="text-sm font-bold uppercase">Rekap sewa bulanan</h2>
           <p class="text-xs text-slate-600">Periode: ${escapeHtml(labelPeriode)}</p>
           <p class="text-xs text-slate-600">Dicetak: ${formatTanggalLengkap(getTodayISO())}</p>
         </div>
@@ -212,7 +212,7 @@ export function printLaporanBulanan() {
 
       <div class="grid grid-cols-3 gap-3 mb-5 text-xs">
         <div class="border border-slate-400 p-3">
-          <div class="text-slate-600">Total Pemasukan (Lunas)</div>
+          <div class="text-slate-600">Nilai sewa lunas</div>
           <div class="text-base font-bold mt-0.5 tabular-nums">${formatRupiah(totalLunas)}</div>
         </div>
         <div class="border border-slate-400 p-3">

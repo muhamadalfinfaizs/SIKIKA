@@ -20,467 +20,440 @@
   </script>
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
-<body class="min-h-screen bg-[#F8FAFC] text-slate-900 selection:bg-slate-900 selection:text-white">
+<body class="min-h-screen text-slate-900">
 
-  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none no-print"></div>
+  <svg class="hidden" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-building" viewBox="0 0 24 24"><path d="M3 21h18M6 21V6l6-3 6 3v15M9 8h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1m-4 5v-2"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="icon-door" viewBox="0 0 24 24"><path d="M3 21h18M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16m-4-9h.01"/></symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-15a3 3 0 0 1 0 6m4 9v-2a4 4 0 0 0-3-4"/></symbol>
+    <symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M5 3v18l3-2 4 2 4-2 3 2V3l-3 2-4-2-4 2-3-2Zm4 6h6m-6 4h6"/></symbol>
+    <symbol id="icon-report" viewBox="0 0 24 24"><path d="M4 4v16h16M9 16v-3m4 3V9m4 7V6"/></symbol>
+    <symbol id="icon-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></symbol>
+  </svg>
+
+  <div id="toast-container" aria-live="polite" class="toast-stack flex flex-col gap-2.5 pointer-events-none no-print"></div>
 
   <!-- 1. HALAMAN LOGIN ADMIN [US-01] -->
-  <main id="login-view" class="min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-[#F8FAFC] no-print">
+  <main id="login-view" class="min-h-screen flex flex-col justify-center items-center px-4 py-8 no-print">
     <div class="w-full max-w-md">
-      <div class="mb-7 text-center">
-        <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-900 text-white font-display font-bold text-sm tracking-tighter shadow-sm mb-3.5">KI</div>
-        <div class="block"><span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-200/80 text-slate-700 text-[10px] font-bold tracking-widest uppercase mb-2">Sistem Manajemen Internal</span></div>
-        <h1 id="login-brand-title" class="font-display text-2xl font-bold tracking-tight text-slate-900">Kost Ika</h1>
-        <p class="text-xs text-slate-500 mt-1">Sistem Informasi Manajemen Penyewaan 12 Kamar Kos</p>
+      <div class="mb-6 text-center">
+        <span class="brand-mark login-mark" aria-hidden="true"><svg><use href="#icon-building"></use></svg></span>
+        <h1 id="login-brand-title" class="font-display text-3xl font-bold text-slate-900">Kost Ika</h1>
+
       </div>
 
       <div class="surface-card p-6 sm:p-8">
         <div class="mb-6 border-b border-slate-100 pb-4">
-          <h2 class="font-display text-base font-bold text-slate-900">Autentikasi Pengelola Kos</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Masuk menggunakan akun Admin untuk mengelola kamar, penghuni, dan masa sewa.</p>
+          <h2 class="font-display text-base font-bold text-slate-900">Masuk sebagai pengelola</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Kelola kamar, penghuni, dan masa sewa.</p>
         </div>
 
-        <div id="login-error" class="hidden mb-5 rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700 font-medium"></div>
+        <div id="login-error" role="alert" class="hidden mb-5 rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700 font-medium"></div>
 
         <form id="login-form" class="space-y-4" novalidate>
           <div>
-            <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email / Username Admin</label>
+            <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email pengelola</label>
             <input type="email" id="login-email" required autocomplete="username" placeholder="admin@kostika.com" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900" />
           </div>
           <div>
-            <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
-            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900" />
+            <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Kata sandi</label>
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900" />
           </div>
           <div class="pt-2">
-            <button type="submit" id="login-submit-btn" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 transition-colors">Masuk ke Dasbor Pengelola</button>
+            <button type="submit" id="login-submit-btn" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 transition-colors">Masuk</button>
           </div>
         </form>
 
-        <div id="login-demo-hint" class="mt-6 pt-5 border-t border-slate-100">
-          <div class="flex items-center justify-between text-xs text-slate-500 mb-2.5">
-            <span class="font-medium text-slate-600">Mode Penyimpanan:</span>
-            <span id="login-storage-badge" class="font-mono-data px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-[11px] font-medium">Memuat...</span>
-          </div>
-          <div id="login-local-credentials" class="rounded-lg bg-slate-50 border border-slate-200/90 p-3.5 text-xs text-slate-600 space-y-1.5">
-            <div class="font-semibold text-slate-800">Kredensial Admin Default (Mode Lokal):</div>
-            <div class="flex flex-wrap justify-between gap-2 font-mono-data text-[11px]"><span>ID: <strong class="text-slate-900">admin@kostika.com</strong></span><span>Pass: <strong class="text-slate-900">admin123</strong></span></div>
-            <button type="button" id="btn-fill-demo-login" class="mt-1 inline-block text-xs font-semibold text-slate-900 underline hover:text-slate-700">Isi kredensial admin otomatis</button>
+        <div id="login-demo-hint" class="mt-6 pt-4 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="login-storage-badge" class="text-xs text-slate-600">Memuat penyimpanan…</span>
+            <div id="login-local-credentials">
+              <button type="button" id="btn-fill-demo-login" class="text-sm font-semibold text-teal-800 underline underline-offset-4">Isi akun demo</button>
+            </div>
           </div>
         </div>
       </div>
-      <p class="text-center text-[11px] text-slate-400 mt-6">Hanya untuk Pengelola Internal Kost Ika &bull; Kapasitas Tetap 12 Unit Kamar</p>
     </div>
   </main>
 
-  <!-- 2. KERANGKA APLIKASI UTAMA — STITCH "PRECISION METRIC" LAYOUT -->
-  <div id="app-view" class="hidden min-h-screen flex flex-col lg:flex-row no-print">
-
-    <header class="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-      <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded-lg bg-slate-900 flex items-center justify-center text-white font-display font-bold text-xs">KI</div>
-        <div><span id="mobile-brand-name" class="font-display text-sm font-bold text-slate-900">Kost Ika</span><span class="ml-2 font-mono-data text-[11px] text-slate-500">12 UNIT</span></div>
+  <!-- Navigasi pengelola dan dasbor kamar -->
+  <div id="app-view" class="hidden app-shell no-print">
+    <header class="mobile-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#icon-building"></use></svg></span>
+        <span id="mobile-brand-name" class="font-display font-bold truncate">Kost Ika</span>
       </div>
-      <button type="button" id="btn-mobile-menu" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Menu Navigasi</button>
+      <button type="button" id="btn-mobile-menu" aria-controls="sidebar-nav" aria-expanded="false" class="secondary-button">
+        <svg class="ui-icon" aria-hidden="true"><use href="#icon-menu"></use></svg> Menu
+      </button>
     </header>
 
-    <aside id="sidebar-nav" class="hidden lg:flex lg:flex-col lg:w-[264px] lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-40 select-none">
-      <div class="px-5 py-5 border-b border-slate-100">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-white font-display font-bold text-xs tracking-tighter shrink-0">KI</div>
-            <div class="min-w-0">
-              <h1 id="sidebar-kos-name" class="font-display text-sm font-bold tracking-tight text-slate-900 truncate">Kost Ika</h1>
-              <p id="sidebar-pengelola-name" class="text-[11px] text-slate-500 truncate">Pengelola: Ibu Ika</p>
-            </div>
-          </div>
-          <span class="font-mono-data px-2 py-0.5 text-[10px] font-semibold rounded-md bg-slate-100 text-slate-700 border border-slate-200/80 shrink-0">12 UNIT</span>
+    <aside id="sidebar-nav" class="sidebar">
+      <div class="sidebar-brand brand">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#icon-building"></use></svg></span>
+        <div class="min-w-0">
+          <div id="sidebar-kos-name" class="font-display font-bold truncate">Kost Ika</div>
+          <p id="sidebar-pengelola-name" class="text-xs text-slate-500 truncate">Pengelola: Ibu Ika</p>
         </div>
       </div>
 
-      <nav class="flex-1 px-3.5 py-5 space-y-1 overflow-y-auto">
-        <div class="px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Navigasi Utama</div>
-        <button type="button" data-menu="dasbor" class="nav-item active w-full text-left px-3 py-2.5 rounded-lg text-xs text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 flex items-center justify-between gap-2">
-          <span class="flex items-center gap-2.5"><span class="nav-index font-mono-data text-[11px] text-slate-400">01</span><span>Dasbor Utama</span></span>
-          <span id="nav-badge-jatuh-tempo" class="hidden font-mono-data px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-400/25 text-amber-300 border border-amber-400/40">0</span>
+      <nav class="sidebar-links" aria-label="Menu pengelola">
+        <button type="button" data-menu="dasbor" class="nav-item active" aria-current="page">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-grid"></use></svg><span>Dasbor</span>
+          <span id="nav-badge-jatuh-tempo" class="hidden nav-badge nav-badge-alert">0</span>
         </button>
-        <button type="button" data-menu="kamar" class="nav-item w-full text-left px-3 py-2.5 rounded-lg text-xs text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 flex items-center justify-between gap-2">
-          <span class="flex items-center gap-2.5"><span class="nav-index font-mono-data text-[11px] text-slate-400">02</span><span>Data Kamar</span></span>
-          <span id="nav-badge-kamar" class="nav-badge-neutral font-mono-data px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200">12</span>
+        <button type="button" data-menu="kamar" class="nav-item">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-door"></use></svg><span>Data Kamar</span>
+          <span id="nav-badge-kamar" class="nav-badge">12</span>
         </button>
-        <button type="button" data-menu="penghuni" class="nav-item w-full text-left px-3 py-2.5 rounded-lg text-xs text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 flex items-center justify-between gap-2">
-          <span class="flex items-center gap-2.5"><span class="nav-index font-mono-data text-[11px] text-slate-400">03</span><span>Data Penghuni</span></span>
-          <span id="nav-badge-penghuni" class="nav-badge-neutral font-mono-data px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200">0</span>
+        <button type="button" data-menu="penghuni" class="nav-item">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-users"></use></svg><span>Data Penghuni</span>
+          <span id="nav-badge-penghuni" class="nav-badge">0</span>
         </button>
-        <button type="button" data-menu="transaksi" class="nav-item w-full text-left px-3 py-2.5 rounded-lg text-xs text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 flex items-center justify-between gap-2">
-          <span class="flex items-center gap-2.5"><span class="nav-index font-mono-data text-[11px] text-slate-400">04</span><span>Transaksi &amp; Sewa</span></span>
+        <button type="button" data-menu="transaksi" class="nav-item">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-receipt"></use></svg><span>Transaksi &amp; Sewa</span>
         </button>
-        <button type="button" data-menu="laporan" class="nav-item w-full text-left px-3 py-2.5 rounded-lg text-xs text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 flex items-center justify-between gap-2">
-          <span class="flex items-center gap-2.5"><span class="nav-index font-mono-data text-[11px] text-slate-400">05</span><span>Riwayat &amp; Laporan</span></span>
+        <button type="button" data-menu="laporan" class="nav-item">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-report"></use></svg><span>Riwayat &amp; Laporan</span>
         </button>
-        <button type="button" data-menu="profil" class="nav-item w-full text-left px-3 py-2.5 rounded-lg text-xs text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 flex items-center justify-between gap-2">
-          <span class="flex items-center gap-2.5"><span class="nav-index font-mono-data text-[11px] text-slate-400">06</span><span>Profil Kos &amp; Sesi</span></span>
+        <button type="button" data-menu="profil" class="nav-item">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-profile"></use></svg><span>Profil Kos</span>
         </button>
       </nav>
 
-      <div class="p-4 border-t border-slate-200 bg-slate-50/70 space-y-3">
-        <div class="flex items-center justify-between text-[11px]">
-          <span class="text-slate-500 font-medium">Sinkronisasi</span>
-          <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span id="sidebar-db-mode">Real-time</span>
-          </span>
-        </div>
-        <div class="px-2.5 py-2 rounded-lg bg-white border border-slate-200/80">
-          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Sesi Admin Aktif</div>
-          <div class="font-mono-data text-[11px] font-medium text-slate-800 truncate mt-0.5" id="sidebar-admin-email">admin@kostika.com</div>
-        </div>
-        <button type="button" id="btn-sidebar-logout" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors">Keluar Sesi (Logout)</button>
+      <div class="sidebar-account">
+        <div id="sidebar-admin-email" class="text-sm font-semibold truncate">admin@kostika.com</div>
+        <div class="storage-label"><span id="sidebar-db-mode">Memuat penyimpanan…</span></div>
+        <button type="button" id="btn-sidebar-logout" class="secondary-button w-full">Keluar</button>
       </div>
     </aside>
 
-    <div class="flex-1 lg:pl-[264px] flex flex-col min-h-screen">
-      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <main class="app-content">
+      <header class="page-header">
         <div>
-          <h2 id="page-title" class="font-display text-lg font-bold tracking-tight text-slate-900">Dasbor Utama</h2>
-          <p id="page-subtitle" class="text-xs text-slate-500 mt-0.5">Pemantauan real-time status 12 kamar kos dan pengingat masa jatuh tempo sewa.</p>
+          <h1 id="page-title" class="font-display" tabindex="-1">Dasbor</h1>
+          <p id="page-subtitle">Pantau ketersediaan kamar dan masa sewa penghuni.</p>
         </div>
-        <div class="flex items-center gap-3 text-xs text-slate-500"><span id="header-current-date" class="font-mono-data px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200/80 text-slate-700 text-[11px] font-medium"></span></div>
+        <span id="header-current-date" class="page-date"></span>
       </header>
 
-      <main class="flex-1 p-6 lg:p-8 max-w-[1400px] w-full mx-auto space-y-6">
-
-        <!-- MENU 1: DASBOR UTAMA [US-02, US-06, & US-07] -->
-        <section id="view-dasbor" class="space-y-6">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            <div class="surface-card p-5 flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Kapasitas Unit</span>
-                <span class="font-mono-data text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">100% Terdaftar</span>
-              </div>
-              <div class="mt-3 flex items-baseline gap-2">
-                <span id="stat-total-kamar" class="font-display text-3xl font-extrabold text-slate-900 tabular-nums">12</span>
-                <span class="text-xs font-medium text-slate-500">Kamar Kos</span>
-              </div>
-              <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-                <span>Kapasitas Tetap Kost Ika</span><span class="font-mono-data text-slate-600">Lantai 1 &amp; 2</span>
-              </div>
-            </div>
-
-            <div class="surface-card p-5 flex flex-col justify-between border-l-4 border-l-rose-500">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-rose-700 uppercase tracking-wider">Unit Kamar Terisi</span>
-                <span id="stat-persen-terisi" class="font-mono-data text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200/80 px-2 py-0.5 rounded">0% Terisi</span>
-              </div>
-              <div class="mt-3 flex items-baseline gap-2">
-                <span id="stat-kamar-terisi" class="font-display text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
-                <span class="text-xs font-medium text-slate-500">Unit Disewa</span>
-              </div>
-              <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-                <span>Indikator Status: Merah</span><span class="font-medium text-rose-600">Kontrak Berjalan</span>
-              </div>
-            </div>
-
-            <div class="surface-card p-5 flex flex-col justify-between border-l-4 border-l-emerald-500">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Unit Kamar Kosong</span>
-                <span class="font-mono-data text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded">Siap Huni</span>
-              </div>
-              <div class="mt-3 flex items-baseline gap-2">
-                <span id="stat-kamar-kosong" class="font-display text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
-                <span class="text-xs font-medium text-slate-500">Unit Tersedia</span>
-              </div>
-              <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-                <span>Indikator Status: Hijau</span><span class="font-medium text-emerald-600">Siap Check-In</span>
-              </div>
-            </div>
+      <!-- Ringkasan, pengingat, dan daftar kamar -->
+      <section id="view-dasbor" class="space-y-6" aria-labelledby="page-title">
+        <div class="dashboard-stats">
+          <div class="surface-card stat-card">
+            <span class="stat-label">Total kamar</span>
+            <strong id="stat-total-kamar" class="stat-value">12</strong>
           </div>
-
-          <div id="panel-jatuh-tempo" class="hidden rounded-xl border border-amber-300 bg-amber-50/70 p-5 shadow-2xs">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 border-b border-amber-200/80">
-              <div class="flex items-start sm:items-center gap-3">
-                <span class="mt-1 sm:mt-0 inline-block w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/20 shrink-0"></span>
-                <div>
-                  <h3 class="font-display text-xs font-bold uppercase tracking-wider text-amber-950">Peringatan Jatuh Tempo Sewa (&le; 7 Hari / Lewat Tenggat)</h3>
-                  <p class="text-xs text-amber-800 mt-0.5">Unit berikut memerlukan tindak lanjut perpanjangan sewa atau konfirmasi Check-Out.</p>
-                </div>
-              </div>
-              <span id="count-jatuh-tempo" class="font-mono-data self-start sm:self-center px-2.5 py-1 rounded-md bg-amber-200/80 border border-amber-300 text-amber-950 text-[11px] font-bold">0 Kamar</span>
-            </div>
-            <div id="list-jatuh-tempo" class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
+          <div class="surface-card stat-card stat-occupied">
+            <span class="stat-label">Terisi</span>
+            <strong id="stat-kamar-terisi" class="stat-value">0</strong>
+            <span id="stat-persen-terisi" class="stat-note">0% terisi</span>
           </div>
-
-          <div class="surface-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-5 text-xs">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Legenda Status:</span>
-              <span class="inline-flex items-center gap-2 text-slate-700 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Kosong (Hijau)</span>
-              <span class="inline-flex items-center gap-2 text-slate-700 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Terisi (Merah)</span>
-              <span class="inline-flex items-center gap-2 text-slate-700 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Jatuh Tempo &le; 7 Hari (Kuning)</span>
-            </div>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <input type="text" id="dasbor-search-input" placeholder="Cari nomor kamar, tipe, atau penghuni..." class="w-full sm:w-64 rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-slate-900 focus:outline-none" />
-              <select id="dasbor-filter-status" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-700 focus:bg-white focus:border-slate-900 focus:outline-none">
-                <option value="Semua">Semua Status (12 Unit)</option><option value="Kosong">Status: Kosong</option><option value="Terisi">Status: Terisi</option><option value="Segera Jatuh Tempo">Segera Jatuh Tempo (&le; 7 Hari)</option>
-              </select>
-            </div>
+          <div class="surface-card stat-card stat-vacant">
+            <span class="stat-label">Kosong</span>
+            <strong id="stat-kamar-kosong" class="stat-value">0</strong>
           </div>
+        </div>
 
-          <div id="dasbor-empty-kamar" class="hidden surface-card p-10 text-center">
-            <h3 class="font-display text-sm font-bold text-slate-900">Data 12 Kamar Belum Diinisialisasi</h3>
-            <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Koleksi <code class="font-mono-data px-1.5 py-0.5 bg-slate-100 rounded">kamar</code> masih kosong. Klik tombol di bawah untuk membuat 12 kamar awal secara otomatis.</p>
-            <button type="button" id="btn-dasbor-generate-kamar" class="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">Generate 12 Kamar Awal</button>
-          </div>
+        <div class="dashboard-layout">
+          <details id="panel-jatuh-tempo" class="surface-card dashboard-reminders hidden">
+            <summary class="reminder-header">
+              <span class="min-w-0">
+                <span class="section-title">Jatuh tempo</span>
+                <span class="reminder-caption">Terlambat atau berakhir dalam 7 hari</span>
+              </span>
+              <span class="reminder-indicator">
+                <span id="count-jatuh-tempo" class="count-pill">0</span>
+                <svg class="ui-icon reminder-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+              </span>
+            </summary>
+            <div id="list-jatuh-tempo" class="reminder-list"></div>
+          </details>
 
-          <div id="dasbor-kamar-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
-        </section>
+          <section class="dashboard-rooms" aria-labelledby="rooms-heading">
+            <div class="rooms-header">
+              <h2 id="rooms-heading" class="section-title">Daftar kamar <span id="dasbor-room-count" class="count-pill" aria-live="polite">0</span></h2>
+              <button type="button" data-action="quick-checkin" class="primary-button">
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Check-in baru
+              </button>
+            </div>
+            <div class="room-filters">
+              <label class="room-search">
+                <svg class="ui-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+                <span class="sr-only">Cari kamar atau penghuni</span>
+                <input type="search" id="dasbor-search-input" placeholder="Cari nama atau kamar" />
+              </label>
+              <label>
+                <span class="sr-only">Status kamar</span>
+                <select id="dasbor-filter-status">
+                  <option value="Semua">Semua status</option>
+                  <option value="Kosong">Kosong</option>
+                  <option value="Terisi">Terisi</option>
+                  <option value="Segera Jatuh Tempo">Jatuh tempo</option>
+                </select>
+              </label>
+            </div>
+            <div id="dasbor-empty-kamar" class="hidden surface-card p-6 text-center">
+              <h3 class="section-title">Data kamar masih kosong</h3>
+              <p class="mt-1 text-sm text-slate-500">Buat 12 kamar awal, lalu sesuaikan detailnya.</p>
+              <button type="button" id="btn-dasbor-generate-kamar" class="primary-button mt-4">Buat 12 kamar awal</button>
+            </div>
+            <div id="dasbor-kamar-grid" class="room-grid"></div>
+          </section>
+        </div>
+      </section>
 
-        <!-- MENU 2: DATA KAMAR (12 UNIT) [US-03] -->
-        <section id="view-kamar" class="hidden space-y-6">
-          <div class="surface-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <!-- MENU 2: DATA KAMAR (12 UNIT) [US-03] -->
+      <section id="view-kamar" class="hidden space-y-6">
+        <div id="card-form-kamar" class="hidden surface-card p-6">
+          <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
             <div>
-              <h3 class="font-display text-sm font-bold text-slate-900">Manajemen Data Master 12 Kamar</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Kelola atribut Nomor Kamar, Lantai, Tipe Kamar, Fasilitas, dan Harga Sewa bulanan.</p>
+              <h4 id="form-kamar-title" class="font-display text-sm font-bold text-slate-900">Detail kamar</h4>
+              <p class="text-xs text-slate-500 mt-0.5">Isi detail kamar dan tarif sewa bulanan.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <button type="button" id="btn-generate-12-kamar" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Generate 12 Kamar Awal</button>
-              <button type="button" id="btn-open-form-kamar" class="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">Tambah / Edit Data Kamar</button>
+            <button type="button" id="btn-reset-form-kamar" class="text-xs font-medium text-slate-500 hover:text-slate-900 underline">Batal</button>
+          </div>
+
+          <form id="form-kamar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5" novalidate>
+            <input type="hidden" id="kamar-edit-id" value="" />
+            <div class="lg:col-span-3"><label for="kamar-nomor" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Kamar <span class="text-rose-600">*</span></label><input type="text" id="kamar-nomor" required placeholder="Contoh: Kamar 01" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
+            <div class="lg:col-span-3"><label for="kamar-lantai" class="block text-xs font-semibold text-slate-700 mb-1.5">Lantai <span class="text-rose-600">*</span></label><select id="kamar-lantai" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"><option value="1">Lantai 1</option><option value="2">Lantai 2</option></select></div>
+            <div class="lg:col-span-3"><label for="kamar-tipe" class="block text-xs font-semibold text-slate-700 mb-1.5">Tipe Kamar <span class="text-rose-600">*</span></label><select id="kamar-tipe" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"><option value="Kamar Mandi Dalam">Kamar Mandi Dalam</option><option value="Standar">Standar</option></select></div>
+            <div class="lg:col-span-3"><label for="kamar-harga" class="block text-xs font-semibold text-slate-700 mb-1.5">Harga Sewa / Bulan (Rp) <span class="text-rose-600">*</span></label><input type="number" id="kamar-harga" required min="50000" step="25000" placeholder="750000" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
+            <div class="sm:col-span-2 lg:col-span-9"><label for="kamar-fasilitas" class="block text-xs font-semibold text-slate-700 mb-1.5">Fasilitas Kamar <span class="text-rose-600">*</span></label><input type="text" id="kamar-fasilitas" required placeholder="Contoh: Kasur Springbed, Lemari Pakaian, Meja Belajar, WiFi" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
+            <div class="sm:col-span-2 lg:col-span-3 flex items-end"><button type="submit" id="btn-submit-kamar" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Kamar</button></div>
+          </form>
+        </div>
+
+        <div class="surface-card overflow-hidden">
+          <div class="list-header">
+            <div>
+              <h2 class="section-title">Daftar kamar</h2>
+              <span id="kamar-table-count" class="text-xs font-medium text-slate-600">0 dari 12 kamar</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-generate-12-kamar" class="secondary-button">Buat 12 kamar awal</button>
+              <button type="button" id="btn-open-form-kamar" class="primary-button">Tambah kamar</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse table-precision" role="table">
+              <thead><tr><th>Kamar</th><th>Spesifikasi &amp; Fasilitas</th><th class="text-right">Tarif Sewa / Bulan</th><th>Status &amp; Hunian Aktif</th><th class="text-right">Aksi</th></tr></thead>
+              <tbody id="tbody-kamar" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MENU 3: DATA PENGHUNI [US-04 & US-07] -->
+      <section id="view-penghuni" class="hidden space-y-6">
+        <div id="card-form-penghuni" class="hidden surface-card p-6">
+          <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+            <div><h3 id="form-penghuni-title" class="font-display text-sm font-bold text-slate-900">Tambah penghuni</h3><p class="text-xs text-slate-500 mt-0.5">Isi NIK 16 digit dan nomor WhatsApp 10–14 digit.</p></div>
+            <button type="button" id="btn-reset-form-penghuni" class="text-xs font-medium text-slate-500 hover:text-slate-900 underline">Batal</button>
+          </div>
+
+          <form id="form-penghuni" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" novalidate>
+            <input type="hidden" id="penghuni-edit-id" value="" />
+            <div><label for="penghuni-nama" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-600">*</span></label><input type="text" id="penghuni-nama" required placeholder="Nama lengkap sesuai KTP" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1.5"><label for="penghuni-nik" class="block text-xs font-semibold text-slate-700">NIK / KTP (16 Digit Angka) <span class="text-rose-600">*</span></label><span id="nik-counter" class="font-mono-data text-[11px] text-slate-400">0/16</span></div>
+              <input type="text" id="penghuni-nik" required maxlength="16" inputmode="numeric" placeholder="16 digit angka NIK" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div><label for="penghuni-wa" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor WhatsApp (10–14 Digit) <span class="text-rose-600">*</span></label><input type="text" id="penghuni-wa" required maxlength="14" inputmode="numeric" placeholder="Contoh: 081234567890" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
+            <div><label for="penghuni-kota" class="block text-xs font-semibold text-slate-700 mb-1.5">Asal Kota <span class="text-rose-600">*</span></label><input type="text" id="penghuni-kota" required placeholder="Contoh: Bandung" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
+            <div><label for="penghuni-darurat" class="block text-xs font-semibold text-slate-700 mb-1.5">Kontak Darurat <span class="text-rose-600">*</span></label><input type="text" id="penghuni-darurat" required placeholder="Contoh: 0813xxxx (Orang Tua / Wali)" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
+            <div class="flex items-end"><button type="submit" id="btn-submit-penghuni" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Data Penghuni</button></div>
+          </form>
+        </div>
+
+        <div class="surface-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex-1"><label for="penghuni-search-input" class="sr-only">Cari Penghuni atau Nomor Kamar</label><input type="text" id="penghuni-search-input" placeholder="Cari nama, kamar, atau NIK" class="w-full rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-slate-900 focus:outline-none" /></div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="penghuni-filter-status" class="sr-only">Status penghuni</label>
+            <select id="penghuni-filter-status" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Semua">Semua Penghuni</option><option value="Terisi">Terisi (Penghuni Aktif)</option><option value="Segera Jatuh Tempo">Segera Jatuh Tempo (&le; 7 Hari)</option><option value="Kosong">Kosong / Nonaktif (Checkout)</option></select>
+            <button type="button" id="btn-add-penghuni" class="primary-button shrink-0">Tambah penghuni</button>
+          </div>
+        </div>
+
+        <div id="penghuni-kamar-kosong-banner" class="hidden bg-emerald-50/80 border border-emerald-200 rounded-xl p-4">
+          <div class="text-xs font-semibold text-emerald-900 mb-2">Daftar Unit Kamar berstatus Kosong saat ini:</div>
+          <div id="penghuni-kamar-kosong-list" class="flex flex-wrap gap-2 text-xs"></div>
+        </div>
+
+        <div class="surface-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between"><h4 class="font-display text-sm font-bold text-slate-900">Daftar penghuni</h4><span id="penghuni-table-count" class="font-mono-data text-xs font-medium text-slate-500">0 Penghuni</span></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse table-precision" role="table">
+              <thead><tr><th>Identitas Penghuni &amp; NIK</th><th>Kontak &amp; Asal Daerah</th><th>Unit Kamar &amp; Masa Sewa</th><th>Status Hunian</th><th class="text-right">Aksi</th></tr></thead>
+              <tbody id="tbody-penghuni" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MENU 4: TRANSAKSI & MASA SEWA [US-05, US-08, & US-12] -->
+      <section id="view-transaksi" class="hidden space-y-6">
+        <div class="surface-card p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+            <div><h3 class="font-display text-sm font-bold text-slate-900">Catat transaksi sewa</h3><p class="text-xs text-slate-500 mt-0.5">Buat sewa baru untuk kamar kosong atau lanjutkan sewa yang berjalan.</p></div>
+            <div class="rent-modes" role="group" aria-label="Jenis transaksi">
+              <button type="button" id="btn-mode-checkin" data-trx-mode="checkin" aria-pressed="true">Check-in baru</button>
+              <button type="button" id="btn-mode-perpanjang" data-trx-mode="perpanjang" aria-pressed="false">Perpanjangan</button>
             </div>
           </div>
 
-          <div id="card-form-kamar" class="surface-card p-6">
-            <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+          <form id="form-transaksi" class="space-y-5" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div><label for="trx-kamar" class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Unit Kamar <span class="text-rose-600">*</span></label><select id="trx-kamar" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></select></div>
               <div>
-                <h4 id="form-kamar-title" class="font-display text-sm font-bold text-slate-900">Form Data Master Kamar</h4>
-                <p class="text-xs text-slate-500 mt-0.5">Pilih tombol "Edit Kamar" pada tabel untuk memperbarui spesifikasi kamar, atau tambahkan unit jika belum genap 12 kamar.</p>
+                <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1.5"><label for="trx-penghuni" class="block text-xs font-semibold text-slate-700">Nama Penghuni <span class="text-rose-600">*</span></label><button type="button" id="btn-trx-goto-penghuni" class="text-[11px] font-semibold text-slate-600 underline hover:text-slate-900">+ Penghuni Baru</button></div>
+                <select id="trx-penghuni" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></select>
               </div>
-              <button type="button" id="btn-reset-form-kamar" class="text-xs font-medium text-slate-500 hover:text-slate-900 underline">Reset Form</button>
-            </div>
-
-            <form id="form-kamar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5" novalidate>
-              <input type="hidden" id="kamar-edit-id" value="" />
-              <div class="lg:col-span-3"><label for="kamar-nomor" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Kamar <span class="text-rose-600">*</span></label><input type="text" id="kamar-nomor" required placeholder="Contoh: Kamar 01" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
-              <div class="lg:col-span-3"><label for="kamar-lantai" class="block text-xs font-semibold text-slate-700 mb-1.5">Lantai <span class="text-rose-600">*</span></label><select id="kamar-lantai" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"><option value="1">Lantai 1</option><option value="2">Lantai 2</option></select></div>
-              <div class="lg:col-span-3"><label for="kamar-tipe" class="block text-xs font-semibold text-slate-700 mb-1.5">Tipe Kamar <span class="text-rose-600">*</span></label><select id="kamar-tipe" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"><option value="Kamar Mandi Dalam">Kamar Mandi Dalam</option><option value="Standar">Standar</option></select></div>
-              <div class="lg:col-span-3"><label for="kamar-harga" class="block text-xs font-semibold text-slate-700 mb-1.5">Harga Sewa / Bulan (Rp) <span class="text-rose-600">*</span></label><input type="number" id="kamar-harga" required min="50000" step="25000" placeholder="750000" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
-              <div class="sm:col-span-2 lg:col-span-9"><label for="kamar-fasilitas" class="block text-xs font-semibold text-slate-700 mb-1.5">Fasilitas Kamar <span class="text-rose-600">*</span></label><input type="text" id="kamar-fasilitas" required placeholder="Contoh: Kasur Springbed, Lemari Pakaian, Meja Belajar, WiFi" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
-              <div class="sm:col-span-2 lg:col-span-3 flex items-end"><button type="submit" id="btn-submit-kamar" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Kamar</button></div>
-            </form>
-          </div>
-
-          <div class="surface-card overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between"><h4 class="font-display text-sm font-bold text-slate-900">Daftar Master 12 Unit Kamar</h4><span id="kamar-table-count" class="font-mono-data text-xs font-medium text-slate-500">0 / 12 Kamar</span></div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse table-precision">
-                <thead><tr><th>Unit &amp; ID Dokumen</th><th>Spesifikasi &amp; Fasilitas</th><th class="text-right">Tarif Sewa / Bulan</th><th>Status &amp; Hunian Aktif</th><th class="text-right">Aksi</th></tr></thead>
-                <tbody id="tbody-kamar" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- MENU 3: DATA PENGHUNI [US-04 & US-07] -->
-        <section id="view-penghuni" class="hidden space-y-6">
-          <div class="surface-card p-6">
-            <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
-              <div><h3 id="form-penghuni-title" class="font-display text-sm font-bold text-slate-900">Tambah Data Identitas Penghuni Baru</h3><p class="text-xs text-slate-500 mt-0.5">NIK wajib 16 digit angka dan Nomor WhatsApp wajib 10–14 digit angka sesuai ketentuan identitas penghuni.</p></div>
-              <button type="button" id="btn-reset-form-penghuni" class="text-xs font-medium text-slate-500 hover:text-slate-900 underline">Bersihkan Form</button>
-            </div>
-
-            <form id="form-penghuni" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" novalidate>
-              <input type="hidden" id="penghuni-edit-id" value="" />
-              <div><label for="penghuni-nama" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-600">*</span></label><input type="text" id="penghuni-nama" required placeholder="Nama lengkap sesuai KTP" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
+              <div><label for="trx-tgl-mulai" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Mulai Sewa <span class="text-rose-600">*</span></label><input type="date" id="trx-tgl-mulai" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
               <div>
-                <div class="flex items-center justify-between mb-1.5"><label for="penghuni-nik" class="block text-xs font-semibold text-slate-700">NIK / KTP (16 Digit Angka) <span class="text-rose-600">*</span></label><span id="nik-counter" class="font-mono-data text-[11px] text-slate-400">0/16</span></div>
-                <input type="text" id="penghuni-nik" required maxlength="16" inputmode="numeric" placeholder="16 digit angka NIK" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" />
-              </div>
-              <div><label for="penghuni-wa" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor WhatsApp (10–14 Digit) <span class="text-rose-600">*</span></label><input type="text" id="penghuni-wa" required maxlength="14" inputmode="numeric" placeholder="Contoh: 081234567890" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
-              <div><label for="penghuni-kota" class="block text-xs font-semibold text-slate-700 mb-1.5">Asal Kota <span class="text-rose-600">*</span></label><input type="text" id="penghuni-kota" required placeholder="Contoh: Bandung" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
-              <div><label for="penghuni-darurat" class="block text-xs font-semibold text-slate-700 mb-1.5">Kontak Darurat <span class="text-rose-600">*</span></label><input type="text" id="penghuni-darurat" required placeholder="Contoh: 0813xxxx (Orang Tua / Wali)" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
-              <div class="flex items-end"><button type="submit" id="btn-submit-penghuni" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Data Penghuni</button></div>
-            </form>
-          </div>
-
-          <div class="surface-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex-1"><label for="penghuni-search-input" class="sr-only">Cari Penghuni atau Nomor Kamar</label><input type="text" id="penghuni-search-input" placeholder="Cari instan berdasarkan Nama Penghuni, Nomor Kamar, atau NIK..." class="w-full rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-slate-900 focus:outline-none" /></div>
-            <div class="flex items-center gap-2.5">
-              <label for="penghuni-filter-status" class="text-xs font-semibold text-slate-600 whitespace-nowrap">Filter Status:</label>
-              <select id="penghuni-filter-status" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Semua">Semua Penghuni</option><option value="Terisi">Terisi (Penghuni Aktif)</option><option value="Segera Jatuh Tempo">Segera Jatuh Tempo (&le; 7 Hari)</option><option value="Kosong">Kosong / Nonaktif (Checkout)</option></select>
-            </div>
-          </div>
-
-          <div id="penghuni-kamar-kosong-banner" class="hidden bg-emerald-50/80 border border-emerald-200 rounded-xl p-4">
-            <div class="text-xs font-semibold text-emerald-900 mb-2">Daftar Unit Kamar berstatus Kosong saat ini:</div>
-            <div id="penghuni-kamar-kosong-list" class="flex flex-wrap gap-2 text-xs"></div>
-          </div>
-
-          <div class="surface-card overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between"><h4 class="font-display text-sm font-bold text-slate-900">Direktori Penghuni Kos</h4><span id="penghuni-table-count" class="font-mono-data text-xs font-medium text-slate-500">0 Penghuni</span></div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse table-precision">
-                <thead><tr><th>Identitas Penghuni &amp; NIK</th><th>Kontak &amp; Asal Daerah</th><th>Unit Kamar &amp; Masa Sewa</th><th>Status Hunian</th><th class="text-right">Aksi</th></tr></thead>
-                <tbody id="tbody-penghuni" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- MENU 4: TRANSAKSI & MASA SEWA [US-05, US-08, & US-12] -->
-        <section id="view-transaksi" class="hidden space-y-6">
-          <div class="surface-card p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
-              <div><h3 class="font-display text-sm font-bold text-slate-900">Pencatatan Transaksi &amp; Periode Sewa Kamar</h3><p class="text-xs text-slate-500 mt-0.5">Pilih Check-In Baru untuk kamar kosong, atau Perpanjangan Sewa untuk kamar yang sedang terisi.</p></div>
-              <div class="inline-flex rounded-lg border border-slate-200 p-1 bg-slate-100 self-start">
-                <button type="button" id="btn-mode-checkin" data-trx-mode="checkin" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all">Check-In Baru (Kamar Kosong)</button>
-                <button type="button" id="btn-mode-perpanjang" data-trx-mode="perpanjang" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">Perpanjangan Sewa (Kamar Terisi)</button>
-              </div>
-            </div>
-
-            <form id="form-transaksi" class="space-y-5" novalidate>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div><label for="trx-kamar" class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Unit Kamar <span class="text-rose-600">*</span></label><select id="trx-kamar" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></select></div>
-                <div>
-                  <div class="flex items-center justify-between mb-1.5"><label for="trx-penghuni" class="block text-xs font-semibold text-slate-700">Nama Penghuni <span class="text-rose-600">*</span></label><button type="button" id="btn-trx-goto-penghuni" class="text-[11px] font-semibold text-slate-600 underline hover:text-slate-900">+ Penghuni Baru</button></div>
-                  <select id="trx-penghuni" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></select>
-                </div>
-                <div><label for="trx-tgl-mulai" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Mulai Sewa <span class="text-rose-600">*</span></label><input type="date" id="trx-tgl-mulai" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
-                <div>
-                  <div class="flex items-center justify-between mb-1.5">
-                    <label for="trx-tgl-akhir" class="block text-xs font-semibold text-slate-700">Tanggal Akhir Sewa <span class="text-rose-600">*</span></label>
-                    <div class="flex items-center gap-1">
-                      <button type="button" data-quick-months="1" class="btn-quick-durasi font-mono-data text-[10px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">+1B</button>
-                      <button type="button" data-quick-months="3" class="btn-quick-durasi font-mono-data text-[10px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">+3B</button>
-                      <button type="button" data-quick-months="6" class="btn-quick-durasi font-mono-data text-[10px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">+6B</button>
-                      <button type="button" data-quick-months="12" class="btn-quick-durasi font-mono-data text-[10px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">+1T</button>
-                    </div>
+                <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1.5">
+                  <label for="trx-tgl-akhir" class="block text-xs font-semibold text-slate-700">Tanggal Akhir Sewa <span class="text-rose-600">*</span></label>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-quick-months="1" class="btn-quick-durasi font-mono-data text-[10px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">+1B</button>
+                    <button type="button" data-quick-months="3" class="btn-quick-durasi font-mono-data text-[10px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">+3B</button>
+                    <button type="button" data-quick-months="6" class="btn-quick-durasi font-mono-data text-[10px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">+6B</button>
+                    <button type="button" data-quick-months="12" class="btn-quick-durasi font-mono-data text-[10px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">+1T</button>
                   </div>
-                  <input type="date" id="trx-tgl-akhir" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" />
                 </div>
+                <input type="date" id="trx-tgl-akhir" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" />
               </div>
+            </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-1">
-                <div><label for="trx-durasi" class="block text-xs font-semibold text-slate-700 mb-1.5">Durasi Sewa (Otomatis)</label><input type="text" id="trx-durasi" readonly value="1 Bulan" class="w-full rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-xs font-semibold text-slate-700 font-mono-data cursor-not-allowed" /></div>
-                <div><label for="trx-nominal" class="block text-xs font-semibold text-slate-700 mb-1.5">Nominal Pembayaran (Rp) <span class="text-rose-600">*</span></label><input type="number" id="trx-nominal" required min="1000" step="10000" placeholder="750000" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
-                <div><label for="trx-status-bayar" class="block text-xs font-semibold text-slate-700 mb-1.5">Status Pembayaran <span class="text-rose-600">*</span></label><select id="trx-status-bayar" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"><option value="Lunas">Lunas</option><option value="Belum Lunas">Belum Lunas</option></select></div>
-                <div class="flex items-end"><button type="submit" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Transaksi Sewa</button></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 pt-1">
+              <div><label for="trx-durasi" class="block text-xs font-semibold text-slate-700 mb-1.5">Durasi Sewa (Otomatis)</label><input type="text" id="trx-durasi" readonly value="1 Bulan" class="w-full rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-xs font-semibold text-slate-700 font-mono-data cursor-not-allowed" /></div>
+              <div><label for="trx-nominal" class="block text-xs font-semibold text-slate-700 mb-1.5">Nominal Pembayaran (Rp) <span class="text-rose-600">*</span></label><input type="number" id="trx-nominal" required min="1000" step="10000" placeholder="750000" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
+              <div><label for="trx-status-bayar" class="block text-xs font-semibold text-slate-700 mb-1.5">Status Pembayaran <span class="text-rose-600">*</span></label><select id="trx-status-bayar" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"><option value="Lunas">Lunas</option><option value="Belum Lunas">Belum Lunas</option></select></div>
+              <div class="flex items-end"><button type="submit" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Transaksi Sewa</button></div>
+            </div>
+          </form>
+        </div>
+
+        <div class="surface-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div><h4 class="font-display text-sm font-bold text-slate-900">Sewa aktif</h4><p class="text-xs text-slate-500">Perbarui pembayaran, cetak kuitansi, atau akhiri sewa.</p></div>
+            <span id="trx-active-count" class="font-mono-data text-xs font-semibold text-slate-600">0 Sewa Aktif</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse table-precision" role="table">
+              <thead><tr><th>Unit Kamar</th><th>Penghuni &amp; Durasi</th><th>Periode &amp; Tenggat Sewa</th><th class="text-right">Nominal &amp; Status Bayar</th><th class="text-right">Tindakan</th></tr></thead>
+              <tbody id="tbody-transaksi-aktif" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MENU 5: RIWAYAT & LAPORAN [US-09 & US-10] -->
+      <section id="view-laporan" class="hidden space-y-6">
+        <div class="surface-card p-6 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div><h3 class="font-display text-sm font-bold text-slate-900">Rekap bulanan</h3><p class="text-xs text-slate-500 mt-0.5">Nilai sewa dikelompokkan menurut tanggal mulai sewa.</p></div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="laporan-filter-bulan" aria-label="Bulan laporan" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"></select>
+              <select id="laporan-filter-tahun" aria-label="Tahun laporan" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-mono-data font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"></select>
+              <button type="button" id="btn-cetak-laporan" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">Cetak Laporan Bulanan</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nilai sewa lunas</div><div id="lap-total-lunas" class="font-display text-xl font-extrabold text-emerald-700 mt-1.5 font-mono-data">Rp 0</div></div>
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nilai sewa belum lunas</div><div id="lap-total-belum-lunas" class="font-display text-xl font-extrabold text-amber-700 mt-1.5 font-mono-data">Rp 0</div></div>
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Okupansi Saat Ini</div><div id="lap-okupansi" class="font-display text-xl font-extrabold text-slate-900 mt-1.5 font-mono-data">0% (0/12 Kamar)</div></div>
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Volume Transaksi</div><div id="lap-jumlah-trx" class="font-display text-xl font-extrabold text-slate-900 mt-1.5 font-mono-data">0 Transaksi</div></div>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between"><span id="lap-periode-label" class="font-display text-xs font-bold text-slate-800">Daftar Transaksi Bulan Ini</span></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse table-precision" role="table">
+                <thead><tr><th>Unit &amp; Tgl Input</th><th>Nama Penghuni</th><th>Periode &amp; Durasi Sewa</th><th class="text-right">Nominal &amp; Status Bayar</th><th class="text-right">Dokumen</th></tr></thead>
+                <tbody id="tbody-laporan-bulanan" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card overflow-hidden">
+          <div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h3 class="font-display text-sm font-bold text-slate-900">Riwayat sewa</h3></div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="riwayat-filter-kamar" aria-label="Kamar dalam riwayat" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Semua">Semua Kamar (01 - 12)</option></select>
+              <select id="riwayat-filter-status" aria-label="Status sewa dalam riwayat" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Semua">Semua Status Sewa</option><option value="Selesai">Selesai (Riwayat Lalu)</option><option value="Berjalan">Sedang Berjalan</option></select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse table-precision" role="table">
+              <thead><tr><th>Unit Kamar</th><th>Nama Penghuni</th><th>Periode &amp; Durasi Sewa</th><th class="text-right">Nominal &amp; Status Bayar</th><th class="text-right">Status Sewa &amp; Kwitansi</th></tr></thead>
+              <tbody id="tbody-riwayat-sewa" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MENU 6: PROFIL KOS & LOGOUT [US-11 & US-01] -->
+      <section id="view-profil" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 surface-card p-6">
+            <div class="pb-4 mb-5 border-b border-slate-100">
+              <h3 class="font-display text-sm font-bold text-slate-900">Informasi kos</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Nama, alamat, dan kontak ini tampil pada kuitansi.</p>
+            </div>
+            <form id="form-profil-kos" class="space-y-5" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div><label for="profil-nama-kos" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Kos <span class="text-rose-600">*</span></label><input type="text" id="profil-nama-kos" required placeholder="Kost Ika" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
+                <div><label for="profil-nama-pengelola" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pengelola <span class="text-rose-600">*</span></label><input type="text" id="profil-nama-pengelola" required placeholder="Ibu Ika" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
               </div>
+              <div><label for="profil-wa-pengelola" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor WhatsApp Pengelola (10–14 Digit Angka) <span class="text-rose-600">*</span></label><input type="text" id="profil-wa-pengelola" required maxlength="14" inputmode="numeric" placeholder="081234567890" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
+              <div><label for="profil-alamat-kos" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Lengkap Kos <span class="text-rose-600">*</span></label><textarea id="profil-alamat-kos" rows="3" required placeholder="Masukkan alamat lengkap kos untuk kop nota/kwitansi" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></textarea></div>
+              <div class="pt-1 flex justify-end"><button type="submit" class="rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Profil Kos</button></div>
             </form>
           </div>
 
-          <div class="surface-card overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div><h4 class="font-display text-sm font-bold text-slate-900">Daftar Masa Sewa Aktif &amp; Kontrak Berjalan</h4><p class="text-xs text-slate-500">Kelola pelunasan, cetak kwitansi resmi, atau proses Check-Out ketika masa sewa berakhir.</p></div>
-              <span id="trx-active-count" class="font-mono-data text-xs font-semibold text-slate-600">0 Sewa Aktif</span>
+          <div class="space-y-6">
+            <div class="surface-card p-5">
+              <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">Pratinjau kop kuitansi</div>
+              <div class="border border-slate-300 rounded-lg p-4 bg-slate-50/70 text-center space-y-1">
+                <div id="preview-kop-nama" class="font-display text-base font-bold text-slate-900 uppercase">KOST IKA</div>
+                <div id="preview-kop-alamat" class="text-xs text-slate-600">Jl. Pendidikan No. 12, Sukabirus, Bandung</div>
+                <div id="preview-kop-kontak" class="font-mono-data text-[11px] text-slate-600">Pengelola: Ibu Ika &bull; Telp/WA: 081234567890</div>
+              </div>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse table-precision">
-                <thead><tr><th>Unit Kamar</th><th>Penghuni &amp; Durasi</th><th>Periode &amp; Tenggat Sewa</th><th class="text-right">Nominal &amp; Status Bayar</th><th class="text-right">Tindakan</th></tr></thead>
-                <tbody id="tbody-transaksi-aktif" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
-              </table>
+            <div class="surface-card p-5 space-y-4">
+              <div><h4 class="font-display text-sm font-bold text-slate-900">Akun pengelola</h4></div>
+              <div class="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1.5">
+                <div class="flex justify-between"><span class="text-slate-500">Email Admin:</span><span id="profil-admin-email" class="font-mono-data font-medium text-slate-900">admin@kostika.com</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Role Akses:</span><span class="font-semibold text-slate-900">Admin / Pengelola Kos</span></div>
+              </div>
+              <button type="button" id="btn-page-logout" class="w-full rounded-lg bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-rose-700 transition-colors">Keluar</button>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- MENU 5: RIWAYAT & LAPORAN [US-09 & US-10] -->
-        <section id="view-laporan" class="hidden space-y-6">
-          <div class="surface-card p-6 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-              <div><h3 class="font-display text-sm font-bold text-slate-900">Rekap Laporan Bulanan Okupansi &amp; Pendapatan</h3><p class="text-xs text-slate-500 mt-0.5">Ringkasan pemasukan sewa per bulan dan persentase keterisian dari kapasitas 12 kamar.</p></div>
-              <div class="flex flex-wrap items-center gap-2.5">
-                <select id="laporan-filter-bulan" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"></select>
-                <select id="laporan-filter-tahun" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-mono-data font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"></select>
-                <button type="button" id="btn-cetak-laporan" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">Cetak Laporan Bulanan</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pendapatan Masuk (Lunas)</div><div id="lap-total-lunas" class="font-display text-xl font-extrabold text-emerald-700 mt-1.5 font-mono-data">Rp 0</div></div>
-              <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Belum Lunas (Tertunda)</div><div id="lap-total-belum-lunas" class="font-display text-xl font-extrabold text-amber-700 mt-1.5 font-mono-data">Rp 0</div></div>
-              <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Okupansi Saat Ini</div><div id="lap-okupansi" class="font-display text-xl font-extrabold text-slate-900 mt-1.5 font-mono-data">0% (0/12 Kamar)</div></div>
-              <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Volume Transaksi</div><div id="lap-jumlah-trx" class="font-display text-xl font-extrabold text-slate-900 mt-1.5 font-mono-data">0 Transaksi</div></div>
-            </div>
-
-            <div class="border border-slate-200 rounded-xl overflow-hidden">
-              <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between"><span id="lap-periode-label" class="font-display text-xs font-bold text-slate-800">Daftar Transaksi Bulan Ini</span></div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse table-precision">
-                  <thead><tr><th>Unit &amp; Tgl Input</th><th>Nama Penghuni</th><th>Periode &amp; Durasi Sewa</th><th class="text-right">Nominal &amp; Status Bayar</th><th class="text-right">Dokumen</th></tr></thead>
-                  <tbody id="tbody-laporan-bulanan" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <div class="surface-card overflow-hidden">
-            <div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div><h3 class="font-display text-sm font-bold text-slate-900">Log Riwayat Penyewaan Kamar</h3><p class="text-xs text-slate-500 mt-0.5">Catatan historis seluruh transaksi penyewaan kamar terdahulu maupun kontrak yang sedang berjalan.</p></div>
-              <div class="flex flex-wrap items-center gap-2.5">
-                <select id="riwayat-filter-kamar" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Semua">Semua Kamar (01 - 12)</option></select>
-                <select id="riwayat-filter-status" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Semua">Semua Status Sewa</option><option value="Selesai">Selesai (Riwayat Lalu)</option><option value="Berjalan">Sedang Berjalan</option></select>
-              </div>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse table-precision">
-                <thead><tr><th>Unit Kamar</th><th>Nama Penghuni</th><th>Periode &amp; Durasi Sewa</th><th class="text-right">Nominal &amp; Status Bayar</th><th class="text-right">Status Sewa &amp; Kwitansi</th></tr></thead>
-                <tbody id="tbody-riwayat-sewa" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- MENU 6: PROFIL KOS & LOGOUT [US-11 & US-01] -->
-        <section id="view-profil" class="hidden space-y-6">
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 surface-card p-6">
-              <div class="pb-4 mb-5 border-b border-slate-100">
-                <h3 class="font-display text-sm font-bold text-slate-900">Pengaturan Identitas Kos &amp; Pengelola</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Informasi di bawah ini disimpan pada dokumen <code class="font-mono-data px-1.5 py-0.5 bg-slate-100 rounded">profil_kos/pengaturan_utama</code> dan otomatis menjadi kop kwitansi cetak.</p>
-              </div>
-              <form id="form-profil-kos" class="space-y-5" novalidate>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div><label for="profil-nama-kos" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Kos <span class="text-rose-600">*</span></label><input type="text" id="profil-nama-kos" required placeholder="Kost Ika" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
-                  <div><label for="profil-nama-pengelola" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pengelola <span class="text-rose-600">*</span></label><input type="text" id="profil-nama-pengelola" required placeholder="Ibu Ika" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none" /></div>
-                </div>
-                <div><label for="profil-wa-pengelola" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor WhatsApp Pengelola (10–14 Digit Angka) <span class="text-rose-600">*</span></label><input type="text" id="profil-wa-pengelola" required maxlength="14" inputmode="numeric" placeholder="081234567890" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-mono-data focus:border-slate-900 focus:outline-none" /></div>
-                <div><label for="profil-alamat-kos" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Lengkap Kos <span class="text-rose-600">*</span></label><textarea id="profil-alamat-kos" rows="3" required placeholder="Masukkan alamat lengkap kos untuk kop nota/kwitansi" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none"></textarea></div>
-                <div class="pt-1 flex justify-end"><button type="submit" class="rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors">Simpan Profil Kos</button></div>
-              </form>
-            </div>
-
-            <div class="space-y-6">
-              <div class="surface-card p-5">
-                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">Pratinjau Kop Kwitansi Cetak</div>
-                <div class="border border-slate-300 rounded-lg p-4 bg-slate-50/70 text-center space-y-1">
-                  <div id="preview-kop-nama" class="font-display text-base font-bold text-slate-900 uppercase">KOST IKA</div>
-                  <div id="preview-kop-alamat" class="text-xs text-slate-600">Jl. Pendidikan No. 12, Sukabirus, Bandung</div>
-                  <div id="preview-kop-kontak" class="font-mono-data text-[11px] text-slate-600">Pengelola: Ibu Ika &bull; Telp/WA: 081234567890</div>
-                </div>
-              </div>
-              <div class="surface-card p-5 space-y-4">
-                <div><h4 class="font-display text-sm font-bold text-slate-900">Sesi Login Pengelola</h4><p class="text-xs text-slate-500 mt-0.5">Anda masuk sebagai Admin tunggal pengelola Kost Ika.</p></div>
-                <div class="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1.5">
-                  <div class="flex justify-between"><span class="text-slate-500">Email Admin:</span><span id="profil-admin-email" class="font-mono-data font-medium text-slate-900">admin@kostika.com</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Role Akses:</span><span class="font-semibold text-slate-900">Admin / Pengelola Kos</span></div>
-                </div>
-                <button type="button" id="btn-page-logout" class="w-full rounded-lg bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-rose-700 transition-colors">Logout / Keluar dari Sistem</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-      </main>
-    </div>
+    </main>
   </div>
 
   <!-- 3. MODAL KONFIRMASI & PRATINJAU KWITANSI -->
-  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+  <dialog id="modal-backdrop" aria-labelledby="modal-title" class="no-print">
     <div id="modal-box" class="bg-white border border-slate-200 rounded-xl shadow-xl max-w-lg w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
         <h3 id="modal-title" class="font-display text-sm font-bold text-slate-900">Konfirmasi</h3>
-        <button type="button" id="btn-modal-close" class="text-xs font-semibold text-slate-500 hover:text-slate-900 px-2 py-1 rounded">Tutup</button>
+        <button type="button" id="btn-modal-close" autofocus class="text-xs font-semibold text-slate-500 hover:text-slate-900 px-2 py-1 rounded">Tutup</button>
       </div>
       <div id="modal-body" class="p-6 text-xs text-slate-700 space-y-4"></div>
-      <div id="modal-footer" class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5"></div>
+      <div id="modal-footer" class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2.5"></div>
     </div>
-  </div>
+  </dialog>
 
   <!-- 4. AREA KHUSUS CETAK (@media print) UNTUK KWITANSI [US-12] & LAPORAN [US-10] -->
   <div id="print-area"></div>

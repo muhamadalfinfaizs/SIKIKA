@@ -5,7 +5,7 @@
 
 import { defaultLocalAdmin } from "../firebase-config.js";
 import { state } from "./state.js";
-import { showToast, openModal, closeModal, switchMenu } from "./ui.js";
+import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js";
 import { getTodayISO, addMonthsISO, escapeHtml } from "./utils.js";
 
 import { loginAdmin, logoutAdmin } from "../services/auth-service.js";
@@ -72,9 +72,28 @@ export function bindAppEvents(renderAllViews) {
     });
   });
 
-  document.getElementById("btn-mobile-menu")?.addEventListener("click", () => {
-    document.getElementById("sidebar-nav")?.classList.toggle("hidden");
+  const mobileMenu = document.getElementById("btn-mobile-menu");
+  const sidebar = document.getElementById("sidebar-nav");
+  mobileMenu.addEventListener("click", () => {
+    const isOpen = mobileMenu.getAttribute("aria-expanded") === "true";
+    setMobileMenuOpen(!isOpen);
+    if (!isOpen) sidebar.querySelector('[aria-current="page"]')?.focus();
   });
+  document.addEventListener("click", (event) => {
+    if (!sidebar.contains(event.target) && !mobileMenu.contains(event.target)) setMobileMenuOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && mobileMenu.getAttribute("aria-expanded") === "true") {
+      setMobileMenuOpen(false);
+      mobileMenu.focus();
+    }
+  });
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", () => setMobileMenuOpen(false));
+
+  const reminders = document.getElementById("panel-jatuh-tempo");
+  const desktopDashboard = window.matchMedia("(min-width: 1160px)");
+  reminders.open = desktopDashboard.matches;
+  desktopDashboard.addEventListener("change", (event) => { reminders.open = event.matches; });
 
   document.getElementById("btn-modal-close")?.addEventListener("click", closeModal);
   document.getElementById("modal-backdrop")?.addEventListener("click", (e) => {
@@ -87,16 +106,15 @@ export function bindAppEvents(renderAllViews) {
   const handleGenerate12Kamar = async () => {
     if (state.kamarList.length >= 12) {
       openModal({
-        title: "Generate / Reset 12 Kamar Awal",
+        title: "Atur ulang detail 12 kamar",
         bodyHtml: `
           <p class="text-slate-700 leading-relaxed">
-            Saat ini sudah terdapat <strong>12 unit kamar</strong> terdaftar di dalam basis data.
-            Apakah Anda ingin mengatur ulang (reset) atribut dasar ke-12 kamar ke nilai template awal?
+            Kembalikan lantai, tipe, fasilitas, dan tarif 12 kamar ke pengaturan awal?
           </p>
         `,
         footerHtml: `
           <button type="button" id="btn-cancel-gen12" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700">Batal</button>
-          <button type="button" id="btn-confirm-gen12" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white">Reset 12 Kamar Awal</button>
+          <button type="button" id="btn-confirm-gen12" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-medium text-white">Atur ulang detail</button>
         `
       });
       document.getElementById("btn-cancel-gen12")?.addEventListener("click", closeModal);
@@ -117,9 +135,15 @@ export function bindAppEvents(renderAllViews) {
 
   document.getElementById("btn-open-form-kamar")?.addEventListener("click", () => {
     resetFormKamar();
-    document.getElementById("kamar-nomor")?.focus();
+    document.getElementById("card-form-kamar").classList.remove("hidden");
+    document.getElementById("kamar-nomor").focus();
   });
-  document.getElementById("btn-reset-form-kamar")?.addEventListener("click", resetFormKamar);
+  const closeKamarForm = () => {
+    resetFormKamar();
+    document.getElementById("card-form-kamar").classList.add("hidden");
+    document.getElementById("page-title").focus();
+  };
+  document.getElementById("btn-reset-form-kamar")?.addEventListener("click", closeKamarForm);
 
   document.getElementById("form-kamar")?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -136,7 +160,7 @@ export function bindAppEvents(renderAllViews) {
         state.kamarList,
         editId
       );
-      resetFormKamar();
+      closeKamarForm();
       showToast(editId ? "Data kamar berhasil diperbarui." : "Kamar baru berhasil disimpan.");
     } catch (err) {
       showToast(err.message || "Gagal menyimpan data kamar.", "error");
@@ -159,7 +183,18 @@ export function bindAppEvents(renderAllViews) {
     profilWaInput.value = profilWaInput.value.replace(/\D/g, "").slice(0, 14);
   });
 
-  document.getElementById("btn-reset-form-penghuni")?.addEventListener("click", resetFormPenghuni);
+  const openNewPenghuniForm = () => {
+    resetFormPenghuni();
+    document.getElementById("card-form-penghuni").classList.remove("hidden");
+    document.getElementById("penghuni-nama").focus();
+  };
+  const closePenghuniForm = () => {
+    resetFormPenghuni();
+    document.getElementById("card-form-penghuni").classList.add("hidden");
+    document.getElementById("btn-add-penghuni").focus();
+  };
+  document.getElementById("btn-add-penghuni").addEventListener("click", openNewPenghuniForm);
+  document.getElementById("btn-reset-form-penghuni")?.addEventListener("click", closePenghuniForm);
 
   document.getElementById("form-penghuni")?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -176,7 +211,7 @@ export function bindAppEvents(renderAllViews) {
         state.penghuniList,
         editId
       );
-      resetFormPenghuni();
+      closePenghuniForm();
       showToast(
         editId ? "Data identitas penghuni berhasil diperbarui." : "Penghuni baru berhasil ditambahkan."
       );
@@ -195,7 +230,7 @@ export function bindAppEvents(renderAllViews) {
 
   document.getElementById("btn-trx-goto-penghuni")?.addEventListener("click", () => {
     switchMenu("penghuni", renderAllViews);
-    document.getElementById("penghuni-nama")?.focus();
+    openNewPenghuniForm();
   });
 
   document.getElementById("trx-kamar")?.addEventListener("change", () => {
