@@ -8,7 +8,7 @@ import { setMobileMenuOpen, showToast, switchMenu } from "./core/ui.js";
 import { formatTanggalLengkap, getTodayISO } from "./core/utils.js";
 import { bindAppEvents } from "./core/events.js";
 
-import { hasCloudConfig, initDatabaseService } from "./services/database-client.js";
+import { initDatabaseService } from "./services/database-client.js";
 import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js";
 import { subscribeAllCollections } from "./services/realtime-service.js";
 
@@ -82,21 +82,11 @@ function showAppView(user) {
   switchMenu(state.activeMenu || "dasbor", renderAllViews);
 }
 
-async function bootstrap() {
+export async function bootstrap() {
   const localLink = document.getElementById("login-switch-mode");
-  let mode;
-  try {
-    ({ mode } = await initDatabaseService());
-  } catch (err) {
-    const message = document.getElementById("login-error");
-    message.textContent = err.message;
-    message.classList.remove("hidden");
-    document.getElementById("login-storage-badge").textContent = "Konfigurasi Supabase perlu diperiksa";
-    localLink.classList.remove("hidden");
-    return;
-  }
+  const { mode, localRequested } = await initDatabaseService();
 
-  if (hasCloudConfig()) {
+  if (mode === "supabase" || localRequested) {
     const isCloud = mode === "supabase";
     localLink.href = isCloud ? "?mode=local" : location.pathname;
     localLink.textContent = isCloud ? "Buka mode lokal" : "Buka mode Supabase";
@@ -112,6 +102,7 @@ async function bootstrap() {
 
   initFilterPeriodeLaporan();
   bindAppEvents(renderAllViews);
+  showLoginView();
 
   subscribeAuthState((user) => {
     if (user && state.user?.uid === user.uid) return;
@@ -123,5 +114,3 @@ async function bootstrap() {
     }
   });
 }
-
-document.addEventListener("DOMContentLoaded", bootstrap);
