@@ -372,3 +372,7 @@ button { cursor: pointer; }
   #login-view, #app-view, #modal-backdrop, #toast-container, .no-print { display: none !important; }
   #print-area { display: block !important; width: 100% !important; background: white !important; color: #0f172a !important; }
 }
+
+#app-view[data-loading] .app-content > section {
+  display: none;
+}

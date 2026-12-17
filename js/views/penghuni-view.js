@@ -3,8 +3,8 @@
  * Merender tabel komposit 5 kolom (Stitch Precision Metric) untuk direktori identitas penghuni.
  */
 
-import { state } from "../core/state.js";
-import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js";
+import { state } from "../core/state.js?v=5";
+import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js?v=5";
 
 function getInitials(name) {
   const parts = String(name || "")

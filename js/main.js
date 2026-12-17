@@ -3,23 +3,32 @@
  * Menginisialisasi layanan basis data, autentikasi, langganan real-time, dan render view.
  */
 
-import { state } from "./core/state.js";
-import { setMobileMenuOpen, showToast, switchMenu } from "./core/ui.js";
-import { formatTanggalLengkap, getTodayISO } from "./core/utils.js";
-import { bindAppEvents } from "./core/events.js?v=4";
+import { state } from "./core/state.js?v=5";
+import { setMobileMenuOpen, switchMenu } from "./core/ui.js?v=5";
+import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=5";
+import { bindAppEvents } from "./core/events.js?v=5";
 
-import { initDatabaseService } from "./services/database-client.js?v=3";
-import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=3";
-import { subscribeAllCollections } from "./services/realtime-service.js";
+import { initDatabaseService } from "./services/database-client.js?v=5";
+import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=5";
+import { subscribeAllCollections } from "./services/realtime-service.js?v=5";
 
-import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js";
-import { renderKamarView } from "./views/kamar-view.js";
-import { renderPenghuniView } from "./views/penghuni-view.js";
-import { renderTransaksiView } from "./views/transaksi-view.js";
-import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js";
-import { renderProfilIdentity } from "./views/print-profil-view.js?v=4";
+import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=5";
+import { renderKamarView } from "./views/kamar-view.js?v=5";
+import { renderPenghuniView } from "./views/penghuni-view.js?v=5";
+import { renderTransaksiView } from "./views/transaksi-view.js?v=5";
+import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=5";
+import { renderProfilIdentity } from "./views/print-profil-view.js?v=5";
+
+let dataReady = false;
+
+function setDataStatus(message) {
+  const status = document.getElementById("data-status");
+  status.textContent = message;
+  status.classList.toggle("hidden", !message);
+}
 
 export function renderAllViews() {
+  if (!dataReady) return;
   renderSidebarBadges();
   renderDasborView();
   renderKamarView();
@@ -29,6 +38,7 @@ export function renderAllViews() {
 }
 
 function showLoginView() {
+  dataReady = false;
   const setup = needsLocalAdminSetup();
   document.getElementById("login-heading").textContent = setup ? "Buat akun pengelola lokal" : "Masuk sebagai pengelola";
   document.getElementById("login-help").textContent = setup
@@ -48,7 +58,14 @@ function showLoginView() {
 
 function showAppView(user) {
   document.getElementById("login-view").classList.add("hidden");
-  document.getElementById("app-view").classList.remove("hidden");
+  const appView = document.getElementById("app-view");
+  appView.classList.remove("hidden");
+  appView.dataset.loading = "true";
+  dataReady = false;
+  document.getElementById("nav-badge-kamar").textContent = "—";
+  document.getElementById("nav-badge-penghuni").textContent = "—";
+  document.getElementById("nav-badge-jatuh-tempo").classList.add("hidden");
+  setDataStatus("Memuat data kamar, penghuni, dan transaksi…");
 
   const emailEl1 = document.getElementById("sidebar-admin-email");
   const emailEl2 = document.getElementById("profil-admin-email");
@@ -59,26 +76,26 @@ function showAppView(user) {
     state.unsubscribeData();
   }
 
+  let previous = "";
   state.unsubscribeData = subscribeAllCollections({
-    onKamar: (list) => {
-      state.kamarList = list;
+    onSnapshot: (snapshot) => {
+      const current = JSON.stringify(snapshot);
+      setDataStatus("");
+      delete appView.dataset.loading;
+      if (current === previous) return;
+
+      const refreshProfile = !dataReady || JSON.stringify(snapshot.profilKos) !== JSON.stringify(state.profilKos);
+      previous = current;
+      Object.assign(state, snapshot);
+      dataReady = true;
       renderAllViews();
-    },
-    onPenghuni: (list) => {
-      state.penghuniList = list;
-      renderAllViews();
-    },
-    onTransaksi: (list) => {
-      state.transaksiList = list;
-      renderAllViews();
+      if (refreshProfile) renderProfilIdentity();
     },
     onError: (error) => {
       console.error("Gagal memuat data kos.", error);
-      showToast("Data kos gagal dimuat. Coba muat ulang halaman.", "error");
-    },
-    onProfil: (profil) => {
-      state.profilKos = profil;
-      renderProfilIdentity();
+      setDataStatus(dataReady
+        ? "Pembaruan tertunda. Data terakhir masih ditampilkan."
+        : "Data kos gagal dimuat. Sistem akan mencoba lagi.");
     }
   });
 

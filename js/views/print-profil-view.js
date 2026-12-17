@@ -2,16 +2,16 @@
  * VIEW MENU 6: PROFIL KOS [US-11] & MODUL CETAK KWITANSI / LAPORAN [US-12 & US-10] — KOST IKA
  */
 
-import { state } from "../core/state.js";
-import { openModal, closeModal, showToast } from "../core/ui.js";
+import { state } from "../core/state.js?v=5";
+import { openModal, closeModal, showToast } from "../core/ui.js?v=5";
 import {
   formatRupiah,
   formatTanggal,
   formatTanggalLengkap,
   getTodayISO,
   escapeHtml
-} from "../core/utils.js";
-import { getFilteredLaporanBulanan } from "./laporan-view.js";
+} from "../core/utils.js?v=5";
+import { getFilteredLaporanBulanan } from "./laporan-view.js?v=5";
 
 export function renderProfilIdentity() {
   const p = state.profilKos || {};
@@ -180,8 +180,8 @@ export function printLaporanBulanan() {
     .filter((t) => t.status_bayar !== "Lunas")
     .reduce((acc, cur) => acc + (Number(cur.nominal_bayar) || 0), 0);
   const terisiCount = state.kamarList.filter((k) => k.status === "Terisi").length;
-  const totalKamar = state.kamarList.length || 12;
-  const persenOkupansi = Math.round((terisiCount / totalKamar) * 100);
+  const totalKamar = state.kamarList.length;
+  const persenOkupansi = totalKamar ? Math.round(terisiCount / totalKamar * 100) : 0;
 
   const printArea = document.getElementById("print-area");
   if (!printArea) return;
@@ -214,7 +214,7 @@ export function printLaporanBulanan() {
         </div>
         <div class="border border-slate-400 p-3">
           <div class="text-slate-600">Okupansi Kamar Saat Ini</div>
-          <div class="text-base font-bold mt-0.5 tabular-nums">${persenOkupansi}% (${terisiCount}/${totalKamar} Kamar)</div>
+          <div class="text-base font-bold mt-0.5 tabular-nums">${totalKamar ? `${persenOkupansi}% (${terisiCount}/${totalKamar} kamar)` : "—"}</div>
         </div>
       </div>
 

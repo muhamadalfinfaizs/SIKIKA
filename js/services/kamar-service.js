@@ -3,9 +3,9 @@
  * Mengelola inisialisasi 12 kamar awal (`kamar_01` s/d `kamar_12`) dan CRUD data kamar.
  */
 
-import { getInitial12KamarTemplate } from "../core/utils.js";
-import { STORAGE_KEYS } from "./local-storage.js";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=3";
+import { getInitial12KamarTemplate } from "../core/utils.js?v=5";
+import { STORAGE_KEYS } from "./local-storage.js?v=5";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=5";
 
 export async function generate12KamarAwal(existingKamarList = []) {
   const cloud = getCloudClient();

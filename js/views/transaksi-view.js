@@ -3,8 +3,8 @@
  * Merender form Check-In / Perpanjangan dan tabel komposit 5 kolom (Stitch Precision Metric).
  */
 
-import { state } from "../core/state.js";
-import { openModal, closeModal, showToast } from "../core/ui.js";
+import { state } from "../core/state.js?v=5";
+import { openModal, closeModal, showToast } from "../core/ui.js?v=5";
 import {
   formatRupiah,
   formatTanggal,
@@ -13,8 +13,8 @@ import {
   hitungDurasiBulan,
   evaluasiJatuhTempo,
   escapeHtml
-} from "../core/utils.js";
-import { prosesCheckoutKamar } from "../services/transaksi-service.js";
+} from "../core/utils.js?v=5";
+import { prosesCheckoutKamar } from "../services/transaksi-service.js?v=5";
 
 export function setTransaksiMode(mode, preselectKamarId = null, preselectPenghuniId = null) {
   state.trxMode = mode === "perpanjang" ? "perpanjang" : "checkin";

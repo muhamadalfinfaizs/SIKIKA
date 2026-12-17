@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIKIKA — Sistem Informasi Kos Ika</title>
   <link rel="stylesheet" href="./css/tailwind.css" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=5" />
 </head>
 <body class="min-h-screen text-slate-900">
 
@@ -89,11 +89,11 @@
         </button>
         <button type="button" data-menu="kamar" class="nav-item">
           <svg class="ui-icon" aria-hidden="true"><use href="#icon-door"></use></svg><span>Data Kamar</span>
-          <span id="nav-badge-kamar" class="nav-badge">12</span>
+          <span id="nav-badge-kamar" class="nav-badge">—</span>
         </button>
         <button type="button" data-menu="penghuni" class="nav-item">
           <svg class="ui-icon" aria-hidden="true"><use href="#icon-users"></use></svg><span>Data Penghuni</span>
-          <span id="nav-badge-penghuni" class="nav-badge">0</span>
+          <span id="nav-badge-penghuni" class="nav-badge">—</span>
         </button>
         <button type="button" data-menu="transaksi" class="nav-item">
           <svg class="ui-icon" aria-hidden="true"><use href="#icon-receipt"></use></svg><span>Transaksi &amp; Sewa</span>
@@ -121,12 +121,14 @@
         <span id="header-current-date" class="page-date"></span>
       </header>
 
+      <p id="data-status" role="status" class="hidden surface-card p-4 text-sm text-slate-700"></p>
+
       <!-- Ringkasan, pengingat, dan daftar kamar -->
       <section id="view-dasbor" class="space-y-6" aria-labelledby="page-title">
         <div class="dashboard-stats">
           <div class="surface-card stat-card">
-            <span class="stat-label">Kapasitas</span>
-            <strong id="stat-total-kamar" class="stat-value">12</strong>
+            <span class="stat-label">Kamar terdaftar</span>
+            <strong id="stat-total-kamar" class="stat-value">0</strong>
           </div>
           <div class="surface-card stat-card stat-occupied">
             <span class="stat-label">Terisi</span>
@@ -213,7 +215,7 @@
           <div class="list-header">
             <div>
               <h2 class="section-title">Daftar kamar</h2>
-              <span id="kamar-table-count" class="text-xs font-medium text-slate-600">0 dari 12 kamar</span>
+              <span id="kamar-table-count" class="text-xs font-medium text-slate-600">0 kamar terdaftar</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btn-generate-12-kamar" class="secondary-button">Buat nomor kamar</button>
@@ -347,7 +349,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nilai sewa lunas</div><div id="lap-total-lunas" class="font-display text-xl font-extrabold text-emerald-700 mt-1.5 font-mono-data">Rp 0</div></div>
             <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nilai sewa belum lunas</div><div id="lap-total-belum-lunas" class="font-display text-xl font-extrabold text-amber-700 mt-1.5 font-mono-data">Rp 0</div></div>
-            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Okupansi Saat Ini</div><div id="lap-okupansi" class="font-display text-xl font-extrabold text-slate-900 mt-1.5 font-mono-data">0% (0/12 Kamar)</div></div>
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Okupansi Saat Ini</div><div id="lap-okupansi" class="font-display text-xl font-extrabold text-slate-900 mt-1.5 font-mono-data">—</div></div>
             <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Volume Transaksi</div><div id="lap-jumlah-trx" class="font-display text-xl font-extrabold text-slate-900 mt-1.5 font-mono-data">0 Transaksi</div></div>
           </div>
 
@@ -366,7 +368,7 @@
           <div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div><h3 class="font-display text-sm font-bold text-slate-900">Riwayat sewa</h3></div>
             <div class="flex flex-wrap items-center gap-2.5">
-              <select id="riwayat-filter-kamar" aria-label="Kamar dalam riwayat" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Semua">Semua Kamar (01 - 12)</option></select>
+              <select id="riwayat-filter-kamar" aria-label="Kamar dalam riwayat" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Semua">Semua kamar</option></select>
               <select id="riwayat-filter-status" aria-label="Status sewa dalam riwayat" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Semua">Semua Status Sewa</option><option value="Selesai">Selesai (Riwayat Lalu)</option><option value="Berjalan">Sedang Berjalan</option></select>
             </div>
           </div>
@@ -437,6 +439,6 @@
   <!-- 4. AREA KHUSUS CETAK (@media print) UNTUK KWITANSI [US-12] & LAPORAN [US-10] -->
   <div id="print-area"></div>
 
-  <script type="module" src="./js/bootstrap.js?v=4"></script>
+  <script type="module" src="./js/bootstrap.js?v=5"></script>
 </body>
 </html>

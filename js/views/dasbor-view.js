@@ -1,10 +1,9 @@
-import { state } from "../core/state.js";
-import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js";
+import { state } from "../core/state.js?v=5";
+import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js?v=5";
 
 export function renderSidebarBadges() {
   document.getElementById("nav-badge-kamar").textContent = String(state.kamarList.length);
-  const activeCount = state.penghuniList.filter((penghuni) => penghuni.status_penghuni === "Aktif").length;
-  document.getElementById("nav-badge-penghuni").textContent = String(activeCount);
+  document.getElementById("nav-badge-penghuni").textContent = String(state.penghuniList.length);
 }
 
 function renderReminders(dueRooms) {
@@ -89,7 +88,7 @@ export function renderDasborView() {
   );
   const occupancy = total > 0 ? Math.round(occupiedCount / total * 100) : 0;
 
-  document.getElementById("stat-total-kamar").textContent = "12";
+  document.getElementById("stat-total-kamar").textContent = String(total);
   document.getElementById("stat-kamar-terisi").textContent = String(occupiedCount);
   document.getElementById("stat-kamar-kosong").textContent = String(vacantCount);
   document.getElementById("stat-persen-terisi").textContent = `${occupancy}% terisi`;

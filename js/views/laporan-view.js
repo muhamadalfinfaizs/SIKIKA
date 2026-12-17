@@ -3,8 +3,8 @@
  * Merender rekap laporan bulanan dan tabel komposit 5 kolom (Stitch Precision Metric).
  */
 
-import { state } from "../core/state.js";
-import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js";
+import { state } from "../core/state.js?v=5";
+import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js?v=5";
 
 export function initFilterPeriodeLaporan() {
   const selectBulan = document.getElementById("laporan-filter-bulan");
@@ -65,15 +65,15 @@ export function renderLaporanView() {
     .filter((t) => t.status_bayar !== "Lunas")
     .reduce((acc, cur) => acc + (Number(cur.nominal_bayar) || 0), 0);
 
-  const totalKamar = state.kamarList.length || 12;
+  const totalKamar = state.kamarList.length;
   const terisiCount = state.kamarList.filter((k) => k.status === "Terisi").length;
-  const persenOkupansi = Math.round((terisiCount / totalKamar) * 100);
+  const persenOkupansi = totalKamar ? Math.round(terisiCount / totalKamar * 100) : 0;
 
   document.getElementById("lap-total-lunas").textContent = formatRupiah(totalLunas);
   document.getElementById("lap-total-belum-lunas").textContent = formatRupiah(totalBelumLunas);
   document.getElementById(
     "lap-okupansi"
-  ).textContent = `${persenOkupansi}% (${terisiCount}/${totalKamar} Kamar)`;
+  ).textContent = totalKamar ? `${persenOkupansi}% (${terisiCount}/${totalKamar} kamar)` : "—";
   document.getElementById("lap-jumlah-trx").textContent = `${filtered.length} Transaksi`;
   document.getElementById(
     "lap-periode-label"
@@ -152,7 +152,7 @@ export function renderLaporanView() {
   if (selectFilterKamar) {
     const currentKamarFilter = selectFilterKamar.value || "Semua";
     selectFilterKamar.innerHTML = [
-      `<option value="Semua">Semua Kamar (01 - 12)</option>`,
+      `<option value="Semua">Semua kamar</option>`,
       ...state.kamarList.map(
         (k) => `<option value="${escapeHtml(k.id)}">${escapeHtml(k.nomor_kamar)}</option>`
       )

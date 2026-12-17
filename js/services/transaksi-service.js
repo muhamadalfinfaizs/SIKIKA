@@ -2,9 +2,9 @@
  * LAYANAN TRANSAKSI SEWA [US-05], CHECK-OUT [US-08], & PROFIL KOS [US-11] — KOST IKA
  */
 
-import { hitungDurasiBulan } from "../core/utils.js";
-import { STORAGE_KEYS } from "./local-storage.js";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=3";
+import { hitungDurasiBulan } from "../core/utils.js?v=5";
+import { STORAGE_KEYS } from "./local-storage.js?v=5";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=5";
 
 export async function catatTransaksiSewa(payload, { kamarList, penghuniList }) {
   const kamarId = String(payload.kamar_id || "").trim();

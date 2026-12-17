@@ -3,8 +3,8 @@
  * Merender tabel komposit 5 kolom (Stitch Precision Metric) agar kolom tidak saling bertempelan.
  */
 
-import { state } from "../core/state.js";
-import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js";
+import { state } from "../core/state.js?v=5";
+import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js?v=5";
 
 export function renderKamarView() {
   const countEl = document.getElementById("kamar-table-count");
@@ -12,11 +12,10 @@ export function renderKamarView() {
   const btnGen = document.getElementById("btn-generate-12-kamar");
 
   const total = state.kamarList.length;
-  if (countEl) countEl.textContent = `${total} dari 12 kamar`;
+  if (countEl) countEl.textContent = `${total} kamar terdaftar`;
 
   document.getElementById("btn-open-form-kamar")?.classList.toggle("hidden", total >= 12);
-  btnGen.classList.toggle("hidden", total >= 12);
-  btnGen.textContent = total === 0 ? "Buat nomor kamar" : "Lengkapi nomor kamar";
+  btnGen.classList.toggle("hidden", total > 0);
 
   if (!tbody) return;
 

@@ -3,34 +3,34 @@
  * Menangani submit form, filter pencarian, navigasi, dan aksi tabel/kartu.
  */
 
-import { state } from "./state.js";
-import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js";
-import { getTodayISO, addMonthsISO, escapeHtml } from "./utils.js";
+import { state } from "./state.js?v=5";
+import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js?v=5";
+import { getTodayISO, addMonthsISO, escapeHtml } from "./utils.js?v=5";
 
-import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=3";
-import { generate12KamarAwal, simpanDataKamar } from "../services/kamar-service.js";
-import { simpanDataPenghuni, hapusDataPenghuni } from "../services/penghuni-service.js";
+import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=5";
+import { generate12KamarAwal, simpanDataKamar } from "../services/kamar-service.js?v=5";
+import { simpanDataPenghuni, hapusDataPenghuni } from "../services/penghuni-service.js?v=5";
 import {
   catatTransaksiSewa,
   updateStatusPembayaran,
   simpanProfilKos
-} from "../services/transaksi-service.js";
+} from "../services/transaksi-service.js?v=5";
 
-import { renderDasborView } from "../views/dasbor-view.js";
-import { populateFormKamar, resetFormKamar } from "../views/kamar-view.js";
+import { renderDasborView } from "../views/dasbor-view.js?v=5";
+import { populateFormKamar, resetFormKamar } from "../views/kamar-view.js?v=5";
 import {
   renderPenghuniView,
   populateFormPenghuni,
   resetFormPenghuni
-} from "../views/penghuni-view.js";
+} from "../views/penghuni-view.js?v=5";
 import {
   setTransaksiMode,
   populateDropdownTransaksi,
   recalculateFormTransaksi,
   confirmCheckoutModal
-} from "../views/transaksi-view.js";
-import { renderLaporanView } from "../views/laporan-view.js";
-import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js?v=4";
+} from "../views/transaksi-view.js?v=5";
+import { renderLaporanView } from "../views/laporan-view.js?v=5";
+import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js?v=5";
 
 export function bindAppEvents(renderAllViews) {
   const loginForm = document.getElementById("login-form");

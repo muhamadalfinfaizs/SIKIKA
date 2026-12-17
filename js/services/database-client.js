@@ -1,6 +1,6 @@
-import { migrateLegacyDemo } from "./local-migration.js";
+import { migrateLegacyDemo } from "./local-migration.js?v=5";
 
-export { getLocalCollection } from "./local-storage.js";
+export { getLocalCollection } from "./local-storage.js?v=5";
 
 let cloudClient = null;
 const cloudListeners = new Set();
@@ -15,7 +15,7 @@ export const localSubscribers = {
 
 async function readSupabaseConfig() {
   try {
-    const { supabaseConfig } = await import("../supabase-config.js?v=3");
+    const { supabaseConfig } = await import("../supabase-config.js?v=5");
     if (typeof supabaseConfig?.url !== "string" || typeof supabaseConfig.publishableKey !== "string") {
       throw new Error("Ekspor supabaseConfig harus memiliki url dan publishableKey.");
     }
@@ -60,7 +60,10 @@ export async function initDatabaseService() {
   if (typeof globalThis.supabase?.createClient !== "function") {
     throw new Error("Pustaka Supabase belum siap. Muat ulang halaman untuk mencoba lagi.");
   }
-  cloudClient = globalThis.supabase.createClient(url, key, { auth: { detectSessionInUrl: false } });
+  cloudClient = globalThis.supabase.createClient(url, key, {
+    auth: { detectSessionInUrl: false },
+    global: { fetch: (input, options) => fetch(input, { ...options, cache: "no-store" }) }
+  });
   return { mode: "supabase" };
 }
 
