@@ -4,9 +4,9 @@
 
 import { hitungDurasiBulan } from "../core/utils.js";
 import { STORAGE_KEYS } from "./local-storage.js";
-import { getFirebaseContext, getLocalCollection, setLocalCollection } from "./firebase-client.js";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js";
 
-export async function catatTransaksiSewa(payload, { kamarList, penghuniList, transaksiList }) {
+export async function catatTransaksiSewa(payload, { kamarList, penghuniList }) {
   const kamarId = String(payload.kamar_id || "").trim();
   const penghuniId = String(payload.penghuni_id || "").trim();
   const tglMulai = String(payload.tgl_mulai || "").trim();
@@ -34,7 +34,7 @@ export async function catatTransaksiSewa(payload, { kamarList, penghuniList, tra
     throw new Error("Tanggal Akhir Sewa harus lebih besar dari Tanggal Mulai Sewa.");
   }
 
-  if (isNaN(nominalBayar) || nominalBayar <= 0) {
+  if (!Number.isFinite(nominalBayar) || nominalBayar <= 0) {
     throw new Error("Nominal pembayaran harus lebih dari Rp 0.");
   }
 
@@ -52,39 +52,18 @@ export async function catatTransaksiSewa(payload, { kamarList, penghuniList, tra
     created_at: new Date().toISOString()
   };
 
-  const { useCloudFirebase, fbDb, fbModules } = getFirebaseContext();
-  if (useCloudFirebase && fbDb && fbModules) {
-    const { collection, doc, writeBatch, serverTimestamp } = fbModules;
-    const batch = writeBatch(fbDb);
-
-    const runningTrx = transaksiList.filter(
-      (t) => t.kamar_id === kamar.id && t.status_sewa === "Berjalan"
-    );
-    runningTrx.forEach((oldTrx) => {
-      batch.update(doc(fbDb, "transaksi_sewa", oldTrx.id), { status_sewa: "Selesai" });
-    });
-
-    const trxRef = doc(collection(fbDb, "transaksi_sewa"));
-    batch.set(trxRef, {
-      id: trxRef.id,
-      ...newTransaksi,
-      created_at: serverTimestamp()
-    });
-
-    batch.update(doc(fbDb, "kamar", kamar.id), {
-      status: "Terisi",
-      penghuni_aktif_id: penghuni.id,
-      penghuni_aktif_nama: penghuni.nama_lengkap,
-      tgl_akhir_sewa: tglAkhir
-    });
-
-    batch.update(doc(fbDb, "penghuni", penghuni.id), {
-      kamar_id: kamar.id,
-      status_penghuni: "Aktif"
-    });
-
-    await batch.commit();
-    return { id: trxRef.id, ...newTransaksi };
+  const cloud = getCloudClient();
+  if (cloud) {
+    return cloudMutation(cloud.rpc("kost_ika_catat_sewa", {
+      p_mode: payload.mode,
+      p_kamar_id: kamarId,
+      p_penghuni_id: penghuniId,
+      p_tgl_mulai: tglMulai,
+      p_tgl_akhir: tglAkhir,
+      p_durasi_bulan: durasiBulan,
+      p_nominal_bayar: nominalBayar,
+      p_status_bayar: statusBayar
+    }));
   }
 
   const localTrx = getLocalCollection(STORAGE_KEYS.TRANSAKSI, []);
@@ -128,13 +107,11 @@ export async function catatTransaksiSewa(payload, { kamarList, penghuniList, tra
 
 export async function updateStatusPembayaran(transaksiId, statusBayarBaru) {
   const validStatus = statusBayarBaru === "Lunas" ? "Lunas" : "Belum Lunas";
-  const { useCloudFirebase, fbDb, fbModules } = getFirebaseContext();
+  const cloud = getCloudClient();
 
-  if (useCloudFirebase && fbDb && fbModules) {
-    const { doc, updateDoc } = fbModules;
-    await updateDoc(doc(fbDb, "transaksi_sewa", transaksiId), {
-      status_bayar: validStatus
-    });
+  if (cloud) {
+    await cloudMutation(cloud.from("transaksi_sewa").update({ status_bayar: validStatus })
+      .eq("id", transaksiId).select("id").single());
     return;
   }
 
@@ -146,42 +123,20 @@ export async function updateStatusPembayaran(transaksiId, statusBayarBaru) {
   }
 }
 
-export async function prosesCheckoutKamar(kamarId, { kamarList, transaksiList }) {
+export async function prosesCheckoutKamar(kamarId, { kamarList }) {
   const kamar = kamarList.find((k) => k.id === kamarId);
   if (!kamar) throw new Error("Data kamar tidak ditemukan.");
   if (kamar.status !== "Terisi") throw new Error("Kamar ini sudah dalam status Kosong.");
 
   const penghuniId = kamar.penghuni_aktif_id;
-  const { useCloudFirebase, fbDb, fbModules } = getFirebaseContext();
+  const cloud = getCloudClient();
 
-  if (useCloudFirebase && fbDb && fbModules) {
-    const { doc, writeBatch } = fbModules;
-    const batch = writeBatch(fbDb);
-
-    batch.update(doc(fbDb, "kamar", kamar.id), {
-      status: "Kosong",
-      penghuni_aktif_id: null,
-      penghuni_aktif_nama: null,
-      tgl_akhir_sewa: null
-    });
-
-    if (penghuniId) {
-      batch.update(doc(fbDb, "penghuni", penghuniId), {
-        status_penghuni: "Nonaktif/Checkout",
-        kamar_id: null
-      });
-    }
-
-    const activeTrx = transaksiList.filter(
-      (t) => t.kamar_id === kamar.id && t.status_sewa === "Berjalan"
-    );
-    activeTrx.forEach((t) => {
-      batch.update(doc(fbDb, "transaksi_sewa", t.id), {
-        status_sewa: "Selesai"
-      });
-    });
-
-    await batch.commit();
+  if (cloud) {
+    await cloudMutation(cloud.rpc("kost_ika_checkout", {
+      p_kamar_id: kamarId,
+      p_penghuni_id: kamar.penghuni_aktif_id,
+      p_tgl_akhir: kamar.tgl_akhir_sewa
+    }));
     return;
   }
 
@@ -241,11 +196,10 @@ export async function simpanProfilKos(payload) {
     alamat_kos: alamatKos
   };
 
-  const { useCloudFirebase, fbDb, fbModules } = getFirebaseContext();
-  if (useCloudFirebase && fbDb && fbModules) {
-    const { doc, setDoc } = fbModules;
-    await setDoc(doc(fbDb, "profil_kos", "pengaturan_utama"), docData, { merge: true });
-    return docData;
+  const cloud = getCloudClient();
+  if (cloud) {
+    await cloudMutation(cloud.from("profil_kos").upsert({ id: "pengaturan_utama", ...docData }));
+    return;
   }
 
   setLocalCollection(STORAGE_KEYS.PROFIL, { id: "pengaturan_utama", ...docData }, "profil");

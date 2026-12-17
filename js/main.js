@@ -4,11 +4,11 @@
  */
 
 import { state } from "./core/state.js";
-import { setMobileMenuOpen, switchMenu } from "./core/ui.js";
+import { setMobileMenuOpen, showToast, switchMenu } from "./core/ui.js";
 import { formatTanggalLengkap, getTodayISO } from "./core/utils.js";
 import { bindAppEvents } from "./core/events.js";
 
-import { initDatabaseService } from "./services/firebase-client.js";
+import { hasCloudConfig, initDatabaseService } from "./services/database-client.js";
 import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js";
 import { subscribeAllCollections } from "./services/realtime-service.js";
 
@@ -72,6 +72,7 @@ function showAppView(user) {
       state.transaksiList = list;
       renderAllViews();
     },
+    onError: (err) => showToast(`Gagal memuat data Supabase. ${err.message}`, "error"),
     onProfil: (profil) => {
       state.profilKos = profil;
       renderProfilIdentity();
@@ -82,9 +83,27 @@ function showAppView(user) {
 }
 
 async function bootstrap() {
-  const { mode } = await initDatabaseService();
+  const localLink = document.getElementById("login-switch-mode");
+  let mode;
+  try {
+    ({ mode } = await initDatabaseService());
+  } catch (err) {
+    const message = document.getElementById("login-error");
+    message.textContent = err.message;
+    message.classList.remove("hidden");
+    document.getElementById("login-storage-badge").textContent = "Konfigurasi Supabase perlu diperiksa";
+    localLink.classList.remove("hidden");
+    return;
+  }
 
-  const storageMode = mode === "firebase" ? "Penyimpanan cloud" : "Penyimpanan lokal di browser ini";
+  if (hasCloudConfig()) {
+    const isCloud = mode === "supabase";
+    localLink.href = isCloud ? "?mode=local" : location.pathname;
+    localLink.textContent = isCloud ? "Buka mode lokal" : "Buka mode Supabase";
+    localLink.classList.remove("hidden");
+  }
+
+  const storageMode = mode === "supabase" ? "Supabase" : "Penyimpanan lokal di browser ini";
   document.getElementById("login-storage-badge").textContent = storageMode;
   document.getElementById("sidebar-db-mode").textContent = storageMode;
 
@@ -95,6 +114,7 @@ async function bootstrap() {
   bindAppEvents(renderAllViews);
 
   subscribeAuthState((user) => {
+    if (user && state.user?.uid === user.uid) return;
     state.user = user;
     if (user) {
       showAppView(user);

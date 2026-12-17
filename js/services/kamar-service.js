@@ -5,11 +5,11 @@
 
 import { getInitial12KamarTemplate } from "../core/utils.js";
 import { STORAGE_KEYS } from "./local-storage.js";
-import { getFirebaseContext, getLocalCollection, setLocalCollection } from "./firebase-client.js";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js";
 
 export async function generate12KamarAwal(existingKamarList = []) {
-  const { useCloudFirebase, fbDb, fbModules } = getFirebaseContext();
-  const existing = useCloudFirebase ? existingKamarList : getLocalCollection(STORAGE_KEYS.KAMAR, []);
+  const cloud = getCloudClient();
+  const existing = cloud ? existingKamarList : getLocalCollection(STORAGE_KEYS.KAMAR, []);
   const ids = new Set(existing.map((room) => room.id));
   const numbers = new Set(existing.map((room) => String(room.nomor_kamar).trim().toLowerCase()));
   const newRooms = getInitial12KamarTemplate()
@@ -17,11 +17,9 @@ export async function generate12KamarAwal(existingKamarList = []) {
     .slice(0, Math.max(0, 12 - existing.length));
   if (newRooms.length === 0) return;
 
-  if (useCloudFirebase && fbDb && fbModules) {
-    const { doc, writeBatch } = fbModules;
-    const batch = writeBatch(fbDb);
-    for (const room of newRooms) batch.set(doc(fbDb, "kamar", room.id), room);
-    await batch.commit();
+  if (cloud) {
+    const rows = newRooms.map(({ id, nomor_kamar }) => ({ id, nomor_kamar }));
+    await cloudMutation(cloud.from("kamar").upsert(rows, { onConflict: "id", ignoreDuplicates: true }));
     return;
   }
 
@@ -57,7 +55,7 @@ export async function simpanDataKamar(payload, existingKamarList = [], editId = 
   let docId = editId;
   if (!docId) {
     const matchDigits = nomorKamar.match(/\d+/);
-    if (matchDigits) {
+    if (matchDigits && Number(matchDigits[0]) >= 1 && Number(matchDigits[0]) <= 12) {
       const candidateId = `kamar_${String(Number(matchDigits[0])).padStart(2, "0")}`;
       if (!existingKamarList.some((k) => k.id === candidateId)) {
         docId = candidateId;
@@ -89,11 +87,13 @@ export async function simpanDataKamar(payload, existingKamarList = [], editId = 
     tgl_akhir_sewa: currentDoc ? currentDoc.tgl_akhir_sewa : null
   };
 
-  const { useCloudFirebase, fbDb, fbModules } = getFirebaseContext();
-  if (useCloudFirebase && fbDb && fbModules) {
-    const { doc, setDoc } = fbModules;
-    await setDoc(doc(fbDb, "kamar", docId), kamarData, { merge: true });
-    return kamarData;
+  const cloud = getCloudClient();
+  if (cloud) {
+    const fields = { nomor_kamar: nomorKamar, lantai, tipe, fasilitas, harga_sewa: hargaSewa };
+    const query = editId
+      ? cloud.from("kamar").update(fields).eq("id", editId)
+      : cloud.from("kamar").insert({ id: docId, ...fields });
+    return cloudMutation(query.select().single());
   }
 
   const list = getLocalCollection(STORAGE_KEYS.KAMAR, []);

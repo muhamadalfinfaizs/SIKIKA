@@ -275,8 +275,7 @@ export function confirmCheckoutModal(kamarId) {
   document.getElementById("btn-confirm-checkout")?.addEventListener("click", async () => {
     try {
       await prosesCheckoutKamar(kamar.id, {
-        kamarList: state.kamarList,
-        transaksiList: state.transaksiList
+        kamarList: [kamar]
       });
       closeModal();
       showToast(`${kamar.nomor_kamar} berhasil Check-Out dan kini berstatus Kosong.`);

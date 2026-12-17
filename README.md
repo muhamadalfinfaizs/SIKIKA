@@ -11,12 +11,14 @@ Project-Kost ika/
 ├── index.html                        # Kerangka utama SPA (Login, Sidebar 6 Menu, Modal, Print Area)
 ├── PRD.MD                            # Dokumen kebutuhan produk (PRD)
 ├── README.md                         # Dokumentasi arsitektur & panduan penggunaan
+├── supabase/migrations/             # SQL untuk skema, transaksi, dan aturan akses
 ├── css/
 │   ├── tailwind.css                  # CSS hasil build, dipakai langsung saat offline
 │   ├── tailwind.input.css            # Sumber build Tailwind
 │   └── styles.css                    # Desain minimalis, indikator warna kamar, & aturan @media print
 └── js/
-    ├── firebase-config.js            # Konfigurasi Firebase terpisah (tempat memasukkan API Key)
+    ├── supabase-config.js            # Project URL dan Publishable key
+    ├── vendor/                       # SDK Supabase untuk browser dan lisensinya
     ├── main.js                       # Entry point aplikasi, bootstrapper, & pengikat event DOM
     ├── core/
     │   ├── state.js                  # State reaktif terpusat & metadata navigasi 6 menu
@@ -24,11 +26,11 @@ Project-Kost ika/
     │   ├── utils.js                  # Format Rupiah/tanggal, kalkulasi durasi/jatuh tempo, & validasi
     │   └── events.js                 # Pengikat event DOM (submit form, filter, & delegasi klik)
     ├── services/
-    │   ├── firebase-client.js        # Inisialisasi Firebase v10+ SDK & Local Realtime Engine
+    │   ├── database-client.js        # Koneksi Supabase dan penyimpanan browser
     │   ├── local-storage.js          # Kunci data lokal dan profil kosong
     │   ├── local-migration.js        # Pembersihan data contoh versi lama
     │   ├── auth-service.js           # [US-01] Layanan Login Email/Password, Sesi, & Logout Admin
-    │   ├── realtime-service.js       # Listener real-time (onSnapshot) ke 4 koleksi Firestore
+    │   ├── realtime-service.js       # Langganan perubahan Postgres dan browser
     │   ├── kamar-service.js          # [US-03] CRUD Master Kamar & Seeder 12 Kamar Awal
     │   ├── penghuni-service.js       # [US-04] CRUD Identitas Penghuni (Validasi NIK 16 & WA 10-14 digit)
     │   └── transaksi-service.js      # [US-05, US-08, US-11] Transaksi Sewa, Check-Out, & Profil Kos
@@ -51,7 +53,7 @@ Buka folder proyek di VS Code. Di **Terminal → New Terminal**, jalankan:
 py -3.12 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Buka [localhost:8080](http://localhost:8080/) di browser. Buat akun pengelola lokal saat pertama membuka aplikasi. Dasbor mulai tanpa data kamar, penghuni, transaksi, dan kontak contoh. Tambahkan kamar satu per satu atau pilih **Buat nomor kamar** untuk menyiapkan nomor 01–12. Isi detail dan tarif sebelum membuat transaksi. Tekan **Ctrl+C** di terminal untuk menghentikan server.
+Buka [mode lokal Kost Ika](http://localhost:8080/?mode=local) di browser. Buat akun pengelola lokal saat pertama membuka aplikasi. Dasbor mulai tanpa data kamar, penghuni, transaksi, dan kontak contoh. Tambahkan kamar satu per satu atau pilih **Buat nomor kamar** untuk menyiapkan nomor 01–12. Isi detail dan tarif sebelum membuat transaksi. Tekan **Ctrl+C** di terminal untuk menghentikan server.
 
 CSS sudah tersedia di repo dan font memakai font sistem. Menjalankan aplikasi cukup dengan server HTTP lokal. Jika memakai ekstensi Live Server yang sudah terpasang, gunakan alamat dan port yang sama setiap kali agar browser membaca kumpulan data yang sama.
 
@@ -69,9 +71,23 @@ Jalankan perintah ini setelah mengubah kelas Tailwind dalam HTML atau JavaScript
 npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.css -o css/tailwind.css --minify
 ```
 
-### Firebase opsional
+## Hubungkan Supabase
 
-Biarkan `apiKey` placeholder di `js/firebase-config.js` untuk presentasi lokal. Untuk memakai mode cloud, isi konfigurasi Firebase Web App, aktifkan Authentication Email/Password dan Cloud Firestore, serta buat akun pengelola di Firebase. Data lokal dan Firebase tersimpan terpisah.
+1. Buat proyek Supabase dengan **Enable Data API** dan **Enable RLS on new tables automatically** aktif. Migrasi memberi hak Data API secara eksplisit untuk setiap tabel, jadi opsi **Grant API access to new tables automatically** bisa dimatikan untuk proyek ini.
+2. Buka **SQL Editor**, lalu jalankan [migrasi Kost Ika](supabase/migrations/20261218000000_kost_ika.sql) satu kali pada proyek baru. Migrasi membuat tabel dan aturan akses. Data awal kosong.
+3. Buka **Authentication → Users**, buat satu akun pengelola dengan email terkonfirmasi, lalu salin **User UID**. Di **SQL Editor**, jalankan perintah berikut dengan UID tersebut.
+
+   ```sql
+   insert into kost_ika_private.admin (user_id)
+   values ('UID-PENGELOLA-DARI-SUPABASE'::uuid);
+   ```
+
+4. Ambil **Project URL** dan **Publishable key** (`sb_publishable_…`) dari panel **Connect** atau **Settings → API Keys**. Isi keduanya di [konfigurasi Supabase](js/supabase-config.js). Simpan kata sandi database dan kunci rahasia di luar kode aplikasi.
+5. Jalankan server dari VS Code, buka [Kost Ika](http://localhost:8080/), lalu masuk dengan akun pengelola Supabase.
+
+Mode Supabase memerlukan internet. Untuk presentasi tanpa internet, buka [mode lokal](http://localhost:8080/?mode=local) dengan akun lokal. Data yang sudah tersimpan di browser tersedia di mode lokal. Tabel Supabase diisi melalui mode Supabase. SDK browser yang disertakan berasal dari distribusi resmi `@supabase/supabase-js@2.120.1`.
+
+Untuk kebutuhan foto yang akan dipakai antarperangkat, Supabase Storage dapat menyimpan file foto dalam bucket privat. Tabel Postgres dapat menyimpan referensi file saat fitur unggah foto dikembangkan.
 
 ---
 

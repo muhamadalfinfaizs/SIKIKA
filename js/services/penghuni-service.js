@@ -4,7 +4,7 @@
  */
 
 import { STORAGE_KEYS } from "./local-storage.js";
-import { getFirebaseContext, getLocalCollection, setLocalCollection } from "./firebase-client.js";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js";
 
 export async function simpanDataPenghuni(payload, existingPenghuniList = [], editId = null) {
   const namaLengkap = String(payload.nama_lengkap || "").trim();
@@ -42,22 +42,13 @@ export async function simpanDataPenghuni(payload, existingPenghuniList = [], edi
     status_penghuni: existing ? existing.status_penghuni : "Nonaktif/Checkout"
   };
 
-  const { useCloudFirebase, fbDb, fbModules } = getFirebaseContext();
-  if (useCloudFirebase && fbDb && fbModules) {
-    const { collection, doc, addDoc, setDoc, updateDoc } = fbModules;
-    if (editId) {
-      await setDoc(doc(fbDb, "penghuni", editId), { id: editId, ...docData }, { merge: true });
-      if (existing?.kamar_id) {
-        await updateDoc(doc(fbDb, "kamar", existing.kamar_id), {
-          penghuni_aktif_nama: namaLengkap
-        });
-      }
-      return { id: editId, ...docData };
-    } else {
-      const ref = await addDoc(collection(fbDb, "penghuni"), docData);
-      await updateDoc(ref, { id: ref.id });
-      return { id: ref.id, ...docData };
-    }
+  const cloud = getCloudClient();
+  if (cloud) {
+    const { kamar_id, status_penghuni, ...fields } = docData;
+    const query = editId
+      ? cloud.from("penghuni").update(fields).eq("id", editId)
+      : cloud.from("penghuni").insert(fields);
+    return cloudMutation(query.select().single());
   }
 
   const list = getLocalCollection(STORAGE_KEYS.PENGHUNI, []);
@@ -95,10 +86,9 @@ export async function hapusDataPenghuni(penghuniId, existingPenghuniList = []) {
     );
   }
 
-  const { useCloudFirebase, fbDb, fbModules } = getFirebaseContext();
-  if (useCloudFirebase && fbDb && fbModules) {
-    const { doc, deleteDoc } = fbModules;
-    await deleteDoc(doc(fbDb, "penghuni", penghuniId));
+  const cloud = getCloudClient();
+  if (cloud) {
+    await cloudMutation(cloud.from("penghuni").delete().eq("id", penghuniId).eq("status_penghuni", "Nonaktif/Checkout").select("id").single());
     return;
   }
 

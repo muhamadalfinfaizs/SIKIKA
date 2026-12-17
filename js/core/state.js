@@ -1,6 +1,6 @@
 /**
  * STATE TERPUSAT & METADATA NAVIGASI 6 MENU — KOST IKA
- * Menyimpan state reaktif koleksi Firestore dan konfigurasi halaman SPA.
+ * Menyimpan state reaktif kamar, penghuni, dan transaksi dan konfigurasi halaman SPA.
  */
 
 import { DEFAULT_PROFIL_KOS } from "../services/local-storage.js";

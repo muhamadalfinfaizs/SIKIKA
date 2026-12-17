@@ -4,10 +4,10 @@
  */
 
 import { STORAGE_KEYS, getLocalCollection } from "./local-storage.js";
-import { getFirebaseContext, localSubscribers } from "./firebase-client.js";
+import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js";
 
 export function needsLocalAdminSetup() {
-  return !getFirebaseContext().useCloudFirebase && !getLocalCollection(STORAGE_KEYS.ADMIN, null);
+  return !getCloudClient() && !getLocalCollection(STORAGE_KEYS.ADMIN, null);
 }
 
 async function deriveVerifier(password, salt) {
@@ -21,20 +21,35 @@ async function deriveVerifier(password, salt) {
 }
 
 export function subscribeAuthState(callback) {
-  const { useCloudFirebase, fbAuth, fbModules } = getFirebaseContext();
-
-  if (useCloudFirebase && fbAuth && fbModules) {
-    return fbModules.onAuthStateChanged(fbAuth, (user) => {
-      if (user) {
-        callback({
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName || "Admin Kost Ika"
-        });
-      } else {
+  const cloud = getCloudClient();
+  if (cloud) {
+    let generation = 0;
+    const { data: { subscription } } = cloud.auth.onAuthStateChange((event, session) => {
+      if (event === "TOKEN_REFRESHED") return;
+      const request = ++generation;
+      if (!session?.user) {
         callback(null);
+        return;
       }
+      setTimeout(async () => {
+        let authorized = false;
+        try {
+          authorized = await cloudResult(cloud.rpc("kost_ika_is_admin"));
+        } catch (err) {
+          console.warn("Gagal memeriksa akses pengelola Supabase.", err.message);
+        }
+        if (request !== generation) return;
+        callback(authorized ? {
+          uid: session.user.id,
+          email: session.user.email,
+          displayName: "Admin Kost Ika"
+        } : null);
+      }, 0);
     });
+    return () => {
+      generation += 1;
+      subscription.unsubscribe();
+    };
   }
 
   localSubscribers.auth.add(callback);
@@ -53,19 +68,15 @@ export async function loginAdmin(emailInput, passwordInput) {
     throw new Error("Email dan kata sandi wajib diisi.");
   }
 
-  const { useCloudFirebase, fbAuth, fbModules } = getFirebaseContext();
-
-  if (useCloudFirebase && fbAuth && fbModules) {
-    try {
-      const cred = await fbModules.signInWithEmailAndPassword(fbAuth, email, password);
-      return {
-        uid: cred.user.uid,
-        email: cred.user.email,
-        displayName: cred.user.displayName || "Admin Kost Ika"
-      };
-    } catch {
-      throw new Error("Email atau kata sandi salah.");
+  const cloud = getCloudClient();
+  if (cloud) {
+    const { error } = await cloud.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(error.message);
+    if (!(await cloudResult(cloud.rpc("kost_ika_is_admin")))) {
+      await cloud.auth.signOut({ scope: "local" });
+      throw new Error("Akun ini belum terdaftar sebagai pengelola Kost Ika.");
     }
+    return;
   }
 
   const account = getLocalCollection(STORAGE_KEYS.ADMIN, null);
@@ -96,10 +107,9 @@ export async function loginAdmin(emailInput, passwordInput) {
 }
 
 export async function logoutAdmin() {
-  const { useCloudFirebase, fbAuth, fbModules } = getFirebaseContext();
-
-  if (useCloudFirebase && fbAuth && fbModules) {
-    await fbModules.signOut(fbAuth);
+  const cloud = getCloudClient();
+  if (cloud) {
+    await cloudResult(cloud.auth.signOut({ scope: "local" }));
     return;
   }
 

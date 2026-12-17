@@ -59,8 +59,12 @@ export function bindAppEvents(renderAllViews) {
   });
 
   const handleLogout = async () => {
-    await logoutAdmin();
-    showToast("Sesi login berhasil diakhiri.");
+    try {
+      await logoutAdmin();
+      showToast("Sesi login berhasil diakhiri.");
+    } catch (err) {
+      showToast(err.message || "Gagal keluar.", "error");
+    }
   };
   document.getElementById("btn-sidebar-logout")?.addEventListener("click", handleLogout);
   document.getElementById("btn-page-logout")?.addEventListener("click", handleLogout);
@@ -241,6 +245,7 @@ export function bindAppEvents(renderAllViews) {
     try {
       await catatTransaksiSewa(
         {
+          mode: state.trxMode,
           kamar_id: document.getElementById("trx-kamar").value,
           penghuni_id: document.getElementById("trx-penghuni").value,
           tgl_mulai: document.getElementById("trx-tgl-mulai").value,
@@ -250,8 +255,7 @@ export function bindAppEvents(renderAllViews) {
         },
         {
           kamarList: state.kamarList,
-          penghuniList: state.penghuniList,
-          transaksiList: state.transaksiList
+          penghuniList: state.penghuniList
         }
       );
       showToast("Transaksi sewa berhasil disimpan dan status kamar diperbarui otomatis.");
