@@ -20,14 +20,7 @@ export function renderProfilIdentity() {
   const noWa = p.no_whatsapp_pengelola || "";
   const alamat = p.alamat_kos || "";
 
-  const elLoginTitle = document.getElementById("login-brand-title");
-  const elMobileBrand = document.getElementById("mobile-brand-name");
-  const elSidebarKos = document.getElementById("sidebar-kos-name");
   const elSidebarPengelola = document.getElementById("sidebar-pengelola-name");
-
-  if (elLoginTitle) elLoginTitle.textContent = namaKos;
-  if (elMobileBrand) elMobileBrand.textContent = namaKos;
-  if (elSidebarKos) elSidebarKos.textContent = namaKos;
   if (elSidebarPengelola) elSidebarPengelola.textContent = namaPengelola || "Pengelola";
 
   const inNamaKos = document.getElementById("profil-nama-kos");

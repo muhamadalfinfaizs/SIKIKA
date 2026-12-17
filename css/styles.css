@@ -151,7 +151,6 @@ button { cursor: pointer; }
 .sidebar-links { display: grid; gap: .25rem; padding: .75rem; }
 .sidebar-account { margin-top: auto; padding: 1rem; border-top: 1px solid var(--border); }
 .sidebar-account button { margin-top: .75rem; }
-.storage-label { margin-top: .25rem; color: var(--muted); font-size: .75rem; }
 
 .nav-item {
   width: 100%;

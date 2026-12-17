@@ -30,7 +30,7 @@ import {
   confirmCheckoutModal
 } from "../views/transaksi-view.js";
 import { renderLaporanView } from "../views/laporan-view.js";
-import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js";
+import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js?v=4";
 
 export function bindAppEvents(renderAllViews) {
   const loginForm = document.getElementById("login-form");
@@ -48,7 +48,7 @@ export function bindAppEvents(renderAllViews) {
     try {
       await loginAdmin(email, password);
       document.getElementById("login-password").value = "";
-      showToast("Berhasil masuk ke Dasbor Pengelola Kost Ika.");
+      showToast("Berhasil masuk ke SIKIKA.");
     } catch (err) {
       loginError.textContent =
         err.message || "Gagal masuk. Periksa kembali email dan password Anda.";

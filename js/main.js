@@ -6,7 +6,7 @@
 import { state } from "./core/state.js";
 import { setMobileMenuOpen, showToast, switchMenu } from "./core/ui.js";
 import { formatTanggalLengkap, getTodayISO } from "./core/utils.js";
-import { bindAppEvents } from "./core/events.js?v=3";
+import { bindAppEvents } from "./core/events.js?v=4";
 
 import { initDatabaseService } from "./services/database-client.js?v=3";
 import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=3";
@@ -17,7 +17,7 @@ import { renderKamarView } from "./views/kamar-view.js";
 import { renderPenghuniView } from "./views/penghuni-view.js";
 import { renderTransaksiView } from "./views/transaksi-view.js";
 import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js";
-import { renderProfilIdentity } from "./views/print-profil-view.js";
+import { renderProfilIdentity } from "./views/print-profil-view.js?v=4";
 
 export function renderAllViews() {
   renderSidebarBadges();
@@ -72,7 +72,10 @@ function showAppView(user) {
       state.transaksiList = list;
       renderAllViews();
     },
-    onError: (err) => showToast(`Gagal memuat data Supabase. ${err.message}`, "error"),
+    onError: (error) => {
+      console.error("Gagal memuat data kos.", error);
+      showToast("Data kos gagal dimuat. Coba muat ulang halaman.", "error");
+    },
     onProfil: (profil) => {
       state.profilKos = profil;
       renderProfilIdentity();
@@ -83,10 +86,7 @@ function showAppView(user) {
 }
 
 export async function bootstrap() {
-  const { mode } = await initDatabaseService();
-  const storageMode = mode === "supabase" ? "Supabase" : "Penyimpanan lokal di browser ini";
-  document.getElementById("login-storage-badge").textContent = storageMode;
-  document.getElementById("sidebar-db-mode").textContent = storageMode;
+  await initDatabaseService();
 
   const headerDate = document.getElementById("header-current-date");
   if (headerDate) headerDate.textContent = formatTanggalLengkap(getTodayISO());
