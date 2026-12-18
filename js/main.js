@@ -3,23 +3,23 @@
  * Menginisialisasi layanan basis data, autentikasi, langganan real-time, dan render view.
  */
 
-import { state } from "./core/state.js?v=12";
-import { resetModal, setMobileMenuOpen, switchMenu } from "./core/ui.js?v=12";
-import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=12";
-import { bindAppEvents } from "./core/events.js?v=12";
+import { state } from "./core/state.js?v=13";
+import { resetModal, setMobileMenuOpen, switchMenu } from "./core/ui.js?v=13";
+import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=13";
+import { bindAppEvents } from "./core/events.js?v=13";
 
-import { initDatabaseService } from "./services/database-client.js?v=12";
-import { DEFAULT_PROFIL_KOS } from "./services/local-storage.js?v=12";
-import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=12";
-import { subscribeAllCollections } from "./services/realtime-service.js?v=12";
+import { initDatabaseService } from "./services/database-client.js?v=13";
+import { DEFAULT_PROFIL_KOS } from "./services/local-storage.js?v=13";
+import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=13";
+import { subscribeAllCollections } from "./services/realtime-service.js?v=13";
 
-import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=12";
-import { renderKamarView } from "./views/kamar-view.js?v=12";
-import { renderPenghuniView } from "./views/penghuni-view.js?v=12";
-import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=12";
-import { renderProfilIdentity } from "./views/print-profil-view.js?v=12";
-import { renderBookingAdmin } from "./views/booking-admin.js?v=12";
-import { renderRekeningKos } from "./views/edit-modals.js?v=12";
+import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=13";
+import { renderKamarView } from "./views/kamar-view.js?v=13";
+import { renderPenghuniView } from "./views/penghuni-view.js?v=13";
+import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=13";
+import { renderProfilIdentity } from "./views/print-profil-view.js?v=13";
+import { renderBookingAdmin } from "./views/booking-admin.js?v=13";
+import { renderRekeningKos } from "./views/edit-modals.js?v=13";
 
 let dataReady = false;
 
@@ -47,6 +47,8 @@ function showLoginView() {
   dataReady = false;
   const setup = needsLocalAdminSetup();
   document.getElementById("login-heading").textContent = setup ? "Buat akun pengelola lokal" : "Masuk sebagai pengelola";
+  document.getElementById("login-identifier-label").textContent = setup ? "Email pengelola" : "Username atau email";
+  document.getElementById("login-email").type = setup ? "email" : "text";
   document.getElementById("login-help").textContent = setup
     ? "Buat akun untuk laptop ini. Kata sandi minimal 8 karakter."
     : "Kelola kamar, penghuni, dan masa sewa.";

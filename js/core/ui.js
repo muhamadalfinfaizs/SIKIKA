@@ -2,7 +2,7 @@
  * KOMPONEN ANTARMUKA UMUM (TOAST, MODAL, & NAVIGASI MENU) — KOST IKA
  */
 
-import { state, MENU_META } from "./state.js?v=12";
+import { state, MENU_META } from "./state.js?v=13";
 
 export function showToast(message, type = "success") {
   const container = document.getElementById("toast-container");
@@ -38,7 +38,13 @@ export function openModal({ title, bodyHtml, footerHtml, maxWidthClass = "max-w-
   bodyEl.innerHTML = bodyHtml || "";
   footerEl.innerHTML = footerHtml || "";
 
-  if (!backdrop.open) backdrop.showModal();
+  bodyEl.scrollTop = 0;
+  if (!backdrop.open) {
+    backdrop.showModal();
+  } else {
+    titleEl.tabIndex = -1;
+    titleEl.focus({ preventScroll: true });
+  }
 }
 
 export function closeModal() {
@@ -51,7 +57,7 @@ export function resetModal() {
   for (const id of ["modal-title", "modal-body", "modal-footer"]) document.getElementById(id).replaceChildren();
 }
 
-export function openFormModal({ title, fieldsHtml, submitLabel, save, successMessage, wide = false, danger = false }) {
+export function openFormModal({ title, fieldsHtml, submitLabel, save, successMessage, wide = false, danger = false, onCancel = closeModal }) {
   openModal({
     title,
     bodyHtml: `
@@ -68,7 +74,7 @@ export function openFormModal({ title, fieldsHtml, submitLabel, save, successMes
   const form = dialog.querySelector("#modal-form");
   const submit = dialog.querySelector('[form="modal-form"]');
   const error = form.querySelector('[role="alert"]');
-  dialog.querySelector("[data-modal-cancel]").addEventListener("click", closeModal);
+  dialog.querySelector("[data-modal-cancel]").addEventListener("click", onCancel);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (submit.disabled) return;

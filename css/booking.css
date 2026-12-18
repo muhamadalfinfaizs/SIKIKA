@@ -54,13 +54,30 @@
 .catalog-page #modal-box:has(.customer-auth-fields) [data-modal-cancel] { display: none; }
 .catalog-page #modal-box:has(.customer-auth-fields) button[type="submit"] { width: 100%; min-height: 44px; background: #12614f; }
 .catalog-page #modal-box:has(.customer-auth-fields) button[type="submit"]:hover { background: #0e5041; }
-.customer-profile { display: flex; align-items: center; gap: .85rem; }
-.customer-avatar { flex: 0 0 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #e4f1e9; color: #155848; font-size: 1.2rem; font-weight: 750; }
-.customer-profile div { display: grid; gap: .15rem; }
-.customer-profile div > span { color: #53695f; font-size: .75rem; }
-.customer-profile strong { overflow-wrap: anywhere; color: #142b26; }
+.catalog-page #modal-backdrop:has(.customer-profile) { width: min(100% - 2rem, 29rem); }
+.catalog-page #modal-backdrop:has(.customer-bookings) { width: min(100% - 2rem, 42rem); max-width: calc(100% - 2rem); }
+.customer-profile { display: grid; gap: 1rem; }
+.profile-identity { display: flex; align-items: center; gap: .85rem; padding: .9rem; border-radius: 12px; background: #edf5f0; }
+.customer-avatar { flex: 0 0 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: #176452; color: white; font-size: 1.25rem; font-weight: 750; }
+.profile-identity div { display: grid; gap: .15rem; }
+.profile-identity strong { overflow-wrap: anywhere; color: #142b26; font-size: 1.08rem; }
+.profile-identity div > span { color: #53695f; font-size: .8rem; }
+.profile-details { border: 1px solid #dbe6df; border-radius: 10px; padding: 0 .85rem; }
+.profile-details div { display: grid; grid-template-columns: minmax(4rem, 28%) minmax(0, 1fr); gap: .45rem; padding-block: .65rem; }
+.profile-details div + div { border-top: 1px solid #e7efea; }
+.profile-details dt { color: #526960; }
+.profile-details dd { color: #142b26; font-weight: 650; overflow-wrap: anywhere; }
+.profile-booking-link { display: flex; align-items: center; justify-content: space-between; gap: .65rem; width: 100%; min-height: 58px; padding: .65rem .85rem; border: 1px solid #c6ddd1; border-radius: 10px; background: #f4faf6; color: #155848; text-align: left; }
+.profile-booking-link:hover { background: #e8f4ec; }
+.profile-booking-link small { display: block; margin-top: .15rem; color: #526960; }
+.profile-booking-link svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.customer-bookings .booking-list { margin-top: 0; }
+.customer-bookings #my-booking-status:not(:empty) { margin-bottom: .6rem; }
+.booking-empty { display: grid; justify-items: center; text-align: center; gap: .45rem; padding: 1.8rem .9rem; border-radius: 12px; border: 1px solid #dbe6df; background: #f7faf8; }
+.booking-empty strong { color: #142b26; font-size: 1rem; }
+.booking-empty p { color: #526960; }
+.booking-empty button { margin-top: .35rem; }
 .catalog-footer { padding-block: 2rem; font-size: .875rem; color: #496258; }
-.customer-booking { margin-top: 2rem; scroll-margin-top: 1rem; }
 .booking-list { display: grid; gap: .65rem; margin-top: .85rem; }
 .booking-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, auto); gap: .7rem; align-items: start; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: .95rem 1rem; }
 .booking-card h3 { color: #172a31; font-size: 1rem; font-weight: 750; }
@@ -87,4 +104,8 @@
   .catalog-intro .lease-field { flex: auto; }
   .booking-card { grid-template-columns: 1fr; }
   .photo-edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 450px) {
+  .profile-details div { grid-template-columns: 1fr; gap: .12rem; }
 }

@@ -17,7 +17,9 @@ Deno.serve(async (request) => {
   const input = await request.json().catch(() => null);
   const username = typeof input?.username === "string" ? input.username.trim() : "";
   const password = typeof input?.password === "string" ? input.password : "";
-  if (!/^[a-zA-Z0-9_]{3,30}$/.test(username) || !password) {
+  const portal = input?.portal ?? "pelanggan";
+  if (!/^[a-zA-Z0-9_]{3,30}$/.test(username) || !password ||
+    (portal !== "pelanggan" && portal !== "pengelola")) {
     return reply({ code: "invalid_credentials" }, 400);
   }
 
@@ -34,7 +36,7 @@ Deno.serve(async (request) => {
         Authorization: `Bearer ${serviceKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ p_username: username }),
+      body: JSON.stringify({ p_username: username, p_portal: portal }),
     });
     if (!lookup.ok) return reply({ code: "login_unavailable" }, 503);
     const email = await lookup.json();

@@ -1,4 +1,4 @@
-import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=12";
+import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=13";
 
 const PHOTO_BUCKET = "sikika-foto-kamar";
 const PROOF_BUCKET = "sikika-bukti-bayar";

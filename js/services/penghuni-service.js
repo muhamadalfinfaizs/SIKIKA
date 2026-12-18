@@ -3,8 +3,8 @@
  * Mengelola validasi NIK (16 digit), Nomor WhatsApp (10-14 digit), dan penyimpanan penghuni.
  */
 
-import { STORAGE_KEYS } from "./local-storage.js?v=12";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=12";
+import { STORAGE_KEYS } from "./local-storage.js?v=13";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=13";
 
 export function validasiIdentitasPenghuni(payload, existingPenghuniList, editId = null) {
   const namaLengkap = String(payload.nama_lengkap || "").trim();

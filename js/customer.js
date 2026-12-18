@@ -1,16 +1,18 @@
-import { closeModal, openFormModal, openModal, resetModal, showToast } from "./core/ui.js?v=12";
-import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO } from "./core/utils.js?v=12";
+import { closeModal, openFormModal, openModal, resetModal, showToast } from "./core/ui.js?v=13";
+import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO } from "./core/utils.js?v=13";
 import {
   ajukanBooking, batalkanBooking, muatBooking, muatKatalog, unggahBukti
-} from "./services/booking-service.js?v=12";
-import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=12";
-import { resolveCustomerUser } from "./services/auth-service.js?v=12";
-import { catalogPhotos } from "./views/catalog-photos.js?v=12";
-import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=12";
+} from "./services/booking-service.js?v=13";
+import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=13";
+import { resolveCustomerUser } from "./services/auth-service.js?v=13";
+import { catalogPhotos } from "./views/catalog-photos.js?v=13";
+import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=13";
 
 const get = (id) => document.getElementById(id);
 let catalog = [];
 let bookings = [];
+let bookingLoaded = false;
+let bookingError = "";
 let user = null;
 let requestVersion = 0;
 
@@ -19,6 +21,8 @@ function setCustomer(next) {
   if (user) resetModal();
   user = next;
   bookings = [];
+  bookingLoaded = false;
+  bookingError = "";
   requestVersion += 1;
   renderBookings();
   return true;
@@ -53,10 +57,11 @@ function renderCatalog() {
 }
 
 function renderBookings() {
-  get("booking-saya").classList.toggle("hidden", !user);
   get("customer-account-label").textContent = user ? "Profil" : "Masuk";
-  get("my-booking-status").textContent = bookings.length ? "" : "Belum ada booking.";
-  get("my-booking-list").innerHTML = bookings.map((b) => `
+  const list = get("my-booking-list");
+  if (!list) return;
+  get("my-booking-status").textContent = bookingError || (bookingLoaded ? "" : "Memuat booking…");
+  list.innerHTML = bookings.map((b) => `
     <article class="booking-card">
       <div>
         <h3>${escapeHtml(b.nomor_kamar)}</h3>
@@ -67,28 +72,68 @@ function renderBookings() {
         ${b.status === "Lunas" ? "<p>Pembayaran terverifikasi. Hubungi pengelola saat tiba untuk check-in.</p>" : ""}
       </div>
       <div>
-        <span class="catalog-status">${escapeHtml(b.status)}</span>
+        <span class="catalog-status${["Lunas", "Check-in"].includes(b.status) ? " is-open" : ""}">${escapeHtml(b.status)}</span>
         <div class="lease-actions">
           ${b.status === "Menunggu pembayaran" ? `<button type="button" class="primary-button" data-proof="${escapeHtml(b.id)}">Unggah bukti</button>` : ""}
           ${b.status === "Diajukan" ? `<button type="button" class="secondary-button" data-cancel-booking="${escapeHtml(b.id)}">Batalkan</button>` : ""}
         </div>
       </div>
-    </article>`).join("");
+  </article>`).join("") || (bookingLoaded && !bookingError
+    ? '<div class="booking-empty"><strong>Belum ada booking</strong><p>Pengajuan kamar dan status pembayaran akan tampil di sini.</p><button type="button" class="primary-button" data-back-to-catalog>Lihat kamar</button></div>'
+    : "");
 }
 
 async function refresh() {
   const ticket = ++requestVersion;
-  try {
-    const [rooms, nextBookings] = await Promise.all([muatKatalog(), user ? muatBooking(user.id) : []]);
-    if (ticket !== requestVersion) return;
-    catalog = rooms;
-    bookings = nextBookings;
+  const [rooms, personal] = await Promise.allSettled([muatKatalog(), user ? muatBooking(user.id) : []]);
+  if (ticket !== requestVersion) return;
+  if (rooms.status === "fulfilled") {
+    catalog = rooms.value;
     renderCatalog();
-    renderBookings();
-  } catch (err) {
-    if (ticket !== requestVersion) return;
-    (user ? get("my-booking-status") : get("catalog-status")).textContent = err.message || "Data belum dapat dimuat.";
+  } else {
+    get("catalog-status").textContent = rooms.reason.message || "Katalog belum dapat dimuat.";
   }
+  if (!user) return;
+  if (personal.status === "fulfilled") {
+    const changed = !bookingLoaded || bookingError || JSON.stringify(bookings) !== JSON.stringify(personal.value);
+    bookings = personal.value;
+    bookingLoaded = true;
+    bookingError = "";
+    if (changed) renderBookings();
+  } else {
+    bookingError = personal.reason.message || "Booking belum dapat dimuat.";
+    renderBookings();
+  }
+}
+
+function openProfile() {
+  if (!user) return;
+  const active = bookings.filter((item) => !["Check-in", "Ditolak", "Dibatalkan"].includes(item.status)).length;
+  openCustomerProfile(user, { total: bookings.length, active, onBookings: openMyBookings });
+}
+
+function openMyBookings() {
+  if (!user) return;
+  openModal({
+    title: "Booking Saya",
+    maxWidthClass: "max-w-2xl",
+    bodyHtml: `<div class="customer-bookings">
+      <p id="my-booking-status" class="form-hint" role="status"></p>
+      <div id="my-booking-list" class="booking-list"></div>
+    </div>`,
+    footerHtml: `
+      <button type="button" id="booking-back-profile" class="secondary-button">Kembali ke profil</button>
+      <button type="button" id="refresh-bookings" class="secondary-button">Muat ulang</button>`
+  });
+  get("booking-back-profile").addEventListener("click", openProfile);
+  get("refresh-bookings").addEventListener("click", refresh);
+  renderBookings();
+  void refresh();
+}
+
+function afterBookingWrite(form) {
+  if (user && form.isConnected && form.closest("dialog")?.open) openMyBookings();
+  else void refresh();
 }
 
 function requestLogin(room) {
@@ -141,8 +186,7 @@ function openBooking(room) {
     submitLabel: "Ajukan booking",
     save: async (fields) => {
       await ajukanBooking(room, fields);
-      await refresh();
-      get("booking-saya").scrollIntoView();
+      afterBookingWrite(form);
     },
     successMessage: "Booking diajukan."
   });
@@ -156,7 +200,7 @@ function openBooking(room) {
 }
 
 function openProof(booking) {
-  openFormModal({
+  const form = openFormModal({
     title: "Unggah bukti pembayaran",
     fieldsHtml: `
       <p class="booking-note">${escapeHtml(booking.instruksi_bayar)}</p>
@@ -166,8 +210,21 @@ function openProof(booking) {
         <span class="form-hint">JPG, PNG, WebP, atau PDF. Maksimal 5 MB.</span>
       </label>`,
     submitLabel: "Kirim bukti",
-    save: async ({ bukti }) => { await unggahBukti(booking, bukti); await refresh(); },
+    onCancel: openMyBookings,
+    save: async ({ bukti }) => { await unggahBukti(booking, bukti); afterBookingWrite(form); },
     successMessage: "Bukti dikirim untuk diperiksa pengelola."
+  });
+}
+
+function openCancelBooking(booking) {
+  const form = openFormModal({
+    title: "Batalkan booking",
+    fieldsHtml: `<p>Batalkan pengajuan untuk ${escapeHtml(booking.nomor_kamar)}?</p>`,
+    submitLabel: "Batalkan booking",
+    danger: true,
+    onCancel: openMyBookings,
+    save: async () => { await batalkanBooking(booking.id); afterBookingWrite(form); },
+    successMessage: "Booking dibatalkan."
   });
 }
 
@@ -200,9 +257,8 @@ async function bootstrap() {
       }, 0);
     });
     get("catalog-filter").addEventListener("change", renderCatalog);
-    get("refresh-bookings").addEventListener("click", refresh);
     get("customer-account").addEventListener("click", () => {
-      if (user) openCustomerProfile(user);
+      if (user) openProfile();
       else requestLogin();
     });
     get("customer-account").disabled = false;
@@ -211,8 +267,9 @@ async function bootstrap() {
     setInterval(() => { if (!document.hidden) void refresh(); }, 15000);
 
     document.addEventListener("click", (event) => {
-      const target = event.target.closest("[data-book],[data-detail],[data-proof],[data-cancel-booking]");
+      const target = event.target.closest("[data-book],[data-detail],[data-proof],[data-cancel-booking],[data-back-to-catalog]");
       if (!target) return;
+      if (target.hasAttribute("data-back-to-catalog")) return closeModal();
       const { book, detail, proof, cancelBooking } = target.dataset;
       const room = catalog.find((item) => item.id === (book || detail));
       if (detail && room) openDetail(room);
@@ -220,14 +277,7 @@ async function bootstrap() {
       const booking = bookings.find((item) => item.id === (proof || cancelBooking));
       if (!booking) return;
       if (proof) openProof(booking);
-      if (cancelBooking) openFormModal({
-        title: "Batalkan booking",
-        fieldsHtml: `<p>Batalkan pengajuan untuk ${escapeHtml(booking.nomor_kamar)}?</p>`,
-        submitLabel: "Batalkan booking",
-        danger: true,
-        save: async () => { await batalkanBooking(booking.id); await refresh(); },
-        successMessage: "Booking dibatalkan."
-      });
+      if (cancelBooking) openCancelBooking(booking);
     });
   } catch (err) {
     get("catalog-status").textContent = err.message || "Katalog gagal dimuat.";

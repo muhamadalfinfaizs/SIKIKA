@@ -1,7 +1,7 @@
-import { closeModal, openFormModal, openModal } from "../core/ui.js?v=12";
-import { escapeHtml } from "../core/utils.js?v=12";
-import { resolveCustomerUser, signInCustomer } from "../services/auth-service.js?v=12";
-import { cloudResult, getCloudClient } from "../services/database-client.js?v=12";
+import { closeModal, openFormModal, openModal } from "../core/ui.js?v=13";
+import { escapeHtml, formatTanggalLengkap } from "../core/utils.js?v=13";
+import { resolveCustomerUser, signInCustomer } from "../services/auth-service.js?v=13";
+import { cloudResult, getCloudClient } from "../services/database-client.js?v=13";
 
 export function openCustomerAuth({ roomName, onSignedIn, signUp = false, identifier = "" }) {
   const emailHint = identifier.includes("@") ? identifier : "";
@@ -41,6 +41,7 @@ export function openCustomerAuth({ roomName, onSignedIn, signUp = false, identif
       </div>`,
     submitLabel: signUp ? "Buat akun" : "Masuk",
     save: async ({ email, username, identifier: loginId, password }) => {
+      if (signUp && username.trim().toLowerCase() === "admin") throw new Error("Username Admin dicadangkan untuk pengelola.");
       const auth = getCloudClient().auth;
       const result = await (signUp
         ? auth.signUp({
@@ -95,22 +96,32 @@ function openConfirmation(email, options) {
   document.getElementById("return-customer-login").addEventListener("click", () => openCustomerAuth({ ...options, identifier: email }));
 }
 
-export function openCustomerProfile(user) {
+export function openCustomerProfile(user, { total, active, onBookings }) {
   const username = String(user.user_metadata?.username ?? "").trim();
+  const accountName = String(user.user_metadata?.full_name || user.user_metadata?.display_name || username || "Pelanggan").trim();
+  const joined = user.created_at && formatTanggalLengkap(user.created_at.slice(0, 10));
   openModal({
-    title: "Profil pelanggan",
+    title: "Profil Saya",
     bodyHtml: `
       <div class="customer-profile">
-        <span class="customer-avatar" aria-hidden="true">${escapeHtml((username || user.email || "P").slice(0, 1).toUpperCase())}</span>
-        <div>${username ? `<strong>${escapeHtml(username)}</strong><span>${escapeHtml(user.email)}</span>`
-          : `<span>Email akun</span><strong>${escapeHtml(user.email)}</strong>`}</div>
+        <div class="profile-identity">
+          <span class="customer-avatar" aria-hidden="true">${escapeHtml((accountName || "P").slice(0, 1).toUpperCase())}</span>
+          <div><strong>${escapeHtml(accountName)}</strong><span>Akun pelanggan</span></div>
+        </div>
+        <dl class="profile-details">
+          ${username ? `<div><dt>Username</dt><dd>${escapeHtml(username)}</dd></div>` : ""}
+          <div><dt>Email</dt><dd>${escapeHtml(user.email)}</dd></div>
+          ${joined ? `<div><dt>Bergabung</dt><dd>${escapeHtml(joined)}</dd></div>` : ""}
+        </dl>
+        <button type="button" id="profile-bookings" class="profile-booking-link">
+          <span><strong>Booking Saya</strong><small>${total ? `${active} aktif · ${total} total` : "Belum ada booking"}</small></span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
       </div>
       <p id="customer-profile-error" class="modal-form-error hidden" role="alert"></p>`,
-    footerHtml: `
-      <button type="button" id="customer-logout" class="secondary-button checkout-button">Keluar</button>
-      <a href="#booking-saya" id="profile-bookings" class="primary-button">Booking saya</a>`
+    footerHtml: '<button type="button" id="customer-logout" class="secondary-button checkout-button">Keluar</button>'
   });
-  document.getElementById("profile-bookings").addEventListener("click", closeModal);
+  document.getElementById("profile-bookings").addEventListener("click", onBookings);
   const button = document.getElementById("customer-logout");
   const error = document.getElementById("customer-profile-error");
   button.addEventListener("click", async () => {

@@ -3,8 +3,8 @@
  * Mengelola login Email/Password, pemantauan sesi, dan Logout Admin.
  */
 
-import { STORAGE_KEYS, getLocalCollection } from "./local-storage.js?v=12";
-import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js?v=12";
+import { STORAGE_KEYS, getLocalCollection } from "./local-storage.js?v=13";
+import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js?v=13";
 
 export function needsLocalAdminSetup() {
   return !getCloudClient() && !getLocalCollection(STORAGE_KEYS.ADMIN, null);
@@ -16,12 +16,12 @@ export async function resolveCustomerUser(session) {
   return allowed === true ? session.user : null;
 }
 
-export async function signInCustomer(identifier, password) {
+async function signInByIdentifier(identifier, password, portal) {
   const cloud = getCloudClient();
   if (identifier.includes("@")) return cloud.auth.signInWithPassword({ email: identifier, password });
 
   const { data, error } = await cloud.functions.invoke("sikika-login", {
-    body: { username: identifier, password }
+    body: { username: identifier, password, portal }
   });
   if (error) {
     const payload = error.context instanceof Response ? await error.context.json().catch(() => null) : null;
@@ -31,6 +31,10 @@ export async function signInCustomer(identifier, password) {
     } };
   }
   return cloud.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
+}
+
+export function signInCustomer(identifier, password) {
+  return signInByIdentifier(identifier, password, "pelanggan");
 }
 
 async function deriveVerifier(password, salt) {
@@ -82,17 +86,18 @@ export function subscribeAuthState(callback) {
   return () => localSubscribers.auth.delete(callback);
 }
 
-export async function loginAdmin(emailInput, passwordInput) {
-  const email = String(emailInput || "").trim().toLowerCase();
+export async function loginAdmin(identifierInput, passwordInput) {
+  const identifier = String(identifierInput || "").trim().toLowerCase();
   const password = String(passwordInput || "");
 
-  if (!email || !password) {
-    throw new Error("Email dan kata sandi wajib diisi.");
+  if (!identifier || !password) {
+    throw new Error("Username atau email dan kata sandi wajib diisi.");
   }
 
   const cloud = getCloudClient();
   if (cloud) {
-    const { error } = await cloud.auth.signInWithPassword({ email, password });
+    const { error } = await signInByIdentifier(identifier, password, "pengelola");
+    if (error?.code === "invalid_credentials") throw new Error("Username, email, atau kata sandi salah.");
     if (error) throw new Error(error.message);
     try {
       if (await cloudResult(cloud.rpc("kost_ika_is_admin")) !== true) {
@@ -108,23 +113,23 @@ export async function loginAdmin(emailInput, passwordInput) {
   const account = getLocalCollection(STORAGE_KEYS.ADMIN, null);
   if (account) {
     const verifier = await deriveVerifier(password, Uint8Array.from(account.salt));
-    if (email !== account.email || verifier !== account.verifier) {
-      throw new Error("Email atau kata sandi salah.");
+    if ((identifier !== "admin" && identifier !== account.email) || verifier !== account.verifier) {
+      throw new Error("Username, email, atau kata sandi salah.");
     }
   } else {
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Masukkan email yang valid.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(identifier)) throw new Error("Masukkan email yang valid.");
     if (password.length < 8) throw new Error("Gunakan minimal 8 karakter untuk kata sandi.");
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const verifier = await deriveVerifier(password, salt);
     if (getLocalCollection(STORAGE_KEYS.ADMIN, null)) {
       throw new Error("Akun pengelola sudah dibuat. Silakan masuk.");
     }
-    localStorage.setItem(STORAGE_KEYS.ADMIN, JSON.stringify({ email, salt: [...salt], verifier }));
+    localStorage.setItem(STORAGE_KEYS.ADMIN, JSON.stringify({ email: identifier, salt: [...salt], verifier }));
   }
 
   const sessionUser = {
     uid: "local_admin_01",
-    email,
+    email: account?.email || identifier,
     displayName: "Admin Kost Ika"
   };
   localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sessionUser));
