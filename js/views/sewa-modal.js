@@ -1,8 +1,8 @@
-import { state } from "../core/state.js?v=17";
-import { closeModal, openModal, showToast } from "../core/ui.js?v=17";
-import { addMonthsISO, escapeHtml, formatRupiah, getTodayISO, hitungDurasiBulan } from "../core/utils.js?v=17";
-import { simpanDataPenghuni } from "../services/penghuni-service.js?v=17";
-import { catatTransaksiSewa, checkinPenghuniBaru, prosesCheckoutKamar } from "../services/transaksi-service.js?v=17";
+import { state } from "../core/state.js?v=18";
+import { closeModal, openModal, showToast } from "../core/ui.js?v=18";
+import { addMonthsISO, escapeHtml, formatRupiah, getTodayISO, hitungDurasiBulan } from "../core/utils.js?v=18";
+import { simpanDataPenghuni } from "../services/penghuni-service.js?v=18";
+import { catatTransaksiSewa, checkinPenghuniBaru, prosesCheckoutKamar } from "../services/transaksi-service.js?v=18";
 
 const errorLine = '<p class="modal-form-error hidden" role="alert"></p>';
 const cancelButton = '<button type="button" class="secondary-button" data-cancel-sewa>Batal</button>';
@@ -14,7 +14,8 @@ function identityFields(tenant = {}) {
     </label>
     <div class="lease-row">
       <label class="lease-field">NIK
-        <input name="nik" inputmode="numeric" pattern="[0-9]{16}" maxlength="16" title="16 digit angka" value="${escapeHtml(tenant.nik)}" required>
+        <input name="nik" inputmode="numeric" autocomplete="off" aria-required="true" aria-describedby="form-nik-hint" value="${escapeHtml(tenant.nik)}">
+        <span id="form-nik-hint" class="form-hint">16 digit sesuai KTP</span>
       </label>
       <label class="lease-field">WhatsApp
         <input name="no_whatsapp" inputmode="tel" pattern="[0-9]{10,14}" maxlength="14" title="10–14 digit angka" value="${escapeHtml(tenant.no_whatsapp)}" required>

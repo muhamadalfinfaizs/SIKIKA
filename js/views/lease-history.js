@@ -1,6 +1,6 @@
-import { state } from "../core/state.js?v=17";
-import { openModal, showToast } from "../core/ui.js?v=17";
-import { escapeHtml, formatRupiah, formatTanggal } from "../core/utils.js?v=17";
+import { state } from "../core/state.js?v=18";
+import { openModal, showToast } from "../core/ui.js?v=18";
+import { escapeHtml, formatRupiah, formatTanggal } from "../core/utils.js?v=18";
 
 export function renderLeasePaymentActions(lease) {
   if (!lease) return "";

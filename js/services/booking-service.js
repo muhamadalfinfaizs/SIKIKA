@@ -1,4 +1,5 @@
-import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=17";
+import { normalisasiNIK } from "../core/utils.js?v=18";
+import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=18";
 
 const PHOTO_BUCKET = "sikika-foto-kamar";
 const PROOF_BUCKET = "sikika-bukti-bayar";
@@ -104,7 +105,8 @@ export async function unggahBukti(booking, file) {
 }
 
 export function checkinBooking(id, fields) {
+  const nik = normalisasiNIK(fields.nik);
   return cloudMutation(getCloudClient().rpc("sikika_checkin_booking", {
-    p_booking: id, p_nik: fields.nik, p_kota: fields.asal_kota, p_darurat: fields.kontak_darurat
+    p_booking: id, p_nik: nik, p_kota: fields.asal_kota, p_darurat: fields.kontak_darurat
   }));
 }

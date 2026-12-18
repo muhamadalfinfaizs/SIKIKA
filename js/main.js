@@ -3,23 +3,23 @@
  * Menginisialisasi layanan basis data, autentikasi, langganan real-time, dan render view.
  */
 
-import { state } from "./core/state.js?v=17";
-import { resetModal, setMobileMenuOpen, switchMenu } from "./core/ui.js?v=17";
-import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=17";
-import { bindAppEvents } from "./core/events.js?v=17";
+import { state } from "./core/state.js?v=18";
+import { resetModal, setMobileMenuOpen, switchMenu } from "./core/ui.js?v=18";
+import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=18";
+import { bindAppEvents } from "./core/events.js?v=18";
 
-import { initDatabaseService } from "./services/database-client.js?v=17";
-import { DEFAULT_PROFIL_KOS } from "./services/local-storage.js?v=17";
-import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=17";
-import { subscribeAllCollections } from "./services/realtime-service.js?v=17";
+import { initDatabaseService } from "./services/database-client.js?v=18";
+import { DEFAULT_PROFIL_KOS } from "./services/local-storage.js?v=18";
+import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=18";
+import { subscribeAllCollections } from "./services/realtime-service.js?v=18";
 
-import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=17";
-import { renderKamarView } from "./views/kamar-view.js?v=17";
-import { renderPenghuniView } from "./views/penghuni-view.js?v=17";
-import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=17";
-import { renderProfilIdentity } from "./views/print-profil-view.js?v=17";
-import { renderBookingAdmin } from "./views/booking-admin.js?v=17";
-import { renderRekeningKos } from "./views/edit-modals.js?v=17";
+import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=18";
+import { renderKamarView } from "./views/kamar-view.js?v=18";
+import { renderPenghuniView } from "./views/penghuni-view.js?v=18";
+import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=18";
+import { renderProfilIdentity } from "./views/print-profil-view.js?v=18";
+import { renderBookingAdmin } from "./views/booking-admin.js?v=18";
+import { renderRekeningKos } from "./views/edit-modals.js?v=18";
 
 let dataReady = false;
 

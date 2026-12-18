@@ -125,6 +125,12 @@ export function validasiNIK(nik) {
   return /^\d{16}$/.test(String(nik || "").trim());
 }
 
+export function normalisasiNIK(nik) {
+  const digits = String(nik ?? "").replace(/[\s-]+/g, "");
+  if (!validasiNIK(digits)) throw new Error("NIK harus berisi tepat 16 digit angka sesuai KTP.");
+  return digits;
+}
+
 export function validasiNoWhatsapp(noWa) {
   return /^\d{10,14}$/.test(String(noWa || "").trim());
 }

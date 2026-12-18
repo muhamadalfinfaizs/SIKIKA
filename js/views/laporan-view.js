@@ -2,9 +2,9 @@
  * RIWAYAT & LAPORAN SEWA [US-09 & US-10] — KOST IKA
  */
 
-import { state } from "../core/state.js?v=17";
-import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js?v=17";
-import { renderLeasePaymentActions } from "./lease-history.js?v=17";
+import { state } from "../core/state.js?v=18";
+import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js?v=18";
+import { renderLeasePaymentActions } from "./lease-history.js?v=18";
 
 export function initFilterPeriodeLaporan() {
   const selectBulan = document.getElementById("laporan-filter-bulan");

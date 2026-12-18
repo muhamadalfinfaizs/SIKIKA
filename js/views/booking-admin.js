@@ -1,8 +1,8 @@
-import { state } from "../core/state.js?v=17";
-import { openFormModal, openModal } from "../core/ui.js?v=17";
-import { escapeHtml, formatRupiah, formatTanggal, formatTanggalLengkap } from "../core/utils.js?v=17";
-import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=17";
-import { getCloudClient } from "../services/database-client.js?v=17";
+import { state } from "../core/state.js?v=18";
+import { openFormModal, openModal } from "../core/ui.js?v=18";
+import { escapeHtml, formatRupiah, formatTanggal, formatTanggalLengkap } from "../core/utils.js?v=18";
+import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=18";
+import { getCloudClient } from "../services/database-client.js?v=18";
 
 const selesai = new Set(["Check-in", "Ditolak", "Dibatalkan"]);
 const bookingDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", dateStyle: "short" });
@@ -148,7 +148,10 @@ function openCheckinBooking(b, backToDetail) {
         ${notice ? `<p>${notice}</p>` : ""}
       </section>
       <fieldset class="lease-fields"${expired ? " disabled" : ""}>
-        <label class="lease-field">NIK <input name="nik" maxlength="16" inputmode="numeric" pattern="[0-9]{16}" required></label>
+        <label class="lease-field">NIK
+          <input name="nik" inputmode="numeric" autocomplete="off" aria-required="true" aria-describedby="form-nik-hint">
+          <span id="form-nik-hint" class="form-hint">16 digit sesuai KTP</span>
+        </label>
         <label class="lease-field">Asal kota <input name="asal_kota"></label>
         <label class="lease-field">Kontak darurat <input name="kontak_darurat"></label>
         <p class="form-hint">Isi asal kota dan kontak darurat untuk penghuni baru.</p>

@@ -3,20 +3,18 @@
  * Mengelola validasi NIK (16 digit), Nomor WhatsApp (10-14 digit), dan penyimpanan penghuni.
  */
 
-import { STORAGE_KEYS } from "./local-storage.js?v=17";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=17";
+import { normalisasiNIK } from "../core/utils.js?v=18";
+import { STORAGE_KEYS } from "./local-storage.js?v=18";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=18";
 
 export function validasiIdentitasPenghuni(payload, existingPenghuniList, editId = null) {
   const namaLengkap = String(payload.nama_lengkap || "").trim();
-  const nik = String(payload.nik || "").trim();
   const noWhatsapp = String(payload.no_whatsapp || "").trim();
   const asalKota = String(payload.asal_kota || "").trim();
   const kontakDarurat = String(payload.kontak_darurat || "").trim();
 
   if (!namaLengkap) throw new Error("Nama lengkap penghuni wajib diisi.");
-  if (!/^\d{16}$/.test(nik)) {
-    throw new Error("NIK wajib berupa tepat 16 digit angka.");
-  }
+  const nik = normalisasiNIK(payload.nik);
   if (!/^\d{10,14}$/.test(noWhatsapp)) {
     throw new Error("Nomor WhatsApp wajib berupa 10 hingga 14 digit angka.");
   }
