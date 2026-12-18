@@ -1,8 +1,8 @@
-import { state } from "../core/state.js?v=7";
-import { openFormModal, openModal, showToast } from "../core/ui.js?v=7";
-import { escapeHtml, formatRupiah, formatTanggal } from "../core/utils.js?v=7";
-import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=7";
-import { getCloudClient } from "../services/database-client.js?v=7";
+import { state } from "../core/state.js?v=8";
+import { openFormModal, openModal, showToast } from "../core/ui.js?v=8";
+import { escapeHtml, formatRupiah, formatTanggal } from "../core/utils.js?v=8";
+import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=8";
+import { getCloudClient } from "../services/database-client.js?v=8";
 
 const selesai = new Set(["Check-in", "Ditolak", "Dibatalkan"]);
 

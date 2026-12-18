@@ -1,5 +1,5 @@
-import { state } from "../core/state.js?v=7";
-import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js?v=7";
+import { state } from "../core/state.js?v=8";
+import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js?v=8";
 
 export function renderSidebarBadges() {
   document.getElementById("nav-badge-kamar").textContent = String(state.kamarList.length);

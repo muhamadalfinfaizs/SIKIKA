@@ -91,7 +91,7 @@ Mode Supabase memerlukan internet. Untuk presentasi tanpa internet, buka [mode l
 ## Katalog, booking, dan pembayaran
 
 - Buka [katalog pelanggan](http://127.0.0.1:8080/katalog.html). Pelanggan dapat melihat kamar dan tarif, masuk dengan akun pelanggan, lalu mengajukan booking. Untuk konfirmasi pendaftaran lewat email, daftarkan URL katalog yang dipakai pada **Authentication → URL Configuration → Redirect URLs**. [Pengaturan redirect Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
-- Di **Data Kamar → Edit kamar**, unggah hingga empat foto asli per kamar. Foto yang diunggah ke katalog dapat dilihat publik.
+- Di **Data Kamar → Edit kamar**, pilih hingga empat foto per kamar. Foto dapat dipilih bertahap dan ditinjau sebelum disimpan. Enam kamar presentasi memakai foto ilustrasi [Unsplash](https://unsplash.com/license) sampai tersedia foto hasil unggahan. Foto katalog dapat dilihat publik.
 - Dari **Booking**, pengelola menerima pengajuan dan memasukkan tujuan transfer. Kamar ditahan untuk booking tersebut. Pelanggan unggah bukti melalui **Booking saya**. Pengelola membuka bukti dan memverifikasi pembayaran. Setelah pelanggan tiba, **Catat check-in** menyimpan penghuni, kamar, dan transaksi lunas.
 - Bukti transfer disimpan privat. Pemesan dapat mengunggah bukti untuk booking miliknya, sementara pengelola meninjau bukti dari panel Booking.
 - Untuk perpanjangan dan transaksi manual, buka **Riwayat & Laporan**, cari baris transaksi yang sesuai, lalu pilih **Tandai lunas**.

@@ -4,19 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Katalog Kamar — SIKIKA</title>
-  <link rel="stylesheet" href="./css/tailwind.css?v=7">
-  <link rel="stylesheet" href="./css/styles.css?v=7">
-  <link rel="stylesheet" href="./css/booking.css?v=7">
+  <link rel="stylesheet" href="./css/tailwind.css?v=8">
+  <link rel="stylesheet" href="./css/styles.css?v=8">
+  <link rel="stylesheet" href="./css/booking.css?v=8">
 </head>
 <body class="catalog-page">
   <header class="catalog-header">
     <div class="catalog-wrap catalog-header-inner">
-      <a href="./katalog.html" class="catalog-brand">SIKIKA</a>
-      <nav class="catalog-nav" aria-label="Navigasi">
-        <a href="#kamar">Kamar</a>
-        <a id="my-booking-link" href="#booking-saya" class="hidden">Booking saya</a>
-        <button type="button" id="customer-account" class="secondary-button">Masuk</button>
-      </nav>
+      <a href="./katalog.html" class="catalog-brand">
+        <span class="catalog-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V6l6-3 6 3v15M9 8h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1m-4 5v-2"/></svg></span>
+        <span>SIKIKA</span>
+      </a>
+      <button type="button" id="customer-account" class="secondary-button" aria-haspopup="dialog" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg>
+        <span id="customer-account-label">Masuk</span>
+      </button>
     </div>
   </header>
   <main class="catalog-wrap">
@@ -44,14 +46,16 @@
   <div id="toast-container" class="toast-stack flex flex-col gap-2.5 pointer-events-none" aria-live="polite"></div>
   <dialog id="modal-backdrop" aria-labelledby="modal-title">
     <div id="modal-box" class="bg-white border border-slate-200 rounded-xl shadow-xl w-full overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 id="modal-title" class="font-display text-sm font-bold text-slate-900"></h2>
-        <button type="button" id="btn-modal-close" autofocus class="secondary-button">Tutup</button>
+      <div class="customer-modal-heading">
+        <h2 id="modal-title"></h2>
+        <button type="button" id="btn-modal-close" autofocus class="customer-close" aria-label="Tutup dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
       </div>
       <div id="modal-body" class="p-6 text-sm text-slate-700 space-y-4"></div>
       <div id="modal-footer" class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2.5"></div>
     </div>
   </dialog>
-  <script type="module" src="./js/customer.js?v=7"></script>
+  <script type="module" src="./js/customer.js?v=8"></script>
 </body>
 </html>

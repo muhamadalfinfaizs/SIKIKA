@@ -3,8 +3,8 @@
  * Merender rekap laporan bulanan dan tabel komposit 5 kolom (Stitch Precision Metric).
  */
 
-import { state } from "../core/state.js?v=7";
-import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js?v=7";
+import { state } from "../core/state.js?v=8";
+import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js?v=8";
 
 export function initFilterPeriodeLaporan() {
   const selectBulan = document.getElementById("laporan-filter-bulan");

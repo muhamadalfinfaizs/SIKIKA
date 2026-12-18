@@ -1,9 +1,11 @@
-import { closeModal, openFormModal, openModal, showToast } from "./core/ui.js?v=7";
-import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO } from "./core/utils.js?v=7";
+import { closeModal, openFormModal, openModal } from "./core/ui.js?v=8";
+import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO } from "./core/utils.js?v=8";
 import {
-  ajukanBooking, batalkanBooking, muatBooking, muatKatalog, photoUrl, unggahBukti
-} from "./services/booking-service.js?v=7";
-import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=7";
+  ajukanBooking, batalkanBooking, muatBooking, muatKatalog, unggahBukti
+} from "./services/booking-service.js?v=8";
+import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=8";
+import { catalogPhotos } from "./views/catalog-photos.js?v=8";
+import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=8";
 
 const get = (id) => document.getElementById(id);
 let catalog = [];
@@ -15,16 +17,21 @@ function renderCatalog() {
   const rooms = get("catalog-filter").value === "open" ? catalog.filter((room) => room.tersedia) : catalog;
   get("catalog-status").textContent = rooms.length ? "" : "Belum ada kamar yang sesuai.";
   get("catalog-rooms").innerHTML = rooms.map((room) => {
-    const path = room.foto_paths?.map(photoUrl).find(Boolean);
+    const { urls: [cover], source } = catalogPhotos(room);
     const name = escapeHtml(room.nomor_kamar);
     const id = escapeHtml(room.id);
     return `<article class="catalog-card">
-      ${path ? `<img class="catalog-photo" src="${escapeHtml(path)}" loading="lazy" alt="Foto ${name}">`
-        : '<div class="catalog-photo catalog-photo-empty">Foto belum tersedia</div>'}
+      <div class="catalog-media">
+        <div class="catalog-photo-empty">Foto belum tersedia</div>
+        ${cover ? `<img class="catalog-photo" src="${escapeHtml(cover)}" loading="lazy" referrerpolicy="no-referrer" alt="${source ? "Ilustrasi" : "Foto"} ${name}">` : ""}
+        ${source ? '<span class="catalog-photo-caption">Foto ilustrasi</span>' : ""}
+      </div>
       <div class="catalog-card-body">
-        <span class="catalog-status ${room.tersedia ? "is-open" : ""}">${room.tersedia ? "Tersedia" : "Tidak tersedia"}</span>
-        <h2>${name}</h2><p>${escapeHtml(room.tipe)}${room.lantai ? ` · Lantai ${escapeHtml(room.lantai)}` : ""}</p>
-        <p><strong>${formatRupiah(room.harga_sewa)}</strong> / bulan</p>
+        <div class="catalog-card-title"><h2>${name}</h2>
+          <span class="catalog-status ${room.tersedia ? "is-open" : ""}">${room.tersedia ? "Tersedia" : "Tidak tersedia"}</span>
+        </div>
+        <p class="catalog-room-meta">${escapeHtml(room.tipe)}${room.lantai ? ` · Lantai ${escapeHtml(room.lantai)}` : ""}</p>
+        <p class="catalog-rate"><strong>${formatRupiah(room.harga_sewa)}</strong> <span>/ bulan</span></p>
         <div class="room-actions">
           <button type="button" class="secondary-button" data-detail="${id}">Lihat kamar</button>
           ${room.tersedia ? `<button type="button" class="primary-button" data-book="${id}">Booking</button>` : ""}
@@ -36,8 +43,7 @@ function renderCatalog() {
 
 function renderBookings() {
   get("booking-saya").classList.toggle("hidden", !user);
-  get("my-booking-link").classList.toggle("hidden", !user);
-  get("customer-account").textContent = user ? "Keluar" : "Masuk";
+  get("customer-account-label").textContent = user ? "Profil" : "Masuk";
   get("my-booking-status").textContent = bookings.length ? "" : "Belum ada booking.";
   get("my-booking-list").innerHTML = bookings.map((b) => `
     <article class="booking-card">
@@ -74,39 +80,27 @@ async function refresh() {
   }
 }
 
-function openAuth({ room, signUp = false } = {}) {
-  openFormModal({
-    title: signUp ? "Buat akun pelanggan" : "Masuk pelanggan",
-    fieldsHtml: `
-      <label class="lease-field">Email <input type="email" name="email" autocomplete="email" required></label>
-      <label class="lease-field">Kata sandi <input type="password" name="password" minlength="6"
-        autocomplete="${signUp ? "new-password" : "current-password"}" required></label>
-      <button type="button" id="switch-customer-auth" class="secondary-button">${signUp ? "Sudah punya akun? Masuk" : "Buat akun pelanggan"}</button>`,
-    submitLabel: signUp ? "Daftar" : "Masuk",
-    save: async ({ email, password }) => {
-      const auth = getCloudClient().auth;
-      const data = await cloudResult(signUp
-        ? auth.signUp({ email, password, options: { emailRedirectTo: new URL("./katalog.html", location.href).href } })
-        : auth.signInWithPassword({ email, password }));
-      if (data.session) {
-        user = data.session.user;
-        renderBookings();
-        if (room) openBooking(room);
-      }
-    },
-    successMessage: signUp ? "Pendaftaran dikirim. Periksa email untuk konfirmasi jika diminta." : "Anda sudah masuk."
+function requestLogin(room) {
+  openCustomerAuth({
+    roomName: room?.nomor_kamar,
+    onSignedIn: (signedInUser) => {
+      user = signedInUser;
+      renderBookings();
+      if (room) openBooking(room);
+      void refresh();
+    }
   });
-  get("switch-customer-auth").addEventListener("click", () => openAuth({ room, signUp: !signUp }));
 }
 
 function openDetail(room) {
-  const gallery = (room.foto_paths || []).map(photoUrl).filter(Boolean);
+  const { urls: gallery, source, author } = catalogPhotos(room);
   openModal({
     title: room.nomor_kamar,
     bodyHtml: `
       ${gallery.length ? `<div class="catalog-gallery">${gallery.map((url, index) =>
-        `<a href="${escapeHtml(url)}" target="_blank" rel="noopener"><img src="${escapeHtml(url)}" alt="Foto kamar ${index + 1}"></a>`).join("")}</div>`
+        `<a href="${escapeHtml(url)}" target="_blank" rel="noopener"><img src="${escapeHtml(url)}" referrerpolicy="no-referrer" alt="${source ? "Foto ilustrasi kamar" : `Foto kamar ${index + 1}`}"></a>`).join("")}</div>`
         : '<p>Foto belum tersedia.</p>'}
+      ${source ? `<p class="catalog-credit">Foto ilustrasi · <a href="${escapeHtml(source)}" target="_blank" rel="noopener">${escapeHtml(author)} / Unsplash</a></p>` : ""}
       <p><strong>${formatRupiah(room.harga_sewa)} / bulan</strong></p>
       <p>${escapeHtml(room.tipe)}${room.lantai ? ` · Lantai ${escapeHtml(room.lantai)}` : ""}</p>
       <p>${escapeHtml(room.fasilitas)}</p>`,
@@ -116,7 +110,7 @@ function openDetail(room) {
 
 function openBooking(room) {
   if (!user) {
-    openAuth({ room });
+    requestLogin(room);
     return;
   }
   const today = getTodayISO();
@@ -174,6 +168,7 @@ async function bootstrap() {
     if (!cloud) throw new Error("Katalog pelanggan memerlukan koneksi internet.");
     const { session } = await cloudResult(cloud.auth.getSession());
     user = session?.user ?? null;
+    renderBookings();
     await refresh();
     cloud.auth.onAuthStateChange((_event, next) => {
       if (user?.id === next?.user.id) return;
@@ -184,11 +179,11 @@ async function bootstrap() {
     });
     get("catalog-filter").addEventListener("change", renderCatalog);
     get("refresh-bookings").addEventListener("click", refresh);
-    get("customer-account").addEventListener("click", async () => {
-      if (!user) return openAuth();
-      try { await cloudResult(cloud.auth.signOut({ scope: "local" })); }
-      catch (err) { showToast(err.message, "error"); }
+    get("customer-account").addEventListener("click", () => {
+      if (user) openCustomerProfile(user);
+      else requestLogin();
     });
+    get("customer-account").disabled = false;
     get("btn-modal-close").addEventListener("click", closeModal);
     window.addEventListener("focus", refresh);
     setInterval(() => { if (!document.hidden) void refresh(); }, 15000);
@@ -218,4 +213,10 @@ async function bootstrap() {
   }
 }
 
+document.getElementById("catalog-rooms").addEventListener("error", (event) => {
+  const media = event.target.closest(".catalog-media");
+  if (!media) return;
+  event.target.remove();
+  media.querySelector(".catalog-photo-caption")?.remove();
+}, true);
 void bootstrap();

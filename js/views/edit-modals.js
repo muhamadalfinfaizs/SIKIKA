@@ -1,37 +1,22 @@
-import { state } from "../core/state.js?v=7";
-import { openFormModal } from "../core/ui.js?v=7";
-import { escapeHtml, formatRupiah } from "../core/utils.js?v=7";
-import { photoUrl, simpanFotoKamar } from "../services/booking-service.js?v=7";
-import { getCloudClient } from "../services/database-client.js?v=7";
-import { simpanDataKamar } from "../services/kamar-service.js?v=7";
-import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=7";
+import { state } from "../core/state.js?v=8";
+import { openFormModal } from "../core/ui.js?v=8";
+import { escapeHtml, formatRupiah } from "../core/utils.js?v=8";
+import { simpanFotoKamar } from "../services/booking-service.js?v=8";
+import { getCloudClient } from "../services/database-client.js?v=8";
+import { simpanDataKamar } from "../services/kamar-service.js?v=8";
+import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=8";
+import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=8";
 
 const roomOptions = (options, selected) => options.map(([value, label]) =>
   `<option value="${value}"${String(selected ?? "") === value ? " selected" : ""}>${label}</option>`
 ).join("");
 
-function photoFields(room) {
-  const photos = (room.foto_paths || []).filter(photoUrl);
-  return `
-    <fieldset class="photo-fields">
-      <legend>Foto katalog</legend>
-      ${photos.length ? `<div class="photo-edit-grid">${photos.map((path, index) => `
-        <label>
-          <img src="${escapeHtml(photoUrl(path))}" alt="Foto kamar ${index + 1}">
-          <span><input type="checkbox" name="hapus_foto" value="${escapeHtml(path)}"> Hapus foto</span>
-        </label>`).join("")}</div>` : ""}
-      <label class="lease-field">Tambah foto
-        <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" multiple>
-        <span class="form-hint">Maksimal 4 foto, masing-masing 5 MB. Foto akan tampil di katalog publik.</span>
-      </label>
-    </fieldset>`;
-}
-
 export function openKamarModal(id) {
   const room = id ? state.kamarList.find((item) => item.id === id) : {};
   if (!room) return;
   const canEditPhotos = Boolean(id && getCloudClient());
-  openFormModal({
+  let getPhotoChanges;
+  const form = openFormModal({
     title: id ? `Edit ${room.nomor_kamar}` : "Tambah kamar",
     fieldsHtml: `
       <label class="lease-field">Nomor kamar <input name="nomor_kamar" value="${escapeHtml(room.nomor_kamar)}" required></label>
@@ -43,19 +28,18 @@ export function openKamarModal(id) {
         <input name="harga_sewa" type="number" min="1" step="1" value="${escapeHtml(room.harga_sewa)}" required>
       </label>
       <label class="lease-field">Fasilitas <textarea name="fasilitas" rows="2" required>${escapeHtml(room.fasilitas)}</textarea></label>
-      ${canEditPhotos ? photoFields(room) : ""}`,
+      ${canEditPhotos ? roomPhotoFields : ""}`,
     submitLabel: id ? "Simpan perubahan" : "Simpan kamar",
     save: (fields) => {
       const saveRoom = (foto_paths) => simpanDataKamar({ ...fields, foto_paths }, state.kamarList, id);
-      if (!canEditPhotos) return saveRoom();
-      const data = document.querySelector("#modal-form");
-      const added = [...data.elements.foto.files];
-      const removed = new FormData(data).getAll("hapus_foto");
-      if (!added.length && !removed.length) return saveRoom();
-      return simpanFotoKamar(room, added, removed, saveRoom);
+      if (!getPhotoChanges) return saveRoom();
+      const { files, removed } = getPhotoChanges();
+      if (!files.length && !removed.length) return saveRoom();
+      return simpanFotoKamar(room, files, removed, saveRoom);
     },
     successMessage: id ? "Data kamar diperbarui." : "Kamar ditambahkan."
   });
+  if (canEditPhotos) getPhotoChanges = bindRoomPhotos(form, room);
 }
 
 export function openProfilModal() {

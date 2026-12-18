@@ -1,7 +1,8 @@
-import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=7";
+import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=8";
 
 const PHOTO_BUCKET = "sikika-foto-kamar";
 const PROOF_BUCKET = "sikika-bukti-bayar";
+export const MAX_ROOM_PHOTOS = 4;
 const imageTypes = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 function fileExtension(file, allowPdf = false) {
@@ -9,6 +10,10 @@ function fileExtension(file, allowPdf = false) {
   if (!ext) throw new Error(allowPdf ? "Pilih JPG, PNG, WebP, atau PDF." : "Pilih foto JPG, PNG, atau WebP.");
   if (!file.size || file.size > 5 * 1024 * 1024) throw new Error("Ukuran file maksimal 5 MB.");
   return ext;
+}
+
+export function validasiFotoKamar(file) {
+  fileExtension(file);
 }
 
 export function photoUrl(path) {
@@ -20,7 +25,7 @@ export function photoUrl(path) {
 export async function simpanFotoKamar(room, files, removed, save) {
   const bucket = getCloudClient().storage.from(PHOTO_BUCKET);
   const retained = (room.foto_paths || []).filter((path) => !removed.includes(path));
-  if (retained.length + files.length > 4) throw new Error("Maksimal 4 foto per kamar.");
+  if (retained.length + files.length > MAX_ROOM_PHOTOS) throw new Error(`Maksimal ${MAX_ROOM_PHOTOS} foto per kamar.`);
   const planned = files.map((file) => [room.id + "/" + crypto.randomUUID() + "." + fileExtension(file), file]);
   const uploaded = [];
   try {
