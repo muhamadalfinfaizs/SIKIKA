@@ -3,26 +3,26 @@
  * Menangani submit form, filter pencarian, navigasi, dan aksi tabel/kartu.
  */
 
-import { state } from "./state.js?v=8";
-import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js?v=8";
-import { escapeHtml } from "./utils.js?v=8";
+import { state } from "./state.js?v=9";
+import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js?v=9";
+import { escapeHtml } from "./utils.js?v=9";
 
-import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=8";
-import { hapusDataPenghuni } from "../services/penghuni-service.js?v=8";
+import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=9";
+import { hapusDataPenghuni } from "../services/penghuni-service.js?v=9";
 
-import { renderDasborView } from "../views/dasbor-view.js?v=8";
-import { openKamarModal, openPembayaranModal, openProfilModal } from "../views/edit-modals.js?v=8";
-import { actOnBooking, renderBookingAdmin } from "../views/booking-admin.js?v=8";
-import { renderPenghuniView } from "../views/penghuni-view.js?v=8";
+import { renderDasborView } from "../views/dasbor-view.js?v=9";
+import { openKamarModal, openPembayaranModal, openProfilModal } from "../views/edit-modals.js?v=9";
+import { actOnBooking, renderBookingAdmin } from "../views/booking-admin.js?v=9";
+import { openKelolaSewaModal, openRiwayatPenghuniModal } from "../views/lease-history.js?v=9";
+import { renderPenghuniView } from "../views/penghuni-view.js?v=9";
 import {
   confirmCheckoutModal,
   openCheckinModal,
   openEditPenghuniModal,
-  openKelolaSewaModal,
   openPerpanjangModal
-} from "../views/sewa-modal.js?v=8";
-import { renderLaporanView } from "../views/laporan-view.js?v=8";
-import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js?v=8";
+} from "../views/sewa-modal.js?v=9";
+import { renderLaporanView } from "../views/laporan-view.js?v=9";
+import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js?v=9";
 
 export function bindAppEvents(renderAllViews) {
   const loginForm = document.getElementById("login-form");
@@ -121,6 +121,8 @@ export function bindAppEvents(renderAllViews) {
       openPerpanjangModal(target.dataset.kamarId);
     } else if (action === "kelola-sewa") {
       openKelolaSewaModal(target.dataset.kamarId);
+    } else if (action === "riwayat-penghuni") {
+      openRiwayatPenghuniModal(target.dataset.penghuniId);
     } else if (action === "quick-checkout") {
       confirmCheckoutModal(target.getAttribute("data-kamar-id"));
     } else if (action === "tambah-kamar") {

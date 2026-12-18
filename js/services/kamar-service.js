@@ -3,8 +3,8 @@
  * Mengelola data dan tarif sewa kamar.
  */
 
-import { STORAGE_KEYS } from "./local-storage.js?v=8";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=8";
+import { STORAGE_KEYS } from "./local-storage.js?v=9";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=9";
 
 export async function simpanDataKamar(payload, existingKamarList = [], editId = null) {
   const nomorKamar = String(payload.nomor_kamar || "").trim();
@@ -71,6 +71,7 @@ export async function simpanDataKamar(payload, existingKamarList = [], editId = 
   if (cloud) {
     const fields = { nomor_kamar: nomorKamar, lantai, tipe, fasilitas, harga_sewa: hargaSewa };
     if (Array.isArray(payload.foto_paths)) fields.foto_paths = payload.foto_paths;
+    if (typeof payload.foto_ilustrasi === "boolean") fields.foto_ilustrasi = payload.foto_ilustrasi;
     const query = editId
       ? cloud.from("kamar").update(fields).eq("id", editId)
       : cloud.from("kamar").insert({ id: docId, ...fields });

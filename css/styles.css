@@ -282,6 +282,9 @@ button { cursor: pointer; }
 
 .tenant-line, .tenant-detail { display: block; }
 .tenant-line { color: #182b32; font-size: .875rem; }
+.tenant-name { padding: 0; color: var(--accent-strong); text-align: left; font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
+.tenant-name:hover { color: #184036; }
+.tenant-name:focus-visible { outline: 2px solid #408374; outline-offset: 2px; border-radius: 3px; }
 .tenant-detail { margin-top: .15rem; color: var(--muted); }
 .tenant-due, .tenant-payment { display: inline-block; margin-top: .25rem; border-radius: 6px; padding: .15rem .4rem; background: #fff1d9; color: #854d0e; font-weight: 650; }
 .tenant-payment.is-paid { background: #e5f5ed; color: #126148; }
@@ -312,6 +315,7 @@ button { cursor: pointer; }
 #modal-backdrop::backdrop { background: #152a26a6; }
 #modal-backdrop:has(.lease-layout--split) { width: 48rem; max-width: calc(100% - 2rem); }
 #modal-backdrop:has(.lease-layout--split) #modal-box { max-width: none; }
+#modal-backdrop:has(.lease-overview) { width: min(38rem, calc(100% - 2rem)); }
 #modal-box { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
 #modal-body { overflow-wrap: anywhere; }
 #modal-body { overflow-y: auto; }
@@ -330,6 +334,21 @@ button { cursor: pointer; }
 .lease-tenant, .lease-summary { border-radius: 8px; background: #eef5f2; padding: .75rem; font-size: .875rem; }
 .lease-tenant, .lease-summary strong { color: #172a31; font-weight: 700; }
 .lease-summary p { margin-top: .2rem; }
+.lease-overview { display: grid; gap: 1.2rem; }
+.lease-overview-section { display: grid; gap: .5rem; }
+.lease-overview-section h4 { color: #172a31; font-weight: 750; font-size: .875rem; }
+.lease-overview-active, .lease-history-list { border: 1px solid var(--border); border-radius: 10px; padding: .75rem; }
+.lease-overview-active { background: #f1f7f4; }
+.lease-history-list { padding-block: 0; }
+.lease-history-list li { padding-block: .65rem; }
+.lease-history-list li + li { border-top: 1px solid var(--border); }
+.lease-period { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: .35rem .75rem; overflow-wrap: anywhere; }
+.lease-period strong { color: #172a31; font-size: .875rem; }
+.lease-period p, .lease-history-empty { margin-top: .15rem; color: var(--muted); }
+.lease-period-payment { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.lease-period-payment .tenant-payment { margin: 0; }
+.lease-overview .lease-actions { margin-top: .6rem; }
+.lease-overview .lease-actions button { min-height: 36px; }
 .modal-form-error { grid-column: 1 / -1; border-radius: 8px; background: #fff1f2; color: #9f1239; padding: .55rem .65rem; }
 
 @media (min-width: 680px) {

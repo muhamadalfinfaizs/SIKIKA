@@ -1,8 +1,8 @@
-import { state } from "../core/state.js?v=8";
-import { closeModal, openModal, showToast } from "../core/ui.js?v=8";
-import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO, hitungDurasiBulan } from "../core/utils.js?v=8";
-import { simpanDataPenghuni } from "../services/penghuni-service.js?v=8";
-import { catatTransaksiSewa, checkinPenghuniBaru, prosesCheckoutKamar } from "../services/transaksi-service.js?v=8";
+import { state } from "../core/state.js?v=9";
+import { closeModal, openModal, showToast } from "../core/ui.js?v=9";
+import { addMonthsISO, escapeHtml, formatRupiah, getTodayISO, hitungDurasiBulan } from "../core/utils.js?v=9";
+import { simpanDataPenghuni } from "../services/penghuni-service.js?v=9";
+import { catatTransaksiSewa, checkinPenghuniBaru, prosesCheckoutKamar } from "../services/transaksi-service.js?v=9";
 
 const errorLine = '<p class="modal-form-error hidden" role="alert"></p>';
 const cancelButton = '<button type="button" class="secondary-button" data-cancel-sewa>Batal</button>';
@@ -186,34 +186,6 @@ export function openEditPenghuniModal(penghuniId) {
     footerHtml: `${cancelButton}<button type="submit" form="form-sewa" class="primary-button">Simpan perubahan</button>`
   });
   bindModalForm((fields) => simpanDataPenghuni(fields, state.penghuniList, tenant.id), "Identitas penghuni diperbarui.");
-}
-
-export function openKelolaSewaModal(kamarId) {
-  const room = state.kamarList.find((item) => item.id === kamarId && item.status === "Terisi");
-  if (!room) {
-    showToast("Data sewa aktif belum tersedia.", "warning");
-    return;
-  }
-  const lease = state.transaksiList.find((item) => item.kamar_id === room.id && item.status_sewa === "Berjalan");
-  const roomAttr = `data-kamar-id="${escapeHtml(room.id)}"`;
-  const leaseAttr = `data-trx-id="${escapeHtml(lease?.id)}"`;
-  openModal({
-    title: "Kelola sewa",
-    bodyHtml: `
-      <div class="lease-summary">
-        <strong>${escapeHtml(room.penghuni_aktif_nama || room.nomor_kamar)}</strong>
-        <p>${escapeHtml(room.nomor_kamar)} · Sampai ${escapeHtml(formatTanggal(room.tgl_akhir_sewa))}</p>
-        ${lease ? `<p>${formatRupiah(lease.nominal_bayar)} · ${escapeHtml(lease.status_bayar)}</p>` : ""}
-      </div>
-      <div class="lease-actions">
-        <button type="button" class="primary-button" data-action="quick-perpanjang" ${roomAttr}>Perpanjang</button>
-        ${lease?.status_bayar === "Belum Lunas" ? `<button type="button" class="secondary-button" data-action="set-lunas" ${leaseAttr}>Tandai lunas</button>` : ""}
-        ${lease ? `<button type="button" class="secondary-button" data-action="cetak-kwitansi" ${leaseAttr}>Kuitansi</button>` : ""}
-        <button type="button" class="secondary-button checkout-button" data-action="quick-checkout" ${roomAttr}>Check-out</button>
-      </div>
-      ${errorLine}`
-  });
-  document.querySelector("#modal-body [data-action]")?.focus();
 }
 
 export function confirmCheckoutModal(kamarId) {

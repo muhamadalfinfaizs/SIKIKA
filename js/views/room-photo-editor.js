@@ -1,5 +1,6 @@
-import { escapeHtml } from "../core/utils.js?v=8";
-import { MAX_ROOM_PHOTOS, photoUrl, validasiFotoKamar } from "../services/booking-service.js?v=8";
+import { escapeHtml } from "../core/utils.js?v=9";
+import { MAX_ROOM_PHOTOS, photoUrl, validasiFotoKamar } from "../services/booking-service.js?v=9";
+import { catalogPhotos } from "./catalog-photos.js?v=9";
 
 export const roomPhotoFields = `
   <fieldset class="photo-fields">
@@ -22,8 +23,11 @@ export function bindRoomPhotos(form, room) {
   const grid = fieldset.querySelector(".photo-edit-grid");
   const hint = fieldset.querySelector('[role="status"]');
   const saved = room.foto_paths || [];
+  const display = catalogPhotos(room);
+  const illustration = display.source ? display.urls[0] : "";
   const removed = new Set();
   const queued = [];
+  let removeIllustration = false;
 
   const fileKey = (file) => JSON.stringify([file.name, file.size, file.lastModified, file.type]);
   const count = () => saved.length - removed.size + queued.length;
@@ -33,9 +37,16 @@ export function bindRoomPhotos(form, room) {
   };
 
   function render() {
-    const total = count();
+    const showIllustration = illustration && !queued.length;
+    const total = count() || Number(Boolean(showIllustration && !removeIllustration));
     fieldset.querySelector(".photo-count").textContent = `${total}/${MAX_ROOM_PHOTOS} foto`;
     grid.innerHTML = [
+      showIllustration ? `<figure class="photo-tile${removeIllustration ? " is-removed" : ""}">
+        <img src="${escapeHtml(illustration)}" referrerpolicy="no-referrer" alt="Foto ilustrasi kamar yang tampil di katalog">
+        <figcaption><span>${removeIllustration ? "Akan dihapus" : "Ilustrasi"}</span>
+          <button type="button" data-illustration aria-label="${removeIllustration ? "Pulihkan" : "Hapus"} foto ilustrasi">${removeIllustration ? "Pulihkan" : "Hapus"}</button>
+        </figcaption>
+      </figure>` : "",
       ...saved.map((path, index) => {
         const restoring = removed.has(path);
         const url = photoUrl(path);
@@ -79,7 +90,9 @@ export function bindRoomPhotos(form, room) {
     const button = event.target.closest("button");
     if (!button) return;
     warn();
-    if ("newPhoto" in button.dataset) {
+    if ("illustration" in button.dataset) {
+      removeIllustration = !removeIllustration;
+    } else if ("newPhoto" in button.dataset) {
       const [item] = queued.splice(Number(button.dataset.newPhoto), 1);
       URL.revokeObjectURL(item.url);
     } else {
@@ -105,5 +118,5 @@ export function bindRoomPhotos(form, room) {
     queued.forEach(({ url }) => URL.revokeObjectURL(url));
   }, { once: true });
   render();
-  return () => ({ files: queued.map(({ file }) => file), removed: [...removed] });
+  return () => ({ files: queued.map(({ file }) => file), removed: [...removed], removeIllustration });
 }

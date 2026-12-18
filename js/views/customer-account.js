@@ -1,6 +1,6 @@
-import { closeModal, openFormModal, openModal } from "../core/ui.js?v=8";
-import { escapeHtml } from "../core/utils.js?v=8";
-import { cloudResult, getCloudClient } from "../services/database-client.js?v=8";
+import { closeModal, openFormModal, openModal } from "../core/ui.js?v=9";
+import { escapeHtml } from "../core/utils.js?v=9";
+import { cloudResult, getCloudClient } from "../services/database-client.js?v=9";
 
 export function openCustomerAuth({ roomName, onSignedIn, signUp = false, email = "" }) {
   const form = openFormModal({

@@ -1,4 +1,4 @@
-import { photoUrl } from "../services/booking-service.js?v=8";
+import { photoUrl } from "../services/booking-service.js?v=9";
 
 const demoPhotos = {
   kamar_01: ["1775595224323-94a84b9be802", "zq3NlBqPTGA", "Jessica Martins"],
@@ -11,7 +11,7 @@ const demoPhotos = {
 
 export function catalogPhotos(room) {
   const urls = room.foto_paths?.map(photoUrl).filter(Boolean) || [];
-  if (urls.length || !demoPhotos[room.id]) return { urls };
+  if (urls.length || room.foto_ilustrasi === false || !demoPhotos[room.id]) return { urls };
   const [imageId, pageId, author] = demoPhotos[room.id];
   return {
     urls: [`https://images.unsplash.com/photo-${imageId}?auto=format&fit=crop&w=960&q=80`],

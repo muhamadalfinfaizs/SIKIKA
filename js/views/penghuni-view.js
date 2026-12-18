@@ -1,12 +1,13 @@
-import { state } from "../core/state.js?v=8";
-import { escapeHtml, evaluasiJatuhTempo, formatRupiah, formatTanggal } from "../core/utils.js?v=8";
+import { state } from "../core/state.js?v=9";
+import { escapeHtml, evaluasiJatuhTempo, formatRupiah, formatTanggal } from "../core/utils.js?v=9";
 
 function renderRow({ tenant, room, lease, due }) {
   const tenantAttr = `data-penghuni-id="${escapeHtml(tenant.id)}"`;
   return `
     <tr>
       <td>
-        <strong class="tenant-line">${escapeHtml(tenant.nama_lengkap)}</strong>
+        <button type="button" class="tenant-line tenant-name" data-action="riwayat-penghuni" ${tenantAttr}
+          aria-label="Riwayat sewa ${escapeHtml(tenant.nama_lengkap)}">${escapeHtml(tenant.nama_lengkap)}</button>
         <span class="tenant-detail">NIK ${escapeHtml(tenant.nik || "—")}</span>
       </td>
       <td><span class="mobile-cell-label" aria-hidden="true">Kontak</span>

@@ -1,11 +1,11 @@
-import { closeModal, openFormModal, openModal } from "./core/ui.js?v=8";
-import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO } from "./core/utils.js?v=8";
+import { closeModal, openFormModal, openModal } from "./core/ui.js?v=9";
+import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO } from "./core/utils.js?v=9";
 import {
   ajukanBooking, batalkanBooking, muatBooking, muatKatalog, unggahBukti
-} from "./services/booking-service.js?v=8";
-import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=8";
-import { catalogPhotos } from "./views/catalog-photos.js?v=8";
-import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=8";
+} from "./services/booking-service.js?v=9";
+import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=9";
+import { catalogPhotos } from "./views/catalog-photos.js?v=9";
+import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=9";
 
 const get = (id) => document.getElementById(id);
 let catalog = [];

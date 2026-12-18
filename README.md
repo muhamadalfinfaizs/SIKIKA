@@ -75,7 +75,7 @@ npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.cs
 ## Hubungkan Supabase
 
 1. Buat proyek Supabase dengan **Enable Data API** dan **Enable RLS on new tables automatically** aktif. Migrasi memberi hak Data API secara eksplisit untuk setiap tabel, jadi opsi **Grant API access to new tables automatically** bisa dimatikan untuk proyek ini.
-2. Buka **SQL Editor**, lalu jalankan [migrasi skema](supabase/migrations/20261218000000_kost_ika.sql), [migrasi check-in](supabase/migrations/20261218010000_checkin_penghuni_baru.sql), dan [migrasi katalog dan booking](supabase/migrations/20261218020000_katalog_booking.sql) secara berurutan, masing-masing satu kali. Data awal kosong.
+2. Buka **SQL Editor**, lalu jalankan berkas di [folder migrasi](supabase/migrations) sesuai urutan nama, masing-masing satu kali. Data awal kosong.
 3. Buka **Authentication → Users**, buat satu akun pengelola dengan email terkonfirmasi, lalu salin **User UID**. Di **SQL Editor**, jalankan perintah berikut dengan UID tersebut.
 
    ```sql
@@ -91,10 +91,10 @@ Mode Supabase memerlukan internet. Untuk presentasi tanpa internet, buka [mode l
 ## Katalog, booking, dan pembayaran
 
 - Buka [katalog pelanggan](http://127.0.0.1:8080/katalog.html). Pelanggan dapat melihat kamar dan tarif, masuk dengan akun pelanggan, lalu mengajukan booking. Untuk konfirmasi pendaftaran lewat email, daftarkan URL katalog yang dipakai pada **Authentication → URL Configuration → Redirect URLs**. [Pengaturan redirect Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
-- Di **Data Kamar → Edit kamar**, pilih hingga empat foto per kamar. Foto dapat dipilih bertahap dan ditinjau sebelum disimpan. Enam kamar presentasi memakai foto ilustrasi [Unsplash](https://unsplash.com/license) sampai tersedia foto hasil unggahan. Foto katalog dapat dilihat publik.
+- Di **Data Kamar → Edit kamar**, kelola hingga empat foto per kamar. Pratinjau dan hapus foto satu per satu sebelum menyimpan. Foto ilustrasi [Unsplash](https://unsplash.com/license) tampil sampai dihapus atau diganti dengan foto unggahan. Foto katalog dapat dilihat publik.
 - Dari **Booking**, pengelola menerima pengajuan dan memasukkan tujuan transfer. Kamar ditahan untuk booking tersebut. Pelanggan unggah bukti melalui **Booking saya**. Pengelola membuka bukti dan memverifikasi pembayaran. Setelah pelanggan tiba, **Catat check-in** menyimpan penghuni, kamar, dan transaksi lunas.
 - Bukti transfer disimpan privat. Pemesan dapat mengunggah bukti untuk booking miliknya, sementara pengelola meninjau bukti dari panel Booking.
-- Untuk perpanjangan dan transaksi manual, buka **Riwayat & Laporan**, cari baris transaksi yang sesuai, lalu pilih **Tandai lunas**.
+- Untuk melihat masa sewa saat ini dan sebelumnya, klik nama penghuni atau pilih **Kelola sewa** dari **Data Penghuni**. Untuk melihat transaksi seluruh penghuni, gunakan **Riwayat & Laporan**. Pilih **Semua periode** agar sewa aktif ikut tampil.
 
 ---
 

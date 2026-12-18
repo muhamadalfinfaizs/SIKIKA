@@ -3,8 +3,9 @@
  * Merender rekap laporan bulanan dan tabel komposit 5 kolom (Stitch Precision Metric).
  */
 
-import { state } from "../core/state.js?v=8";
-import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js?v=8";
+import { state } from "../core/state.js?v=9";
+import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js?v=9";
+import { renderLeasePaymentActions } from "./lease-history.js?v=9";
 
 export function initFilterPeriodeLaporan() {
   const selectBulan = document.getElementById("laporan-filter-bulan");
@@ -166,7 +167,7 @@ export function renderLaporanView() {
   }
 
   const filterKamarId = selectFilterKamar?.value || "Semua";
-  const filterStatusSewa = document.getElementById("riwayat-filter-status")?.value || "Semua";
+  const filterStatusSewa = document.getElementById("riwayat-filter-status")?.value || "Selesai";
 
   const riwayatList = state.transaksiList.filter((t) => {
     if (filterKamarId !== "Semua" && t.kamar_id !== filterKamarId) return false;
@@ -181,7 +182,7 @@ export function renderLaporanView() {
     tbodyRiwayat.innerHTML = `
       <tr>
         <td colspan="5" class="py-10 px-6 text-center text-xs text-slate-500">
-          Belum ada log riwayat penyewaan kamar untuk filter yang dipilih.
+          ${filterStatusSewa === "Selesai" ? "Belum ada periode sewa selesai untuk pilihan ini." : "Belum ada periode sewa untuk pilihan ini."}
         </td>
       </tr>
     `;
@@ -191,15 +192,11 @@ export function renderLaporanView() {
   tbodyRiwayat.innerHTML = riwayatList
     .map((t) => {
       const isLunas = t.status_bayar === "Lunas";
-      const isBerjalan = t.status_sewa === "Berjalan";
       return `
         <tr class="hover:bg-slate-50/80 transition-colors">
           <td>
             <div class="font-display font-bold text-slate-900 text-xs">${escapeHtml(
               t.nomor_kamar
-            )}</div>
-            <div class="font-mono-data text-[11px] text-slate-400 mt-0.5">ID: ${escapeHtml(
-              t.kamar_id || "-"
             )}</div>
           </td>
           <td><span class="mobile-cell-label" aria-hidden="true">Penghuni</span>
@@ -209,40 +206,18 @@ export function renderLaporanView() {
             <div class="font-mono-data text-xs font-medium text-slate-800">${formatTanggal(
               t.tgl_mulai
             )} &ndash; ${formatTanggal(t.tgl_akhir)}</div>
-            <div class="font-mono-data text-[11px] text-slate-500 mt-0.5">Durasi: ${escapeHtml(
+            <div class="font-mono-data text-[11px] text-slate-500 mt-0.5">${escapeHtml(
               t.durasi_bulan
-            )} Bulan</div>
+            )} bulan</div>
           </td>
           <td class="text-right"><span class="mobile-cell-label" aria-hidden="true">Pembayaran</span>
             <div class="font-mono-data font-bold text-slate-900 text-xs">${formatRupiah(
               t.nominal_bayar
             )}</div>
-            <div class="mt-1">
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                isLunas
-                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                  : "bg-amber-50 text-amber-800 border border-amber-300"
-              }">
-                <span class="w-1.5 h-1.5 rounded-full ${
-                  isLunas ? "bg-emerald-500" : "bg-amber-500"
-                }"></span>${escapeHtml(t.status_bayar)}
-              </span>
-            </div>
+            <span class="tenant-payment ${isLunas ? "is-paid" : ""}">${escapeHtml(t.status_bayar)}</span>
           </td>
           <td class="text-right whitespace-nowrap">
-            <div class="tenant-actions">
-              <span class="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${
-                isBerjalan
-                  ? "bg-slate-900 text-white"
-                  : "bg-slate-100 text-slate-600 border border-slate-200"
-              }">${escapeHtml(t.status_sewa)}</span>
-              ${!isLunas ? `<button type="button" data-action="set-lunas" data-trx-id="${escapeHtml(t.id)}" class="secondary-button">Tandai lunas</button>` : ""}
-              <button type="button" data-action="cetak-kwitansi" data-trx-id="${escapeHtml(
-                t.id
-              )}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
-                Cetak Kwitansi
-              </button>
-            </div>
+            <div class="tenant-actions">${renderLeasePaymentActions(t)}</div>
           </td>
         </tr>
       `;

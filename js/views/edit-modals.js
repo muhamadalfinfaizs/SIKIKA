@@ -1,11 +1,11 @@
-import { state } from "../core/state.js?v=8";
-import { openFormModal } from "../core/ui.js?v=8";
-import { escapeHtml, formatRupiah } from "../core/utils.js?v=8";
-import { simpanFotoKamar } from "../services/booking-service.js?v=8";
-import { getCloudClient } from "../services/database-client.js?v=8";
-import { simpanDataKamar } from "../services/kamar-service.js?v=8";
-import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=8";
-import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=8";
+import { state } from "../core/state.js?v=9";
+import { openFormModal } from "../core/ui.js?v=9";
+import { escapeHtml, formatRupiah } from "../core/utils.js?v=9";
+import { simpanFotoKamar } from "../services/booking-service.js?v=9";
+import { getCloudClient } from "../services/database-client.js?v=9";
+import { simpanDataKamar } from "../services/kamar-service.js?v=9";
+import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=9";
+import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=9";
 
 const roomOptions = (options, selected) => options.map(([value, label]) =>
   `<option value="${value}"${String(selected ?? "") === value ? " selected" : ""}>${label}</option>`
@@ -31,11 +31,17 @@ export function openKamarModal(id) {
       ${canEditPhotos ? roomPhotoFields : ""}`,
     submitLabel: id ? "Simpan perubahan" : "Simpan kamar",
     save: (fields) => {
-      const saveRoom = (foto_paths) => simpanDataKamar({ ...fields, foto_paths }, state.kamarList, id);
+      const saveRoom = async (photoFields = {}) => {
+        const saved = await simpanDataKamar({ ...fields, ...photoFields }, state.kamarList, id);
+        const current = state.kamarList.find((item) => item.id === saved.id);
+        if (current) Object.assign(current, saved);
+      };
       if (!getPhotoChanges) return saveRoom();
-      const { files, removed } = getPhotoChanges();
-      if (!files.length && !removed.length) return saveRoom();
-      return simpanFotoKamar(room, files, removed, saveRoom);
+      const { files, removed, removeIllustration } = getPhotoChanges();
+      if (!files.length && !removed.length) {
+        return saveRoom(removeIllustration ? { foto_ilustrasi: false } : {});
+      }
+      return simpanFotoKamar(room, files, removed, (foto_paths) => saveRoom({ foto_paths, foto_ilustrasi: false }));
     },
     successMessage: id ? "Data kamar diperbarui." : "Kamar ditambahkan."
   });
