@@ -3,8 +3,8 @@
  * Mengelola login Email/Password, pemantauan sesi, dan Logout Admin.
  */
 
-import { STORAGE_KEYS, getLocalCollection } from "./local-storage.js?v=16";
-import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js?v=16";
+import { STORAGE_KEYS, getLocalCollection } from "./local-storage.js?v=17";
+import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js?v=17";
 
 export function needsLocalAdminSetup() {
   return !getCloudClient() && !getLocalCollection(STORAGE_KEYS.ADMIN, null);

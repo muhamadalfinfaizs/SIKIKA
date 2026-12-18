@@ -1,8 +1,8 @@
-import { state } from "../core/state.js?v=16";
-import { openFormModal, openModal } from "../core/ui.js?v=16";
-import { escapeHtml, formatRupiah, formatTanggal, formatTanggalLengkap } from "../core/utils.js?v=16";
-import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=16";
-import { getCloudClient } from "../services/database-client.js?v=16";
+import { state } from "../core/state.js?v=17";
+import { openFormModal, openModal } from "../core/ui.js?v=17";
+import { escapeHtml, formatRupiah, formatTanggal, formatTanggalLengkap } from "../core/utils.js?v=17";
+import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=17";
+import { getCloudClient } from "../services/database-client.js?v=17";
 
 const selesai = new Set(["Check-in", "Ditolak", "Dibatalkan"]);
 const bookingDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", dateStyle: "short" });
@@ -135,9 +135,10 @@ function renderBookingSummary(b) {
 
 function openCheckinBooking(b, backToDetail) {
   const today = bookingDate.format(new Date());
-  const notice = today < b.tgl_mulai
-    ? `Check-in dapat disimpan mulai ${escapeHtml(formatTanggalLengkap(b.tgl_mulai))}.`
-    : today >= b.tgl_akhir ? "Periode sewa telah berakhir." : "";
+  const expired = today >= b.tgl_akhir;
+  const notice = expired ? "Periode sewa telah berakhir." : today < b.tgl_mulai
+    ? `Check-in lebih awal akan menandai kamar terisi. Masa sewa dimulai ${escapeHtml(formatTanggalLengkap(b.tgl_mulai))}.`
+    : "";
 
   const form = openFormModal({
     title: "Check-in dari booking",
@@ -146,7 +147,7 @@ function openCheckinBooking(b, backToDetail) {
         <span class="booking-detail-status booking-detail-status--paid">Pembayaran lunas</span>
         ${notice ? `<p>${notice}</p>` : ""}
       </section>
-      <fieldset class="lease-fields"${notice ? " disabled" : ""}>
+      <fieldset class="lease-fields"${expired ? " disabled" : ""}>
         <label class="lease-field">NIK <input name="nik" maxlength="16" inputmode="numeric" pattern="[0-9]{16}" required></label>
         <label class="lease-field">Asal kota <input name="asal_kota"></label>
         <label class="lease-field">Kontak darurat <input name="kontak_darurat"></label>
@@ -157,7 +158,7 @@ function openCheckinBooking(b, backToDetail) {
     save: (fields) => checkinBooking(b.id, fields),
     successMessage: "Check-in tercatat sebagai lunas di riwayat sewa."
   });
-  if (notice) {
+  if (expired) {
     form.closest("dialog").querySelector('button[form="modal-form"]').disabled = true;
   }
 }

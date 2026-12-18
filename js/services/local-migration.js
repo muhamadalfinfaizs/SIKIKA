@@ -1,4 +1,4 @@
-import { DEFAULT_PROFIL_KOS, STORAGE_KEYS, getLocalCollection } from "./local-storage.js?v=16";
+import { DEFAULT_PROFIL_KOS, STORAGE_KEYS, getLocalCollection } from "./local-storage.js?v=17";
 
 const LEGACY_SEED_KEY = "kost_ika_initial_seeded_v1";
 const demoNiks = [

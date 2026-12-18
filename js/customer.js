@@ -1,12 +1,12 @@
-import { closeModal, openFormModal, openModal, resetModal, showToast } from "./core/ui.js?v=16";
-import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO } from "./core/utils.js?v=16";
+import { closeModal, openFormModal, openModal, resetModal, showToast } from "./core/ui.js?v=17";
+import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO } from "./core/utils.js?v=17";
 import {
   ajukanBooking, batalkanBooking, muatBooking, muatKatalog, unggahBukti
-} from "./services/booking-service.js?v=16";
-import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=16";
-import { resolveCustomerUser } from "./services/auth-service.js?v=16";
-import { catalogPhotos } from "./views/catalog-photos.js?v=16";
-import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=16";
+} from "./services/booking-service.js?v=17";
+import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=17";
+import { resolveCustomerUser } from "./services/auth-service.js?v=17";
+import { catalogPhotos } from "./views/catalog-photos.js?v=17";
+import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=17";
 
 const get = (id) => document.getElementById(id);
 let catalog = [];

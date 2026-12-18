@@ -1,7 +1,7 @@
-import { closeModal, openFormModal, openModal } from "../core/ui.js?v=16";
-import { escapeHtml, formatTanggalLengkap } from "../core/utils.js?v=16";
-import { resolveCustomerUser, signInCustomer } from "../services/auth-service.js?v=16";
-import { cloudResult, getCloudClient } from "../services/database-client.js?v=16";
+import { closeModal, openFormModal, openModal } from "../core/ui.js?v=17";
+import { escapeHtml, formatTanggalLengkap } from "../core/utils.js?v=17";
+import { resolveCustomerUser, signInCustomer } from "../services/auth-service.js?v=17";
+import { cloudResult, getCloudClient } from "../services/database-client.js?v=17";
 
 export function openCustomerAuth({ roomName, onSignedIn, signUp = false, identifier = "" }) {
   const emailHint = identifier.includes("@") ? identifier : "";
