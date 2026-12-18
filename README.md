@@ -97,7 +97,7 @@ Mode Supabase memerlukan internet. Untuk presentasi tanpa internet, buka [mode l
 - Setelah pelanggan mengirim bukti, buka **Booking → Periksa bukti**, cocokkan foto dan nominal dengan dana yang diterima, lalu pilih **Verifikasi lunas**. Form check-in langsung terbuka. Simpan saat pelanggan datang dan periode sewa sudah dimulai, atau buka kembali melalui **Catat check-in**.
 - Pengelola masuk dengan username **Admin** atau email akun pengelola. Pelanggan memakai akun sendiri di katalog. Hak pengelola diberikan melalui anggota `kost_ika_private.admin`. Supabase memeriksa peran dan kepemilikan booking pada setiap operasi.
 - Bukti transfer disimpan privat. Pemesan dapat mengunggah bukti untuk booking miliknya, sementara pengelola meninjau bukti dari panel Booking.
-- Untuk melihat masa sewa saat ini dan sebelumnya, klik nama penghuni atau pilih **Riwayat Sewa** dari **Data Penghuni**. Untuk melihat transaksi seluruh penghuni, gunakan **Riwayat & Laporan**. Pilih **Semua periode** agar sewa aktif ikut tampil.
+- Pilih **Riwayat Sewa** dari **Data Penghuni** untuk melihat periode sewa per orang, termasuk penghuni yang sudah check-out. Di **Riwayat & Laporan**, filter bulan dan tahun berlaku untuk rekap, riwayat, dan cetak laporan. Rekap dibuka dengan **Semua bulan** dan **Semua tahun**. Pada tabel riwayat, pilih **Semua status sewa** agar sewa aktif ikut tampil.
 
 ---
 

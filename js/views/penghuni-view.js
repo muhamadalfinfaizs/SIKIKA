@@ -1,7 +1,7 @@
-import { state } from "../core/state.js?v=15";
-import { escapeHtml, evaluasiJatuhTempo, formatRupiah, formatTanggal } from "../core/utils.js?v=15";
+import { state } from "../core/state.js?v=16";
+import { escapeHtml, evaluasiJatuhTempo, formatRupiah, formatTanggal } from "../core/utils.js?v=16";
 
-function renderRow({ tenant, room, lease, due }) {
+function renderRow({ tenant, room, lease, lastRoom, due }) {
   const tenantAttr = `data-penghuni-id="${escapeHtml(tenant.id)}"`;
   return `
     <tr>
@@ -20,7 +20,8 @@ function renderRow({ tenant, room, lease, due }) {
           <strong class="tenant-line">${escapeHtml(room.nomor_kamar)}</strong>
           <span class="tenant-detail">${lease ? `${escapeHtml(formatTanggal(lease.tgl_mulai))} – ` : "Sampai "}${escapeHtml(formatTanggal(room.tgl_akhir_sewa))}</span>
           ${due.isJatuhTempo ? `<span class="tenant-due">${escapeHtml(due.label)}</span>` : ""}
-        ` : '<span class="tenant-detail">Nonaktif</span>'}
+        ` : `<strong class="tenant-line">Nonaktif</strong>
+          ${lastRoom ? `<span class="tenant-detail">Terakhir di ${escapeHtml(lastRoom)}</span>` : ""}`}
       </td>
       <td><span class="mobile-cell-label" aria-hidden="true">Pembayaran</span>
         ${lease ? `<strong class="tenant-line">${formatRupiah(lease.nominal_bayar)}</strong>
@@ -29,9 +30,9 @@ function renderRow({ tenant, room, lease, due }) {
       <td class="text-right">
         <div class="tenant-actions">
           <button type="button" class="secondary-button" data-action="edit-penghuni" ${tenantAttr}>Edit</button>
-          ${room ? `<button type="button" class="secondary-button" data-action="kelola-sewa" data-kamar-id="${escapeHtml(room.id)}">Riwayat Sewa</button>`
-            : `<button type="button" class="secondary-button" data-action="assign-kamar-penghuni" ${tenantAttr}>Check-in</button>
-              <button type="button" class="secondary-button checkout-button" data-action="hapus-penghuni" ${tenantAttr}>Hapus</button>`}
+          <button type="button" class="secondary-button" data-action="riwayat-penghuni" ${tenantAttr}>Riwayat Sewa</button>
+          ${room ? "" : `<button type="button" class="secondary-button" data-action="assign-kamar-penghuni" ${tenantAttr}>Check-in</button>
+            <button type="button" class="secondary-button checkout-button" data-action="hapus-penghuni" ${tenantAttr}>Hapus</button>`}
         </div>
       </td>
     </tr>`;
@@ -46,16 +47,23 @@ export function renderPenghuniView() {
     .map((room) => [room.penghuni_aktif_id, room]));
   const leases = new Map(state.transaksiList.filter((lease) => lease.status_sewa === "Berjalan")
     .map((lease) => [lease.kamar_id, lease]));
+  const completed = new Map();
+  for (const lease of state.transaksiList) {
+    if (lease.status_sewa !== "Selesai" || !lease.penghuni_id) continue;
+    const previous = completed.get(lease.penghuni_id);
+    if (!previous || lease.tgl_mulai > previous.tgl_mulai) completed.set(lease.penghuni_id, lease);
+  }
 
   const rows = state.penghuniList.map((tenant) => {
     const room = rooms.get(tenant.id);
     const lease = room && leases.get(room.id);
-    return { tenant, room, lease, due: evaluasiJatuhTempo(room?.tgl_akhir_sewa) };
-  }).filter(({ tenant, room, due }) => {
+    const lastRoom = completed.get(tenant.id)?.nomor_kamar;
+    return { tenant, room, lease, lastRoom, due: evaluasiJatuhTempo(room?.tgl_akhir_sewa) };
+  }).filter(({ tenant, room, lastRoom, due }) => {
     if (status === "Terisi" && !room) return false;
     if (status === "Segera Jatuh Tempo" && !due.isJatuhTempo) return false;
     if (status === "Kosong" && room) return false;
-    return [tenant.nama_lengkap, tenant.nik, tenant.no_whatsapp, tenant.asal_kota, room?.nomor_kamar]
+    return [tenant.nama_lengkap, tenant.nik, tenant.no_whatsapp, tenant.asal_kota, room?.nomor_kamar || lastRoom]
       .some((value) => String(value ?? "").toLowerCase().includes(search));
   });
 

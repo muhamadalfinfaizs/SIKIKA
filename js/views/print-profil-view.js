@@ -2,16 +2,16 @@
  * VIEW MENU 6: PROFIL KOS [US-11] & MODUL CETAK KWITANSI / LAPORAN [US-12 & US-10] — KOST IKA
  */
 
-import { state } from "../core/state.js?v=15";
-import { openModal, closeModal, showToast } from "../core/ui.js?v=15";
+import { state } from "../core/state.js?v=16";
+import { openModal, closeModal, showToast } from "../core/ui.js?v=16";
 import {
   formatRupiah,
   formatTanggal,
   formatTanggalLengkap,
   getTodayISO,
   escapeHtml
-} from "../core/utils.js?v=15";
-import { getFilteredLaporanBulanan } from "./laporan-view.js?v=15";
+} from "../core/utils.js?v=16";
+import { getFilteredLaporanSewa } from "./laporan-view.js?v=16";
 
 export function renderProfilIdentity() {
   const p = state.profilKos || {};
@@ -159,8 +159,8 @@ export function openKwitansiPreviewAndPrint(trxId) {
   });
 }
 
-export function printLaporanBulanan() {
-  const { filtered, labelPeriode } = getFilteredLaporanBulanan();
+export function printLaporanSewa() {
+  const { filtered, labelPeriode } = getFilteredLaporanSewa();
   const profil = state.profilKos || {};
   const totalLunas = filtered
     .filter((t) => t.status_bayar === "Lunas")
@@ -186,7 +186,7 @@ export function printLaporanBulanan() {
           )} (${escapeHtml(profil.no_whatsapp_pengelola || "-")})</p>
         </div>
         <div class="text-right">
-          <h2 class="text-sm font-bold uppercase">Rekap sewa bulanan</h2>
+          <h2 class="text-sm font-bold uppercase">Rekap transaksi sewa</h2>
           <p class="text-xs text-slate-600">Periode: ${escapeHtml(labelPeriode)}</p>
           <p class="text-xs text-slate-600">Dicetak: ${formatTanggalLengkap(getTodayISO())}</p>
         </div>

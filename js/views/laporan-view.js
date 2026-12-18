@@ -1,62 +1,69 @@
 /**
- * VIEW MENU 5: RIWAYAT & LAPORAN BULANAN [US-09 & US-10] — KOST IKA
- * Merender rekap laporan bulanan dan tabel komposit 5 kolom (Stitch Precision Metric).
+ * RIWAYAT & LAPORAN SEWA [US-09 & US-10] — KOST IKA
  */
 
-import { state } from "../core/state.js?v=15";
-import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js?v=15";
-import { renderLeasePaymentActions } from "./lease-history.js?v=15";
+import { state } from "../core/state.js?v=16";
+import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js?v=16";
+import { renderLeasePaymentActions } from "./lease-history.js?v=16";
 
 export function initFilterPeriodeLaporan() {
   const selectBulan = document.getElementById("laporan-filter-bulan");
-  const selectTahun = document.getElementById("laporan-filter-tahun");
-  const now = new Date();
-  const currentMonth = now.getMonth() + 1;
-  const currentYear = now.getFullYear();
-
   if (selectBulan) {
-    const options = [
-      `<option value="Semua">Semua Bulan</option>`,
+    selectBulan.innerHTML = [
+      '<option value="Semua">Semua bulan</option>',
       ...NAMA_BULAN.map((nama, idx) => `<option value="${idx + 1}">${nama}</option>`)
-    ];
-    selectBulan.innerHTML = options.join("");
-    selectBulan.value = String(currentMonth);
+    ].join("");
   }
-
-  if (selectTahun) {
-    const years = [currentYear - 1, currentYear, currentYear + 1];
-    selectTahun.innerHTML = years.map((y) => `<option value="${y}">${y}</option>`).join("");
-    selectTahun.value = String(currentYear);
-  }
+  updateFilterTahun();
 }
 
-export function getFilteredLaporanBulanan() {
+function parsePeriodeSewa(transaksi) {
+  const date = transaksi.tgl_mulai || transaksi.created_at || "";
+  const match = /^(\d{4,})-(0?[1-9]|1[0-2])(?:-|$)/.exec(date);
+  return match ? { tahun: Number(match[1]), bulan: Number(match[2]) } : null;
+}
+
+function updateFilterTahun() {
+  const selectTahun = document.getElementById("laporan-filter-tahun");
+  if (!selectTahun) return;
+
+  const years = new Set([new Date().getFullYear()]);
+  for (const transaksi of state.transaksiList) {
+    const periode = parsePeriodeSewa(transaksi);
+    if (periode) years.add(periode.tahun);
+  }
+  const options = [
+    '<option value="Semua">Semua tahun</option>',
+    ...[...years].sort((a, b) => b - a).map((year) => `<option value="${year}">${year}</option>`)
+  ].join("");
+  if (selectTahun.innerHTML === options) return;
+  const previous = selectTahun.value;
+  selectTahun.innerHTML = options;
+  if (years.has(Number(previous))) selectTahun.value = previous;
+}
+
+export function getFilteredLaporanSewa() {
   const bulanVal = document.getElementById("laporan-filter-bulan")?.value || "Semua";
-  const tahunVal =
-    Number(document.getElementById("laporan-filter-tahun")?.value) || new Date().getFullYear();
+  const tahunVal = document.getElementById("laporan-filter-tahun")?.value || "Semua";
 
   const filtered = state.transaksiList.filter((t) => {
-    const refDate = t.tgl_mulai || (t.created_at ? String(t.created_at).slice(0, 10) : "");
-    const parts = String(refDate).split("-");
-    if (parts.length < 2) return false;
-    const y = Number(parts[0]);
-    const m = Number(parts[1]);
-
-    if (y !== tahunVal) return false;
-    if (bulanVal !== "Semua" && m !== Number(bulanVal)) return false;
-    return true;
+    if (bulanVal === "Semua" && tahunVal === "Semua") return true;
+    const periode = parsePeriodeSewa(t);
+    return Boolean(periode)
+      && (tahunVal === "Semua" || periode.tahun === Number(tahunVal))
+      && (bulanVal === "Semua" || periode.bulan === Number(bulanVal));
   });
 
-  const labelPeriode =
-    bulanVal === "Semua"
-      ? `Tahun ${tahunVal} (Semua Bulan)`
-      : `${NAMA_BULAN[Number(bulanVal) - 1]} ${tahunVal}`;
+  const bulan = NAMA_BULAN[Number(bulanVal) - 1];
+  const tahun = tahunVal === "Semua" ? "" : tahunVal;
+  const labelPeriode = bulan ? `${bulan} ${tahun || "(semua tahun)"}` : tahun ? `Tahun ${tahun}` : "Semua periode";
 
   return { filtered, labelPeriode };
 }
 
 export function renderLaporanView() {
-  const { filtered, labelPeriode } = getFilteredLaporanBulanan();
+  updateFilterTahun();
+  const { filtered, labelPeriode } = getFilteredLaporanSewa();
 
   const totalLunas = filtered
     .filter((t) => t.status_bayar === "Lunas")
@@ -78,7 +85,8 @@ export function renderLaporanView() {
   document.getElementById("lap-jumlah-trx").textContent = `${filtered.length} Transaksi`;
   document.getElementById(
     "lap-periode-label"
-  ).textContent = `Daftar Transaksi Sewa — Periode ${labelPeriode}`;
+  ).textContent = `Daftar transaksi sewa · ${labelPeriode}`;
+  document.getElementById("riwayat-periode-label").textContent = labelPeriode;
 
   const tbodyBulanan = document.getElementById("tbody-laporan-bulanan");
   if (tbodyBulanan) {
@@ -101,9 +109,6 @@ export function renderLaporanView() {
               <td>
                 <div class="font-display font-bold text-slate-900 text-xs">${escapeHtml(
                   t.nomor_kamar
-                )}</div>
-                <div class="font-mono-data text-[11px] text-slate-400 mt-0.5">Input: ${formatTanggal(
-                  t.tgl_mulai
                 )}</div>
               </td>
               <td><span class="mobile-cell-label" aria-hidden="true">Penghuni</span>
@@ -169,7 +174,7 @@ export function renderLaporanView() {
   const filterKamarId = selectFilterKamar?.value || "Semua";
   const filterStatusSewa = document.getElementById("riwayat-filter-status")?.value || "Selesai";
 
-  const riwayatList = state.transaksiList.filter((t) => {
+  const riwayatList = filtered.filter((t) => {
     if (filterKamarId !== "Semua" && t.kamar_id !== filterKamarId) return false;
     if (filterStatusSewa !== "Semua" && t.status_sewa !== filterStatusSewa) return false;
     return true;

@@ -1,8 +1,8 @@
-import { state } from "../core/state.js?v=15";
-import { openFormModal, openModal } from "../core/ui.js?v=15";
-import { escapeHtml, formatRupiah, formatTanggal, formatTanggalLengkap } from "../core/utils.js?v=15";
-import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=15";
-import { getCloudClient } from "../services/database-client.js?v=15";
+import { state } from "../core/state.js?v=16";
+import { openFormModal, openModal } from "../core/ui.js?v=16";
+import { escapeHtml, formatRupiah, formatTanggal, formatTanggalLengkap } from "../core/utils.js?v=16";
+import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=16";
+import { getCloudClient } from "../services/database-client.js?v=16";
 
 const selesai = new Set(["Check-in", "Ditolak", "Dibatalkan"]);
 const bookingDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", dateStyle: "short" });

@@ -1,8 +1,8 @@
-import { state } from "../core/state.js?v=15";
-import { closeModal, openModal, showToast } from "../core/ui.js?v=15";
-import { addMonthsISO, escapeHtml, formatRupiah, getTodayISO, hitungDurasiBulan } from "../core/utils.js?v=15";
-import { simpanDataPenghuni } from "../services/penghuni-service.js?v=15";
-import { catatTransaksiSewa, checkinPenghuniBaru, prosesCheckoutKamar } from "../services/transaksi-service.js?v=15";
+import { state } from "../core/state.js?v=16";
+import { closeModal, openModal, showToast } from "../core/ui.js?v=16";
+import { addMonthsISO, escapeHtml, formatRupiah, getTodayISO, hitungDurasiBulan } from "../core/utils.js?v=16";
+import { simpanDataPenghuni } from "../services/penghuni-service.js?v=16";
+import { catatTransaksiSewa, checkinPenghuniBaru, prosesCheckoutKamar } from "../services/transaksi-service.js?v=16";
 
 const errorLine = '<p class="modal-form-error hidden" role="alert"></p>';
 const cancelButton = '<button type="button" class="secondary-button" data-cancel-sewa>Batal</button>';

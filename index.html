@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIKIKA — Sistem Informasi Kos Ika</title>
-  <link rel="stylesheet" href="./css/tailwind.css?v=15" />
-  <link rel="stylesheet" href="./css/styles.css?v=15" />
-  <link rel="stylesheet" href="./css/booking.css?v=15" />
+  <link rel="stylesheet" href="./css/tailwind.css?v=16" />
+  <link rel="stylesheet" href="./css/styles.css?v=16" />
+  <link rel="stylesheet" href="./css/booking.css?v=16" />
 </head>
 <body class="min-h-screen text-slate-900">
 
@@ -250,11 +250,11 @@
       <section id="view-laporan" class="hidden space-y-6">
         <div class="surface-card p-6 space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-            <div><h3 class="font-display text-sm font-bold text-slate-900">Rekap bulanan</h3><p class="text-xs text-slate-500 mt-0.5">Nilai sewa dikelompokkan menurut tanggal mulai sewa.</p></div>
+            <div><h3 class="font-display text-sm font-bold text-slate-900">Rekap transaksi sewa</h3><p class="text-xs text-slate-500 mt-0.5">Filter periode berlaku untuk rekap dan riwayat, berdasarkan tanggal mulai sewa.</p></div>
             <div class="flex flex-wrap items-center gap-2.5">
               <select id="laporan-filter-bulan" aria-label="Bulan laporan" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"></select>
               <select id="laporan-filter-tahun" aria-label="Tahun laporan" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-mono-data font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"></select>
-              <button type="button" id="btn-cetak-laporan" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">Cetak Laporan Bulanan</button>
+              <button type="button" id="btn-cetak-laporan" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">Cetak laporan</button>
             </div>
           </div>
 
@@ -266,10 +266,10 @@
           </div>
 
           <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between"><span id="lap-periode-label" class="font-display text-xs font-bold text-slate-800">Daftar Transaksi Bulan Ini</span></div>
+            <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between"><span id="lap-periode-label" class="font-display text-xs font-bold text-slate-800">Daftar transaksi sewa</span></div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse table-precision" role="table">
-                <thead><tr><th>Unit &amp; Tgl Input</th><th>Nama Penghuni</th><th>Periode &amp; Durasi Sewa</th><th class="text-right">Nominal &amp; Status Bayar</th><th class="text-right">Dokumen</th></tr></thead>
+                <thead><tr><th>Kamar</th><th>Nama penghuni</th><th>Periode &amp; durasi</th><th class="text-right">Pembayaran</th><th class="text-right">Dokumen</th></tr></thead>
                 <tbody id="tbody-laporan-bulanan" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
               </table>
             </div>
@@ -278,10 +278,10 @@
 
         <div class="surface-card overflow-hidden">
           <div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div><h3 class="font-display text-sm font-bold text-slate-900">Riwayat sewa</h3></div>
+            <div><h3 class="font-display text-sm font-bold text-slate-900">Riwayat sewa</h3><p class="text-xs text-slate-500 mt-0.5" id="riwayat-periode-label"></p></div>
             <div class="flex flex-wrap items-center gap-2.5">
               <select id="riwayat-filter-kamar" aria-label="Kamar dalam riwayat" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Semua">Semua kamar</option></select>
-              <select id="riwayat-filter-status" aria-label="Periode sewa dalam riwayat" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Selesai">Sewa selesai</option><option value="Semua">Semua periode</option></select>
+              <select id="riwayat-filter-status" aria-label="Status sewa dalam riwayat" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Selesai">Sewa selesai</option><option value="Semua">Semua status sewa</option></select>
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -360,6 +360,6 @@
   <!-- 4. AREA KHUSUS CETAK (@media print) UNTUK KWITANSI [US-12] & LAPORAN [US-10] -->
   <div id="print-area"></div>
 
-  <script type="module" src="./js/bootstrap.js?v=15"></script>
+  <script type="module" src="./js/bootstrap.js?v=16"></script>
 </body>
 </html>
