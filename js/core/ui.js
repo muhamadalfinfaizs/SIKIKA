@@ -2,7 +2,7 @@
  * KOMPONEN ANTARMUKA UMUM (TOAST, MODAL, & NAVIGASI MENU) — KOST IKA
  */
 
-import { state, MENU_META } from "./state.js?v=10";
+import { state, MENU_META } from "./state.js?v=11";
 
 export function showToast(message, type = "success") {
   const container = document.getElementById("toast-container");
@@ -44,6 +44,11 @@ export function openModal({ title, bodyHtml, footerHtml, maxWidthClass = "max-w-
 export function closeModal() {
   const backdrop = document.getElementById("modal-backdrop");
   if (backdrop?.open) backdrop.close();
+}
+
+export function resetModal() {
+  closeModal();
+  for (const id of ["modal-title", "modal-body", "modal-footer"]) document.getElementById(id).replaceChildren();
 }
 
 export function openFormModal({ title, fieldsHtml, submitLabel, save, successMessage, wide = false, danger = false }) {

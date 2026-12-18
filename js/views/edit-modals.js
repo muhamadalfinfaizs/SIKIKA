@@ -1,11 +1,11 @@
-import { state } from "../core/state.js?v=10";
-import { openFormModal } from "../core/ui.js?v=10";
-import { escapeHtml, formatRupiah } from "../core/utils.js?v=10";
-import { simpanFotoKamar } from "../services/booking-service.js?v=10";
-import { getCloudClient } from "../services/database-client.js?v=10";
-import { simpanDataKamar } from "../services/kamar-service.js?v=10";
-import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=10";
-import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=10";
+import { state } from "../core/state.js?v=11";
+import { openFormModal } from "../core/ui.js?v=11";
+import { escapeHtml, formatRupiah } from "../core/utils.js?v=11";
+import { simpanFotoKamar, simpanRekeningKos } from "../services/booking-service.js?v=11";
+import { getCloudClient } from "../services/database-client.js?v=11";
+import { simpanDataKamar } from "../services/kamar-service.js?v=11";
+import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=11";
+import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=11";
 
 const roomOptions = (options, selected) => options.map(([value, label]) =>
   `<option value="${value}"${String(selected ?? "") === value ? " selected" : ""}>${label}</option>`
@@ -60,6 +60,33 @@ export function openProfilModal() {
     submitLabel: "Simpan perubahan",
     save: simpanProfilKos,
     successMessage: "Profil kos diperbarui."
+  });
+}
+
+export function renderRekeningKos() {
+  const rekening = state.rekeningKos;
+  document.getElementById("profil-rekening-kos").classList.toggle("hidden", !getCloudClient());
+  document.getElementById("profil-rekening-kosong").classList.toggle("hidden", Boolean(rekening));
+  document.getElementById("profil-rekening-data").classList.toggle("hidden", !rekening);
+  document.getElementById("rekening-bank").textContent = rekening?.bank || "";
+  document.getElementById("rekening-nomor").textContent = rekening?.nomor || "";
+  document.getElementById("rekening-atas-nama").textContent = rekening?.atas_nama || "";
+}
+
+export function openRekeningModal() {
+  const rekening = state.rekeningKos || {};
+  openFormModal({
+    title: "Rekening pembayaran",
+    fieldsHtml: `
+      <label class="lease-field">Bank <input name="bank" maxlength="100" value="${escapeHtml(rekening.bank)}" required></label>
+      <label class="lease-field">Nomor rekening <input name="nomor" inputmode="numeric" maxlength="32" value="${escapeHtml(rekening.nomor)}" required></label>
+      <label class="lease-field">Atas nama <input name="atas_nama" maxlength="100" value="${escapeHtml(rekening.atas_nama)}" required></label>`,
+    submitLabel: "Simpan rekening",
+    save: async (fields) => {
+      state.rekeningKos = await simpanRekeningKos(fields);
+      renderRekeningKos();
+    },
+    successMessage: "Rekening pembayaran disimpan."
   });
 }
 

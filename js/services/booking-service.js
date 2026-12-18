@@ -1,4 +1,4 @@
-import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=10";
+import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=11";
 
 const PHOTO_BUCKET = "sikika-foto-kamar";
 const PROOF_BUCKET = "sikika-bukti-bayar";
@@ -70,6 +70,19 @@ export function kelolaBooking(booking, action, notes) {
   return cloudMutation(getCloudClient().rpc("sikika_kelola_booking", {
     p_booking: booking.id, p_aksi: action, p_catatan: notes || null, p_bukti: booking.bukti_path
   }));
+}
+
+export function simpanRekeningKos(fields) {
+  const bank = fields.bank.trim();
+  const nomor = fields.nomor.replace(/\s/g, "");
+  const atasNama = fields.atas_nama.trim();
+  if (!bank || !atasNama || bank.length > 100 || atasNama.length > 100) {
+    throw new Error("Isi bank dan nama pemilik rekening. Gunakan maksimal 100 karakter per kolom.");
+  }
+  if (!/^[0-9]{1,32}$/.test(nomor)) throw new Error("Nomor rekening harus berupa angka, maksimal 32 digit.");
+  return cloudMutation(getCloudClient().from("rekening_kos")
+    .upsert({ pengaturan_utama: true, bank, nomor, atas_nama: atasNama })
+    .select("bank,nomor,atas_nama").single());
 }
 
 export async function buktiBayarUrl(path) {

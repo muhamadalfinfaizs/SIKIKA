@@ -1,8 +1,8 @@
-import { state } from "../core/state.js?v=10";
-import { openFormModal, openModal, showToast } from "../core/ui.js?v=10";
-import { escapeHtml, formatRupiah, formatTanggal } from "../core/utils.js?v=10";
-import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=10";
-import { getCloudClient } from "../services/database-client.js?v=10";
+import { state } from "../core/state.js?v=11";
+import { openFormModal, openModal, showToast } from "../core/ui.js?v=11";
+import { escapeHtml, formatRupiah, formatTanggal } from "../core/utils.js?v=11";
+import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=11";
+import { getCloudClient } from "../services/database-client.js?v=11";
 
 const selesai = new Set(["Check-in", "Ditolak", "Dibatalkan"]);
 
@@ -66,7 +66,7 @@ export async function openBookingAdmin(b) {
 }
 
 const bookActions = {
-  terima: ["Terima booking", "Bank, nomor rekening, dan nama pemilik rekening", "Booking diterima. Pelanggan dapat mengunggah bukti."],
+  terima: ["Terima booking", "", "Booking diterima. Pelanggan dapat mengunggah bukti."],
   tolak: ["Tolak booking", "Alasan penolakan", "Booking ditolak."],
   ulangi: ["Minta bukti baru", "Apa yang perlu diperbaiki?", "Permintaan unggah ulang dikirim."],
   lunas: ["Verifikasi lunas", "", "Pembayaran booking terverifikasi."],
@@ -79,6 +79,15 @@ export function actOnBooking(id, action) {
   if (action === "detail") { void openBookingAdmin(b); return; }
   const summary = `<div class="lease-summary"><strong>${escapeHtml(b.nama)} · ${escapeHtml(b.nomor_kamar)}</strong>
     <p>${formatRupiah(b.total)} · ${escapeHtml(formatTanggal(b.tgl_mulai))} – ${escapeHtml(formatTanggal(b.tgl_akhir))}</p></div>`;
+  const rekening = state.rekeningKos;
+  if (action === "terima" && !rekening) {
+    openModal({
+      title: "Isi rekening pembayaran",
+      bodyHtml: "<p>Simpan rekening pemilik di Profil Kos untuk menerima booking.</p>",
+      footerHtml: '<button type="button" data-action="edit-rekening" class="primary-button">Isi rekening</button>'
+    });
+    return;
+  }
   if (action === "checkin") {
     openFormModal({
       title: "Check-in dari booking",
@@ -95,11 +104,16 @@ export function actOnBooking(id, action) {
   }
   const [label, prompt, successMessage] = bookActions[action] || [];
   if (!label) return;
+  const confirmation = action === "terima"
+    ? `<div class="lease-summary"><strong>Rekening untuk pelanggan</strong>
+      <p>${escapeHtml(rekening.bank)} · ${escapeHtml(rekening.nomor)}</p>
+      <p>Atas nama ${escapeHtml(rekening.atas_nama)}</p></div>`
+    : "<p>Konfirmasi bahwa dana dengan nominal di atas sudah diterima.</p>";
   openFormModal({
     title: label,
     fieldsHtml: `${summary}${prompt
       ? `<label class="lease-field">${prompt}<textarea name="catatan" rows="3" maxlength="1000" required></textarea></label>`
-      : "<p>Konfirmasi bahwa dana dengan nominal di atas sudah diterima.</p>"}`,
+      : confirmation}`,
     submitLabel: label,
     danger: action === "tolak" || action === "batal_lunas",
     save: ({ catatan }) => kelolaBooking(b, action, catatan),

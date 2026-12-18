@@ -3,7 +3,7 @@
  * Menyimpan state reaktif kamar, penghuni, dan transaksi dan konfigurasi halaman SPA.
  */
 
-import { DEFAULT_PROFIL_KOS } from "../services/local-storage.js?v=10";
+import { DEFAULT_PROFIL_KOS } from "../services/local-storage.js?v=11";
 
 export const state = {
   user: null,
@@ -12,6 +12,7 @@ export const state = {
   penghuniList: [],
   transaksiList: [],
   bookingList: [],
+  rekeningKos: null,
   profilKos: { ...DEFAULT_PROFIL_KOS },
   unsubscribeData: null
 };

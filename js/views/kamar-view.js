@@ -3,8 +3,8 @@
  * Merender tabel komposit 5 kolom (Stitch Precision Metric) agar kolom tidak saling bertempelan.
  */
 
-import { state } from "../core/state.js?v=10";
-import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js?v=10";
+import { state } from "../core/state.js?v=11";
+import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js?v=11";
 
 export function renderKamarView() {
   const countEl = document.getElementById("kamar-table-count");

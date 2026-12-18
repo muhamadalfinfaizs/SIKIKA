@@ -3,11 +3,17 @@
  * Mengelola login Email/Password, pemantauan sesi, dan Logout Admin.
  */
 
-import { STORAGE_KEYS, getLocalCollection } from "./local-storage.js?v=10";
-import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js?v=10";
+import { STORAGE_KEYS, getLocalCollection } from "./local-storage.js?v=11";
+import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js?v=11";
 
 export function needsLocalAdminSetup() {
   return !getCloudClient() && !getLocalCollection(STORAGE_KEYS.ADMIN, null);
+}
+
+export async function resolveCustomerUser(session) {
+  if (!session?.user) return null;
+  const allowed = await cloudResult(getCloudClient().rpc("sikika_is_customer"));
+  return allowed === true ? session.user : null;
 }
 
 async function deriveVerifier(password, salt) {
@@ -24,8 +30,7 @@ export function subscribeAuthState(callback) {
   const cloud = getCloudClient();
   if (cloud) {
     let generation = 0;
-    const { data: { subscription } } = cloud.auth.onAuthStateChange((event, session) => {
-      if (event === "TOKEN_REFRESHED") return;
+    const { data: { subscription } } = cloud.auth.onAuthStateChange((_event, session) => {
       const request = ++generation;
       if (!session?.user) {
         callback(null);
@@ -34,7 +39,7 @@ export function subscribeAuthState(callback) {
       setTimeout(async () => {
         let authorized = false;
         try {
-          authorized = await cloudResult(cloud.rpc("kost_ika_is_admin"));
+          authorized = await cloudResult(cloud.rpc("kost_ika_is_admin")) === true;
         } catch (err) {
           console.warn("Gagal memeriksa akses pengelola Supabase.", err.message);
         }
@@ -72,9 +77,13 @@ export async function loginAdmin(emailInput, passwordInput) {
   if (cloud) {
     const { error } = await cloud.auth.signInWithPassword({ email, password });
     if (error) throw new Error(error.message);
-    if (!(await cloudResult(cloud.rpc("kost_ika_is_admin")))) {
+    try {
+      if (await cloudResult(cloud.rpc("kost_ika_is_admin")) !== true) {
+        throw new Error("Akun pelanggan hanya bisa masuk dari halaman katalog.");
+      }
+    } catch (err) {
       await cloud.auth.signOut({ scope: "local" });
-      throw new Error("Akun ini belum terdaftar sebagai pengelola Kost Ika.");
+      throw err;
     }
     return;
   }

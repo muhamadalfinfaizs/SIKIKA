@@ -3,21 +3,23 @@
  * Menginisialisasi layanan basis data, autentikasi, langganan real-time, dan render view.
  */
 
-import { state } from "./core/state.js?v=10";
-import { setMobileMenuOpen, switchMenu } from "./core/ui.js?v=10";
-import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=10";
-import { bindAppEvents } from "./core/events.js?v=10";
+import { state } from "./core/state.js?v=11";
+import { resetModal, setMobileMenuOpen, switchMenu } from "./core/ui.js?v=11";
+import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=11";
+import { bindAppEvents } from "./core/events.js?v=11";
 
-import { initDatabaseService } from "./services/database-client.js?v=10";
-import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=10";
-import { subscribeAllCollections } from "./services/realtime-service.js?v=10";
+import { initDatabaseService } from "./services/database-client.js?v=11";
+import { DEFAULT_PROFIL_KOS } from "./services/local-storage.js?v=11";
+import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=11";
+import { subscribeAllCollections } from "./services/realtime-service.js?v=11";
 
-import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=10";
-import { renderKamarView } from "./views/kamar-view.js?v=10";
-import { renderPenghuniView } from "./views/penghuni-view.js?v=10";
-import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=10";
-import { renderProfilIdentity } from "./views/print-profil-view.js?v=10";
-import { renderBookingAdmin } from "./views/booking-admin.js?v=10";
+import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=11";
+import { renderKamarView } from "./views/kamar-view.js?v=11";
+import { renderPenghuniView } from "./views/penghuni-view.js?v=11";
+import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=11";
+import { renderProfilIdentity } from "./views/print-profil-view.js?v=11";
+import { renderBookingAdmin } from "./views/booking-admin.js?v=11";
+import { renderRekeningKos } from "./views/edit-modals.js?v=11";
 
 let dataReady = false;
 
@@ -27,14 +29,18 @@ function setDataStatus(message) {
   status.classList.toggle("hidden", !message);
 }
 
-export function renderAllViews() {
-  if (!dataReady) return;
+function renderDataViews() {
   renderSidebarBadges();
   renderDasborView();
   renderKamarView();
   renderPenghuniView();
   renderLaporanView();
   renderBookingAdmin();
+  renderRekeningKos();
+}
+
+export function renderAllViews() {
+  if (dataReady) renderDataViews();
 }
 
 function showLoginView() {
@@ -53,6 +59,16 @@ function showLoginView() {
     state.unsubscribeData = null;
   }
   document.getElementById("app-view").classList.add("hidden");
+  Object.assign(state, {
+    kamarList: [], penghuniList: [], transaksiList: [], bookingList: [],
+    profilKos: { ...DEFAULT_PROFIL_KOS }, rekeningKos: null
+  });
+  for (const id of ["sidebar-admin-email", "profil-admin-email", "print-area"]) {
+    document.getElementById(id).replaceChildren();
+  }
+  resetModal();
+  renderDataViews();
+  renderProfilIdentity();
   document.getElementById("login-view").classList.remove("hidden");
 }
 

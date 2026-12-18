@@ -1,6 +1,6 @@
-import { migrateLegacyDemo } from "./local-migration.js?v=10";
+import { migrateLegacyDemo } from "./local-migration.js?v=11";
 
-export { getLocalCollection } from "./local-storage.js?v=10";
+export { getLocalCollection } from "./local-storage.js?v=11";
 
 let cloudClient = null;
 const cloudListeners = new Set();
@@ -15,7 +15,7 @@ export const localSubscribers = {
 
 async function readSupabaseConfig() {
   try {
-    const { supabaseConfig } = await import("../supabase-config.js?v=10");
+    const { supabaseConfig } = await import("../supabase-config.js?v=11");
     if (typeof supabaseConfig?.url !== "string" || typeof supabaseConfig.publishableKey !== "string") {
       throw new Error("Ekspor supabaseConfig harus memiliki url dan publishableKey.");
     }
@@ -27,6 +27,9 @@ async function readSupabaseConfig() {
 
 export async function initDatabaseService({ customer = false } = {}) {
   if (new URLSearchParams(location.search).get("mode") === "local") {
+    if (customer || !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+      throw new Error("Mode pengelola offline tersedia di localhost.");
+    }
     migrateLegacyDemo();
     return { mode: "local" };
   }

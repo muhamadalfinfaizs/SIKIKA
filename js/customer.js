@@ -1,17 +1,28 @@
-import { closeModal, openFormModal, openModal } from "./core/ui.js?v=10";
-import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO } from "./core/utils.js?v=10";
+import { closeModal, openFormModal, openModal, resetModal, showToast } from "./core/ui.js?v=11";
+import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO } from "./core/utils.js?v=11";
 import {
   ajukanBooking, batalkanBooking, muatBooking, muatKatalog, unggahBukti
-} from "./services/booking-service.js?v=10";
-import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=10";
-import { catalogPhotos } from "./views/catalog-photos.js?v=10";
-import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=10";
+} from "./services/booking-service.js?v=11";
+import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=11";
+import { resolveCustomerUser } from "./services/auth-service.js?v=11";
+import { catalogPhotos } from "./views/catalog-photos.js?v=11";
+import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=11";
 
 const get = (id) => document.getElementById(id);
 let catalog = [];
 let bookings = [];
 let user = null;
 let requestVersion = 0;
+
+function setCustomer(next) {
+  if (user?.id === next?.id) return false;
+  if (user) resetModal();
+  user = next;
+  bookings = [];
+  requestVersion += 1;
+  renderBookings();
+  return true;
+}
 
 function renderCatalog() {
   const rooms = get("catalog-filter").value === "open" ? catalog.filter((room) => room.tersedia) : catalog;
@@ -84,8 +95,7 @@ function requestLogin(room) {
   openCustomerAuth({
     roomName: room?.nomor_kamar,
     onSignedIn: (signedInUser) => {
-      user = signedInUser;
-      renderBookings();
+      setCustomer(signedInUser);
       if (room) openBooking(room);
       void refresh();
     }
@@ -167,15 +177,27 @@ async function bootstrap() {
     const cloud = getCloudClient();
     if (!cloud) throw new Error("Katalog pelanggan memerlukan koneksi internet.");
     const { session } = await cloudResult(cloud.auth.getSession());
-    user = session?.user ?? null;
+    try {
+      user = await resolveCustomerUser(session);
+    } catch (err) {
+      showToast("Sesi pelanggan belum dapat diverifikasi.", "warning");
+    }
     renderBookings();
     await refresh();
+    let authVersion = 0;
     cloud.auth.onAuthStateChange((_event, next) => {
-      if (user?.id === next?.user.id) return;
-      user = next?.user ?? null;
-      bookings = [];
-      renderBookings();
-      setTimeout(refresh, 0);
+      const version = ++authVersion;
+      if (user?.id !== next?.user?.id && setCustomer(null)) setTimeout(refresh, 0);
+      if (!next?.user) return;
+      setTimeout(async () => {
+        let customer = null;
+        try {
+          customer = await resolveCustomerUser(next);
+        } catch (err) {
+          if (version === authVersion) showToast("Sesi pelanggan belum dapat diverifikasi.", "warning");
+        }
+        if (version === authVersion && setCustomer(customer)) void refresh();
+      }, 0);
     });
     get("catalog-filter").addEventListener("change", renderCatalog);
     get("refresh-bookings").addEventListener("click", refresh);

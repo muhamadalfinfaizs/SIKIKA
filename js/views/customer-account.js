@@ -1,6 +1,7 @@
-import { closeModal, openFormModal, openModal } from "../core/ui.js?v=10";
-import { escapeHtml } from "../core/utils.js?v=10";
-import { cloudResult, getCloudClient } from "../services/database-client.js?v=10";
+import { closeModal, openFormModal, openModal } from "../core/ui.js?v=11";
+import { escapeHtml } from "../core/utils.js?v=11";
+import { resolveCustomerUser } from "../services/auth-service.js?v=11";
+import { cloudResult, getCloudClient } from "../services/database-client.js?v=11";
 
 export function openCustomerAuth({ roomName, onSignedIn, signUp = false, email = "" }) {
   const form = openFormModal({
@@ -35,8 +36,17 @@ export function openCustomerAuth({ roomName, onSignedIn, signUp = false, email =
       if (result.error?.code === "invalid_credentials") throw new Error("Email atau kata sandi salah.");
       if (result.error?.code === "email_not_confirmed") throw new Error("Konfirmasi email sebelum masuk.");
       const data = await cloudResult(result);
-      if (data.session) onSignedIn(data.session.user);
-      else if (signUp) openConfirmation(email, { roomName, onSignedIn });
+      if (data.session) {
+        let customer;
+        try {
+          customer = await resolveCustomerUser(data.session);
+          if (!customer) throw new Error("Akun pengelola hanya bisa masuk dari halaman pengelola.");
+        } catch (err) {
+          await auth.signOut({ scope: "local" });
+          throw err;
+        }
+        onSignedIn(customer);
+      } else if (signUp) openConfirmation(email, { roomName, onSignedIn });
     },
     successMessage: signUp ? "Pendaftaran diterima." : "Berhasil masuk."
   });
