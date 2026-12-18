@@ -85,6 +85,88 @@
 .booking-card .lease-actions { margin-top: .4rem; }
 .booking-note { white-space: pre-wrap; }
 .booking-proof { display: block; max-height: 48vh; max-width: 100%; object-fit: contain; margin-inline: auto; border-radius: 8px; }
+
+#modal-backdrop:has(.booking-admin-panel) { width: min(40rem, calc(100% - 2rem)); }
+#modal-backdrop:has(.booking-admin-confirmation) { width: min(34rem, calc(100% - 2rem)); }
+#modal-backdrop:has(.booking-admin-panel, .booking-admin-confirmation) #modal-box { max-width: none; }
+#modal-backdrop:has(.booking-admin-panel, .booking-admin-confirmation) #modal-title {
+  color: #142b26;
+  font-size: 1.25rem;
+  letter-spacing: -.025em;
+}
+#modal-backdrop:has(.booking-admin-panel, .booking-admin-confirmation) #btn-modal-close {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  border: 1px solid #d5e3dc;
+  border-radius: 50%;
+  padding: 0;
+  color: #36564a;
+  font-size: 0;
+}
+#modal-backdrop:has(.booking-admin-panel, .booking-admin-confirmation) #btn-modal-close::before {
+  content: "×";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1;
+}
+#modal-backdrop:has(.booking-admin-panel, .booking-admin-confirmation) #btn-modal-close:hover { background: #edf5f0; }
+.booking-admin-panel, .booking-admin-confirmation { display: grid; gap: .85rem; font-size: .875rem; }
+.booking-admin-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .9rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #cedfd6;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #eff8f3, #e2f0eb);
+}
+.booking-admin-overview > div > p { margin-top: .5rem; color: #496259; font-size: .8125rem; }
+.booking-admin-overview--compact > div > p { margin-top: .2rem; }
+.booking-admin-total {
+  display: grid;
+  gap: .2rem;
+  text-align: right;
+  border-left: 1px solid #bad4c7;
+  padding-left: 1rem;
+  color: #134b3f;
+}
+.booking-admin-total dt { font-size: .75rem; font-weight: 650; }
+.booking-admin-total dd { font-size: clamp(1.15rem, 4vw, 1.65rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.14; }
+.booking-detail-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  border-radius: 100px;
+  padding: .23rem .62rem;
+  background: #f0f3f2;
+  color: #455e55;
+  font-size: .75rem;
+  font-weight: 750;
+}
+.booking-detail-status::before { content: ""; width: .43rem; height: .43rem; border-radius: 50%; background: currentColor; }
+.booking-detail-status--new { color: #254f83; background: #e4eefb; }
+.booking-detail-status--waiting { color: #78450f; background: #fff2d6; }
+.booking-detail-status--paid { color: #175646; background: #d2efe0; }
+.booking-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.booking-detail-box { min-width: 0; padding: .85rem 1rem; border: 1px solid #dbe7e0; border-radius: 11px; background: #fff; }
+.booking-detail-box h4 { margin: 0 0 .5rem; color: #142b26; font-size: .875rem; font-weight: 750; }
+.booking-customer-name { margin: 0 0 .5rem; color: #182f28; font-size: 1rem; font-weight: 750; }
+.booking-detail-values { display: grid; gap: .24rem; }
+.booking-detail-values > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .65rem; font-size: .8125rem; }
+.booking-detail-values dt { color: #526960; }
+.booking-detail-values dd { color: #1e352e; font-weight: 650; }
+.booking-proof-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem; }
+.booking-proof-heading h4 { margin: 0; }
+.booking-proof-frame { display: grid; place-items: center; margin-top: .65rem; min-height: 3rem; padding: .45rem; border-radius: 8px; background: #edf5f0; }
+[data-booking-proof] p + button { margin-top: .55rem; }
+
 .photo-fields { min-width: 0; display: grid; gap: .6rem; border-top: 1px solid var(--border); padding-top: .5rem; }
 .photo-fields legend { font-weight: 720; font-size: .875rem; }
 .photo-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
@@ -108,4 +190,8 @@
 
 @media (max-width: 450px) {
   .profile-details div { grid-template-columns: 1fr; gap: .12rem; }
+  .booking-admin-overview { grid-template-columns: 1fr; gap: .6rem; padding: .85rem; }
+  .booking-admin-total { border-left: 0; border-top: 1px solid #bad4c7; padding: .55rem 0 0; text-align: left; }
+  .booking-detail-grid { grid-template-columns: 1fr; gap: .6rem; }
+  #modal-backdrop:has(.booking-admin-panel, .booking-admin-confirmation) #modal-footer > button { flex: 1 1 auto; }
 }

@@ -1,6 +1,6 @@
-import { migrateLegacyDemo } from "./local-migration.js?v=13";
+import { migrateLegacyDemo } from "./local-migration.js?v=14";
 
-export { getLocalCollection } from "./local-storage.js?v=13";
+export { getLocalCollection } from "./local-storage.js?v=14";
 
 let cloudClient = null;
 const cloudListeners = new Set();
@@ -15,7 +15,7 @@ export const localSubscribers = {
 
 async function readSupabaseConfig() {
   try {
-    const { supabaseConfig } = await import("../supabase-config.js?v=13");
+    const { supabaseConfig } = await import("../supabase-config.js?v=14");
     if (typeof supabaseConfig?.url !== "string" || typeof supabaseConfig.publishableKey !== "string") {
       throw new Error("Ekspor supabaseConfig harus memiliki url dan publishableKey.");
     }

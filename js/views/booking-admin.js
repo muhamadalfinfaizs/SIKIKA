@@ -1,10 +1,19 @@
-import { state } from "../core/state.js?v=13";
-import { openFormModal, openModal, showToast } from "../core/ui.js?v=13";
-import { escapeHtml, formatRupiah, formatTanggal } from "../core/utils.js?v=13";
-import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=13";
-import { getCloudClient } from "../services/database-client.js?v=13";
+import { state } from "../core/state.js?v=14";
+import { openFormModal, openModal } from "../core/ui.js?v=14";
+import { escapeHtml, formatRupiah, formatTanggal } from "../core/utils.js?v=14";
+import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=14";
+import { getCloudClient } from "../services/database-client.js?v=14";
 
 const selesai = new Set(["Check-in", "Ditolak", "Dibatalkan"]);
+const statusDetail = {
+  Diajukan: ["new", "Terima booking untuk menahan kamar dan menampilkan rekening ke pelanggan."],
+  "Menunggu pembayaran": ["waiting", "Pelanggan dapat mengirim bukti transfer dari Booking Saya."],
+  "Periksa pembayaran": ["waiting", "Cocokkan bukti transfer dengan dana yang masuk."],
+  Lunas: ["paid", "Catat check-in saat penghuni datang."],
+  "Check-in": ["paid", ""],
+  Ditolak: ["closed", ""],
+  Dibatalkan: ["closed", ""]
+};
 
 export function renderBookingAdmin() {
   const cloud = getCloudClient();
@@ -31,38 +40,80 @@ export function renderBookingAdmin() {
     </article>`).join("") : '<p class="surface-card p-4">Belum ada booking pada daftar ini.</p>';
 }
 
-function actionButton(b, action, label, control = "secondary-button") {
-  return `<button type="button" data-action="booking-${action}" data-booking-id="${escapeHtml(b.id)}" class="${control}">${label}</button>`;
+function actionButton(b, action, label, control = "secondary-button", disabled = false) {
+  return `<button type="button" data-action="booking-${action}" data-booking-id="${escapeHtml(b.id)}" class="${control}"${disabled ? " disabled" : ""}>${label}</button>`;
 }
 
 export async function openBookingAdmin(b) {
-  let bukti = "";
-  if (b.bukti_path) {
-    try { bukti = await buktiBayarUrl(b.bukti_path); }
-    catch (err) { showToast(err.message || "Bukti belum dapat dibuka.", "error"); }
-  }
+  const [tone, guidance] = statusDetail[b.status] || ["closed", ""];
+  const reviewing = b.status === "Periksa pembayaran";
   openModal({
     title: `Booking ${b.nomor_kamar}`,
     bodyHtml: `
-      <div class="lease-summary">
-        <strong>${escapeHtml(b.nama)} · ${escapeHtml(b.whatsapp)}</strong>
-        <p>${escapeHtml(formatTanggal(b.tgl_mulai))} – ${escapeHtml(formatTanggal(b.tgl_akhir))}</p>
-        <p>${formatRupiah(b.total)} · ${escapeHtml(b.status)}</p>
-      </div>
-      ${b.instruksi_bayar ? `<p class="booking-note">${escapeHtml(b.instruksi_bayar)}</p>` : ""}
-      ${b.catatan ? `<p class="booking-note">${escapeHtml(b.catatan)}</p>` : ""}
-      ${bukti ? `<a href="${escapeHtml(bukti)}" target="_blank" rel="noopener" class="secondary-button">Buka bukti pembayaran</a>
-        ${b.bukti_path.endsWith(".pdf") ? "" : `<img class="booking-proof" src="${escapeHtml(bukti)}" alt="Bukti pembayaran pelanggan">`}` : ""}
-      ${b.status === "Periksa pembayaran" && !bukti ? "<p>Bukti belum dapat ditampilkan. Buka kembali booking untuk mencoba lagi.</p>" : ""}`,
+      <div class="booking-admin-panel">
+        <div class="booking-admin-overview">
+          <div>
+            <span class="booking-detail-status booking-detail-status--${tone}">${escapeHtml(b.status)}</span>
+            ${guidance ? `<p>${guidance}</p>` : ""}
+          </div>
+          <dl class="booking-admin-total">
+            <dt>Total sewa</dt><dd>${formatRupiah(b.total)}</dd>
+          </dl>
+        </div>
+        <div class="booking-detail-grid">
+          <section class="booking-detail-box">
+            <h4>Pemesan</h4>
+            <p class="booking-customer-name">${escapeHtml(b.nama)}</p>
+            <dl class="booking-detail-values">
+              <div><dt>WhatsApp</dt><dd>${escapeHtml(b.whatsapp)}</dd></div>
+            </dl>
+          </section>
+          <section class="booking-detail-box">
+            <h4>Periode sewa</h4>
+            <dl class="booking-detail-values">
+              <div><dt>Mulai</dt><dd>${escapeHtml(formatTanggal(b.tgl_mulai))}</dd></div>
+              <div><dt>Berakhir</dt><dd>${escapeHtml(formatTanggal(b.tgl_akhir))}</dd></div>
+              <div><dt>Durasi</dt><dd>${escapeHtml(b.durasi_bulan)} bulan</dd></div>
+            </dl>
+          </section>
+        </div>
+        ${b.instruksi_bayar ? `<section class="booking-detail-box"><h4>Rekening tujuan</h4>
+          <p class="booking-note">${escapeHtml(b.instruksi_bayar)}</p></section>` : ""}
+        ${b.catatan ? `<section class="booking-detail-box"><h4>Catatan</h4>
+          <p class="booking-note">${escapeHtml(b.catatan)}</p></section>` : ""}
+        ${b.bukti_path || reviewing ? `<section class="booking-detail-box" data-booking-proof><h4>Bukti pembayaran</h4>
+          <p role="status">${b.bukti_path ? "Memuat bukti pembayaran…" : "Bukti pembayaran belum tersedia."}</p></section>` : ""}
+      </div>`,
     footerHtml: [
-      ["Diajukan","Menunggu pembayaran","Periksa pembayaran"].includes(b.status) ? actionButton(b, "tolak", "Tolak booking") : "",
+      ["Diajukan", "Menunggu pembayaran", "Periksa pembayaran"].includes(b.status)
+        ? actionButton(b, "tolak", "Tolak booking", "secondary-button checkout-button") : "",
       b.status === "Diajukan" ? actionButton(b, "terima", "Terima booking", "primary-button") : "",
-      b.status === "Periksa pembayaran" ? actionButton(b, "ulangi", "Minta unggah ulang") : "",
-      b.status === "Periksa pembayaran" && bukti ? actionButton(b, "lunas", "Verifikasi lunas", "primary-button") : "",
-      b.status === "Lunas" ? actionButton(b, "batal_lunas", "Batalkan booking") : "",
+      reviewing ? actionButton(b, "ulangi", "Minta unggah ulang") : "",
+      reviewing ? actionButton(b, "lunas", "Verifikasi lunas", "primary-button", true) : "",
+      b.status === "Lunas" ? actionButton(b, "batal_lunas", "Batalkan booking", "secondary-button checkout-button") : "",
       b.status === "Lunas" ? actionButton(b, "checkin", "Catat check-in", "primary-button") : ""
     ].join("")
   });
+
+  if (!b.bukti_path) return;
+  const dialog = document.getElementById("modal-backdrop");
+  const preview = dialog.querySelector("[data-booking-proof]");
+  try {
+    const url = await buktiBayarUrl(b.bukti_path);
+    if (!dialog.open || !preview.isConnected) return;
+    const pdf = b.bukti_path.endsWith(".pdf");
+    preview.innerHTML = `
+      <div class="booking-proof-heading"><h4>Bukti pembayaran</h4>
+        <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="secondary-button">${pdf ? "Buka PDF" : "Buka ukuran penuh"}</a></div>
+      ${pdf ? "" : `<div class="booking-proof-frame"><img class="booking-proof" src="${escapeHtml(url)}" alt="Bukti pembayaran pelanggan"></div>`}`;
+    preview.querySelector("img")?.addEventListener("error", (event) => {
+      event.currentTarget.parentElement.textContent = "Pratinjau tidak tersedia. Coba buka ukuran penuh.";
+    });
+    if (reviewing) dialog.querySelector('[data-action="booking-lunas"]').disabled = false;
+  } catch {
+    if (!dialog.open || !preview.isConnected) return;
+    preview.innerHTML = `<h4>Bukti pembayaran</h4><p role="status">Bukti pembayaran belum bisa dibuka.</p>${actionButton(b, "detail", "Coba lagi")}`;
+  }
 }
 
 const bookActions = {
@@ -77,13 +128,18 @@ export function actOnBooking(id, action) {
   const b = state.bookingList.find((item) => item.id === id);
   if (!b) return;
   if (action === "detail") { void openBookingAdmin(b); return; }
-  const summary = `<div class="lease-summary"><strong>${escapeHtml(b.nama)} · ${escapeHtml(b.nomor_kamar)}</strong>
-    <p>${formatRupiah(b.total)} · ${escapeHtml(formatTanggal(b.tgl_mulai))} – ${escapeHtml(formatTanggal(b.tgl_akhir))}</p></div>`;
+  const backToDetail = () => actOnBooking(id, "detail");
+  const summary = `<div class="booking-admin-overview booking-admin-overview--compact">
+    <div><strong>${escapeHtml(b.nama)} · ${escapeHtml(b.nomor_kamar)}</strong>
+      <p>${escapeHtml(formatTanggal(b.tgl_mulai))} – ${escapeHtml(formatTanggal(b.tgl_akhir))}</p></div>
+    <dl class="booking-admin-total"><dt>Total sewa</dt><dd>${formatRupiah(b.total)}</dd></dl>
+  </div>`;
   const rekening = state.rekeningKos;
   if (action === "terima" && !rekening) {
     openModal({
       title: "Isi rekening pembayaran",
-      bodyHtml: "<p>Simpan rekening pemilik di Profil Kos untuk menerima booking.</p>",
+      bodyHtml: `<div class="booking-admin-confirmation">${summary}
+        <p>Simpan rekening pemilik di Profil Kos untuk menerima booking.</p></div>`,
       footerHtml: '<button type="button" data-action="edit-rekening" class="primary-button">Isi rekening</button>'
     });
     return;
@@ -91,12 +147,13 @@ export function actOnBooking(id, action) {
   if (action === "checkin") {
     openFormModal({
       title: "Check-in dari booking",
-      fieldsHtml: `${summary}
+      fieldsHtml: `<div class="booking-admin-confirmation">${summary}
         <label class="lease-field">NIK <input name="nik" maxlength="16" inputmode="numeric" pattern="[0-9]{16}" required></label>
         <label class="lease-field">Asal kota <input name="asal_kota"></label>
         <label class="lease-field">Kontak darurat <input name="kontak_darurat"></label>
-        <p class="form-hint">Isi asal kota dan kontak darurat untuk penghuni baru.</p>`,
+        <p class="form-hint">Isi asal kota dan kontak darurat untuk penghuni baru.</p></div>`,
       submitLabel: "Simpan check-in",
+      onCancel: backToDetail,
       save: (fields) => checkinBooking(b.id, fields),
       successMessage: "Check-in tercatat sebagai lunas di riwayat sewa."
     });
@@ -105,16 +162,17 @@ export function actOnBooking(id, action) {
   const [label, prompt, successMessage] = bookActions[action] || [];
   if (!label) return;
   const confirmation = action === "terima"
-    ? `<div class="lease-summary"><strong>Rekening untuk pelanggan</strong>
+    ? `<section class="booking-detail-box"><h4>Rekening untuk pelanggan</h4>
       <p>${escapeHtml(rekening.bank)} · ${escapeHtml(rekening.nomor)}</p>
-      <p>Atas nama ${escapeHtml(rekening.atas_nama)}</p></div>`
+      <p>Atas nama ${escapeHtml(rekening.atas_nama)}</p></section>`
     : "<p>Konfirmasi bahwa dana dengan nominal di atas sudah diterima.</p>";
   openFormModal({
     title: label,
-    fieldsHtml: `${summary}${prompt
+    fieldsHtml: `<div class="booking-admin-confirmation">${summary}${prompt
       ? `<label class="lease-field">${prompt}<textarea name="catatan" rows="3" maxlength="1000" required></textarea></label>`
-      : confirmation}`,
+      : confirmation}</div>`,
     submitLabel: label,
+    onCancel: backToDetail,
     danger: action === "tolak" || action === "batal_lunas",
     save: ({ catatan }) => kelolaBooking(b, action, catatan),
     successMessage
