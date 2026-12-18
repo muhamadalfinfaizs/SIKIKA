@@ -1,9 +1,11 @@
-import { closeModal, openFormModal, openModal } from "../core/ui.js?v=11";
-import { escapeHtml } from "../core/utils.js?v=11";
-import { resolveCustomerUser } from "../services/auth-service.js?v=11";
-import { cloudResult, getCloudClient } from "../services/database-client.js?v=11";
+import { closeModal, openFormModal, openModal } from "../core/ui.js?v=12";
+import { escapeHtml } from "../core/utils.js?v=12";
+import { resolveCustomerUser, signInCustomer } from "../services/auth-service.js?v=12";
+import { cloudResult, getCloudClient } from "../services/database-client.js?v=12";
 
-export function openCustomerAuth({ roomName, onSignedIn, signUp = false, email = "" }) {
+export function openCustomerAuth({ roomName, onSignedIn, signUp = false, identifier = "" }) {
+  const emailHint = identifier.includes("@") ? identifier : "";
+  const usernameHint = emailHint ? "" : identifier;
   const form = openFormModal({
     title: signUp ? "Buat akun pelanggan" : "Masuk ke SIKIKA",
     fieldsHtml: `
@@ -14,9 +16,19 @@ export function openCustomerAuth({ roomName, onSignedIn, signUp = false, email =
           <button type="button" data-auth-mode="login" aria-pressed="${!signUp}">Masuk</button>
           <button type="button" data-auth-mode="signup" aria-pressed="${signUp}">Daftar</button>
         </div>
-        <label class="lease-field">Email
-          <input type="email" name="email" autocomplete="username" placeholder="nama@email.com" value="${escapeHtml(email)}" required>
-        </label>
+        ${signUp ? `
+          <label class="lease-field">Username
+            <input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,30}" minlength="3" maxlength="30"
+              autocapitalize="none" spellcheck="false" value="${escapeHtml(usernameHint)}" required>
+            <span class="form-hint">3–30 huruf, angka, atau garis bawah.</span>
+          </label>
+          <label class="lease-field">Email
+            <input type="email" name="email" autocomplete="email" placeholder="nama@email.com" value="${escapeHtml(emailHint)}" required>
+          </label>` : `
+          <label class="lease-field">Username atau email
+            <input name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false"
+              value="${escapeHtml(identifier)}" required>
+          </label>`}
         <div class="lease-field">
           <label for="customer-password">Kata sandi</label>
           <div class="customer-password">
@@ -28,13 +40,20 @@ export function openCustomerAuth({ roomName, onSignedIn, signUp = false, email =
         </div>
       </div>`,
     submitLabel: signUp ? "Buat akun" : "Masuk",
-    save: async ({ email, password }) => {
+    save: async ({ email, username, identifier: loginId, password }) => {
       const auth = getCloudClient().auth;
       const result = await (signUp
-        ? auth.signUp({ email, password, options: { emailRedirectTo: new URL("./katalog.html", location.href).href } })
-        : auth.signInWithPassword({ email, password }));
-      if (result.error?.code === "invalid_credentials") throw new Error("Email atau kata sandi salah.");
+        ? auth.signUp({
+          email: email.trim(), password,
+          options: { data: { username: username.trim() }, emailRedirectTo: new URL("./katalog.html", location.href).href }
+        })
+        : signInCustomer(loginId.trim(), password));
+      if (result.error?.code === "invalid_credentials") throw new Error("Username, email, atau kata sandi salah.");
       if (result.error?.code === "email_not_confirmed") throw new Error("Konfirmasi email sebelum masuk.");
+      if (result.error?.code === "over_request_rate_limit") throw new Error("Terlalu banyak percobaan masuk. Coba lagi nanti.");
+      if (signUp && result.error?.code === "unexpected_failure") {
+        throw new Error("Pendaftaran belum berhasil. Coba lagi atau gunakan username lain.");
+      }
       const data = await cloudResult(result);
       if (data.session) {
         let customer;
@@ -45,7 +64,7 @@ export function openCustomerAuth({ roomName, onSignedIn, signUp = false, email =
           await auth.signOut({ scope: "local" });
           throw err;
         }
-        onSignedIn(customer);
+        if (form.isConnected && form.closest("dialog")?.open) onSignedIn(customer);
       } else if (signUp) openConfirmation(email, { roomName, onSignedIn });
     },
     successMessage: signUp ? "Pendaftaran diterima." : "Berhasil masuk."
@@ -55,7 +74,8 @@ export function openCustomerAuth({ roomName, onSignedIn, signUp = false, email =
   form.querySelector(".customer-auth-switch").addEventListener("click", (event) => {
     const mode = event.target.closest("[data-auth-mode]")?.dataset.authMode;
     if (!mode || (mode === "signup") === signUp || submit.disabled) return;
-    openCustomerAuth({ roomName, onSignedIn, signUp: mode === "signup", email: form.elements.email.value });
+    const current = signUp ? form.elements.email.value || form.elements.username.value : form.elements.identifier.value;
+    openCustomerAuth({ roomName, onSignedIn, signUp: mode === "signup", identifier: current });
   });
   form.querySelector("#toggle-customer-password").addEventListener("click", (event) => {
     const password = form.elements.password;
@@ -72,16 +92,18 @@ function openConfirmation(email, options) {
     bodyHtml: `<p class="customer-confirmation">Buka tautan konfirmasi yang dikirim ke <strong>${escapeHtml(email)}</strong>. Setelah itu kamu bisa masuk untuk melanjutkan booking.</p>`,
     footerHtml: '<button type="button" id="return-customer-login" class="primary-button">Kembali ke masuk</button>'
   });
-  document.getElementById("return-customer-login").addEventListener("click", () => openCustomerAuth({ ...options, email }));
+  document.getElementById("return-customer-login").addEventListener("click", () => openCustomerAuth({ ...options, identifier: email }));
 }
 
 export function openCustomerProfile(user) {
+  const username = String(user.user_metadata?.username ?? "").trim();
   openModal({
     title: "Profil pelanggan",
     bodyHtml: `
       <div class="customer-profile">
-        <span class="customer-avatar" aria-hidden="true">${escapeHtml(user.email?.slice(0, 1).toUpperCase() || "P")}</span>
-        <div><span>Email akun</span><strong>${escapeHtml(user.email)}</strong></div>
+        <span class="customer-avatar" aria-hidden="true">${escapeHtml((username || user.email || "P").slice(0, 1).toUpperCase())}</span>
+        <div>${username ? `<strong>${escapeHtml(username)}</strong><span>${escapeHtml(user.email)}</span>`
+          : `<span>Email akun</span><strong>${escapeHtml(user.email)}</strong>`}</div>
       </div>
       <p id="customer-profile-error" class="modal-form-error hidden" role="alert"></p>`,
     footerHtml: `
@@ -96,7 +118,7 @@ export function openCustomerProfile(user) {
     error.classList.add("hidden");
     try {
       await cloudResult(getCloudClient().auth.signOut({ scope: "local" }));
-      closeModal();
+      if (button.isConnected) closeModal();
     } catch (err) {
       error.textContent = err.message || "Sesi belum dapat diakhiri.";
       error.classList.remove("hidden");

@@ -3,8 +3,8 @@
  * Mengelola login Email/Password, pemantauan sesi, dan Logout Admin.
  */
 
-import { STORAGE_KEYS, getLocalCollection } from "./local-storage.js?v=11";
-import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js?v=11";
+import { STORAGE_KEYS, getLocalCollection } from "./local-storage.js?v=12";
+import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js?v=12";
 
 export function needsLocalAdminSetup() {
   return !getCloudClient() && !getLocalCollection(STORAGE_KEYS.ADMIN, null);
@@ -14,6 +14,23 @@ export async function resolveCustomerUser(session) {
   if (!session?.user) return null;
   const allowed = await cloudResult(getCloudClient().rpc("sikika_is_customer"));
   return allowed === true ? session.user : null;
+}
+
+export async function signInCustomer(identifier, password) {
+  const cloud = getCloudClient();
+  if (identifier.includes("@")) return cloud.auth.signInWithPassword({ email: identifier, password });
+
+  const { data, error } = await cloud.functions.invoke("sikika-login", {
+    body: { username: identifier, password }
+  });
+  if (error) {
+    const payload = error.context instanceof Response ? await error.context.json().catch(() => null) : null;
+    return { error: {
+      code: payload?.code,
+      message: "Login dengan username belum dapat diproses. Coba lagi atau gunakan email."
+    } };
+  }
+  return cloud.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
 }
 
 async function deriveVerifier(password, salt) {

@@ -90,7 +90,8 @@ Mode Supabase memerlukan internet. Untuk presentasi tanpa internet, buka [mode l
 
 ## Katalog, booking, dan pembayaran
 
-- Buka [katalog pelanggan](http://127.0.0.1:8080/katalog.html). Pelanggan dapat melihat kamar dan tarif, masuk dengan akun pelanggan, lalu mengajukan booking. Untuk konfirmasi pendaftaran lewat email, daftarkan URL katalog yang dipakai pada **Authentication → URL Configuration → Redirect URLs**. [Pengaturan redirect Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
+- Buka [katalog pelanggan](http://127.0.0.1:8080/katalog.html). Pelanggan mendaftar dengan username dan email. Setelah email terkonfirmasi, pelanggan dapat masuk dengan salah satunya. Daftarkan URL katalog yang dipakai pada **Authentication → URL Configuration → Redirect URLs**. [Pengaturan redirect Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
+- Setelah migrasi, deploy Edge Function username dengan `supabase functions deploy sikika-login --use-api --no-verify-jwt`. Fungsi ini menerima login sebelum sesi dibuat dan meneruskan verifikasi kata sandi ke Supabase Auth. Pencarian email dari username dilakukan di server.
 - Di **Data Kamar → Edit kamar**, kelola hingga empat foto per kamar. Pratinjau dan hapus foto satu per satu sebelum menyimpan. Foto ilustrasi [Unsplash](https://unsplash.com/license) tampil sampai dihapus atau diganti dengan foto unggahan. Foto katalog dapat dilihat publik.
 - Simpan bank, nomor rekening, dan nama pemilik sekali di **Profil Kos → Rekening pembayaran**. Saat pengelola memilih **Booking → Terima booking**, salinan rekening muncul di **Booking saya** bersama tombol **Unggah bukti**. Perubahan rekening berlaku untuk booking yang diterima berikutnya.
 - Setelah pelanggan mengirim bukti, buka **Booking → Periksa bukti**, cocokkan foto dan nominal dengan dana yang diterima, lalu pilih **Verifikasi lunas**. Saat pelanggan datang, **Catat check-in** menyimpan penghuni, kamar, dan transaksi lunas.

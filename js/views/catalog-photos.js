@@ -1,4 +1,4 @@
-import { photoUrl } from "../services/booking-service.js?v=11";
+import { photoUrl } from "../services/booking-service.js?v=12";
 
 const demoPhotos = {
   kamar_01: ["1775595224323-94a84b9be802", "zq3NlBqPTGA", "Jessica Martins"],

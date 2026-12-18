@@ -3,26 +3,26 @@
  * Menangani submit form, filter pencarian, navigasi, dan aksi tabel/kartu.
  */
 
-import { state } from "./state.js?v=11";
-import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js?v=11";
-import { escapeHtml } from "./utils.js?v=11";
+import { state } from "./state.js?v=12";
+import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js?v=12";
+import { escapeHtml } from "./utils.js?v=12";
 
-import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=11";
-import { hapusDataPenghuni } from "../services/penghuni-service.js?v=11";
+import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=12";
+import { hapusDataPenghuni } from "../services/penghuni-service.js?v=12";
 
-import { renderDasborView } from "../views/dasbor-view.js?v=11";
-import { openKamarModal, openPembayaranModal, openProfilModal, openRekeningModal } from "../views/edit-modals.js?v=11";
-import { actOnBooking, renderBookingAdmin } from "../views/booking-admin.js?v=11";
-import { openKelolaSewaModal, openRiwayatPenghuniModal } from "../views/lease-history.js?v=11";
-import { renderPenghuniView } from "../views/penghuni-view.js?v=11";
+import { renderDasborView } from "../views/dasbor-view.js?v=12";
+import { openKamarModal, openPembayaranModal, openProfilModal, openRekeningModal } from "../views/edit-modals.js?v=12";
+import { actOnBooking, renderBookingAdmin } from "../views/booking-admin.js?v=12";
+import { openKelolaSewaModal, openRiwayatPenghuniModal } from "../views/lease-history.js?v=12";
+import { renderPenghuniView } from "../views/penghuni-view.js?v=12";
 import {
   confirmCheckoutModal,
   openCheckinModal,
   openEditPenghuniModal,
   openPerpanjangModal
-} from "../views/sewa-modal.js?v=11";
-import { renderLaporanView } from "../views/laporan-view.js?v=11";
-import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js?v=11";
+} from "../views/sewa-modal.js?v=12";
+import { renderLaporanView } from "../views/laporan-view.js?v=12";
+import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js?v=12";
 
 export function bindAppEvents(renderAllViews) {
   const loginForm = document.getElementById("login-form");
