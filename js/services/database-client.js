@@ -1,6 +1,6 @@
-import { migrateLegacyDemo } from "./local-migration.js?v=5";
+import { migrateLegacyDemo } from "./local-migration.js?v=6";
 
-export { getLocalCollection } from "./local-storage.js?v=5";
+export { getLocalCollection } from "./local-storage.js?v=6";
 
 let cloudClient = null;
 const cloudListeners = new Set();
@@ -15,7 +15,7 @@ export const localSubscribers = {
 
 async function readSupabaseConfig() {
   try {
-    const { supabaseConfig } = await import("../supabase-config.js?v=5");
+    const { supabaseConfig } = await import("../supabase-config.js?v=6");
     if (typeof supabaseConfig?.url !== "string" || typeof supabaseConfig.publishableKey !== "string") {
       throw new Error("Ekspor supabaseConfig harus memiliki url dan publishableKey.");
     }
@@ -91,4 +91,28 @@ export async function cloudMutation(query) {
 export function setLocalCollection(key, data, channel) {
   localStorage.setItem(key, JSON.stringify(data));
   localSubscribers[channel]?.forEach((callback) => callback(data));
+}
+
+export function setLocalCollections(updates) {
+  const changes = updates.map(([key, value, channel]) => ({
+    key, value, channel,
+    before: localStorage.getItem(key),
+    after: JSON.stringify(value)
+  }));
+  const saved = [];
+  try {
+    for (const change of changes) {
+      localStorage.setItem(change.key, change.after);
+      saved.push(change);
+    }
+  } catch (error) {
+    for (const { key, before } of saved.reverse()) {
+      if (before === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, before);
+    }
+    throw error;
+  }
+  for (const { channel, value } of changes) {
+    localSubscribers[channel]?.forEach((callback) => callback(value));
+  }
 }

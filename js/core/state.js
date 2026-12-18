@@ -1,14 +1,13 @@
 /**
- * STATE TERPUSAT & METADATA NAVIGASI 6 MENU — KOST IKA
+ * STATE TERPUSAT & METADATA NAVIGASI 5 MENU — KOST IKA
  * Menyimpan state reaktif kamar, penghuni, dan transaksi dan konfigurasi halaman SPA.
  */
 
-import { DEFAULT_PROFIL_KOS } from "../services/local-storage.js?v=5";
+import { DEFAULT_PROFIL_KOS } from "../services/local-storage.js?v=6";
 
 export const state = {
   user: null,
   activeMenu: "dasbor",
-  trxMode: "checkin", // "checkin" | "perpanjang"
   kamarList: [],
   penghuniList: [],
   transaksiList: [],
@@ -27,11 +26,7 @@ export const MENU_META = {
   },
   penghuni: {
     title: "Data Penghuni",
-    subtitle: "Kelola identitas dan kontak penghuni."
-  },
-  transaksi: {
-    title: "Transaksi & Masa Sewa",
-    subtitle: "Catat check-in, perpanjangan, pembayaran, dan check-out."
+    subtitle: "Catat check-in, kelola penghuni, dan perbarui sewa."
   },
   laporan: {
     title: "Riwayat & Laporan",

@@ -2,107 +2,129 @@
  * LAYANAN TRANSAKSI SEWA [US-05], CHECK-OUT [US-08], & PROFIL KOS [US-11] — KOST IKA
  */
 
-import { hitungDurasiBulan } from "../core/utils.js?v=5";
-import { STORAGE_KEYS } from "./local-storage.js?v=5";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=5";
+import { hitungDurasiBulan } from "../core/utils.js?v=6";
+import { STORAGE_KEYS } from "./local-storage.js?v=6";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection, setLocalCollections } from "./database-client.js?v=6";
+import { validasiIdentitasPenghuni } from "./penghuni-service.js?v=6";
 
-export async function catatTransaksiSewa(payload, { kamarList, penghuniList }) {
+function siapkanSewa(payload) {
   const kamarId = String(payload.kamar_id || "").trim();
-  const penghuniId = String(payload.penghuni_id || "").trim();
   const tglMulai = String(payload.tgl_mulai || "").trim();
   const tglAkhir = String(payload.tgl_akhir || "").trim();
   const nominalBayar = Number(payload.nominal_bayar);
-  const statusBayar = payload.status_bayar === "Belum Lunas" ? "Belum Lunas" : "Lunas";
-
-  const kamar = kamarList.find((k) => k.id === kamarId);
-  if (!kamar) throw new Error("Silakan pilih kamar terlebih dahulu.");
-  if (kamar.status === "Kosong" && !(Number(kamar.harga_sewa) > 0)) {
-    throw new Error("Lengkapi tarif kamar sebelum mencatat sewa.");
-  }
-
-  const penghuni = penghuniList.find((p) => p.id === penghuniId);
-  if (!penghuni) throw new Error("Silakan pilih nama penghuni terlebih dahulu.");
-
-  if (penghuni.status_penghuni === "Aktif" && penghuni.kamar_id && penghuni.kamar_id !== kamarId) {
-    throw new Error(
-      `${penghuni.nama_lengkap} saat ini masih tercatat aktif di kamar lain (${penghuni.kamar_id}).`
-    );
-  }
-
+  const statusBayar = payload.status_bayar === "Lunas" ? "Lunas" : "Belum Lunas";
   const durasiBulan = hitungDurasiBulan(tglMulai, tglAkhir);
-  if (durasiBulan <= 0) {
-    throw new Error("Tanggal Akhir Sewa harus lebih besar dari Tanggal Mulai Sewa.");
-  }
 
+  if (!kamarId) throw new Error("Pilih kamar terlebih dahulu.");
+  if (durasiBulan <= 0) throw new Error("Tanggal akhir sewa harus setelah tanggal mulai.");
   if (!Number.isFinite(nominalBayar) || nominalBayar <= 0) {
     throw new Error("Nominal pembayaran harus lebih dari Rp 0.");
   }
 
-  const newTransaksi = {
-    kamar_id: kamar.id,
-    nomor_kamar: kamar.nomor_kamar,
-    penghuni_id: penghuni.id,
-    nama_penghuni: penghuni.nama_lengkap,
-    tgl_mulai: tglMulai,
-    tgl_akhir: tglAkhir,
-    durasi_bulan: durasiBulan,
-    nominal_bayar: nominalBayar,
-    status_bayar: statusBayar,
+  return {
+    p_kamar_id: kamarId,
+    p_tgl_mulai: tglMulai,
+    p_tgl_akhir: tglAkhir,
+    p_durasi_bulan: durasiBulan,
+    p_nominal_bayar: nominalBayar,
+    p_status_bayar: statusBayar
+  };
+}
+
+function simpanSewaLokal(sewa, mode, penghuniId, identitas) {
+  const rooms = getLocalCollection(STORAGE_KEYS.KAMAR, []);
+  const tenants = getLocalCollection(STORAGE_KEYS.PENGHUNI, []);
+  const transactions = getLocalCollection(STORAGE_KEYS.TRANSAKSI, []);
+  const room = rooms.find((item) => item.id === sewa.p_kamar_id);
+  if (!room) throw new Error("Kamar tidak ditemukan.");
+  if (!(Number(room.harga_sewa) > 0)) throw new Error("Lengkapi tarif kamar sebelum mencatat sewa.");
+
+  if (mode === "checkin" && room.status !== "Kosong") {
+    throw new Error("Kamar sudah terisi.");
+  }
+  if (mode === "perpanjang") {
+    if (room.status !== "Terisi" || room.penghuni_aktif_id !== penghuniId) {
+      throw new Error("Penghuni aktif kamar sudah berubah.");
+    }
+    if (sewa.p_tgl_mulai < room.tgl_akhir_sewa) {
+      throw new Error("Perpanjangan harus dimulai pada atau setelah akhir masa sewa.");
+    }
+  }
+
+  let tenant = tenants.find((item) => item.id === penghuniId);
+  if (identitas) {
+    const fields = validasiIdentitasPenghuni(identitas, tenants);
+    tenant = { id: crypto.randomUUID(), ...fields };
+    tenants.push(tenant);
+  }
+  if (!tenant) throw new Error("Data penghuni tidak ditemukan.");
+  if (tenant.kamar_id && tenant.kamar_id !== room.id) {
+    throw new Error("Penghuni masih menempati kamar lain.");
+  }
+
+  const transaction = {
+    id: crypto.randomUUID(),
+    kamar_id: room.id,
+    nomor_kamar: room.nomor_kamar,
+    penghuni_id: tenant.id,
+    nama_penghuni: tenant.nama_lengkap,
+    tgl_mulai: sewa.p_tgl_mulai,
+    tgl_akhir: sewa.p_tgl_akhir,
+    durasi_bulan: sewa.p_durasi_bulan,
+    nominal_bayar: sewa.p_nominal_bayar,
+    status_bayar: sewa.p_status_bayar,
     status_sewa: "Berjalan",
     created_at: new Date().toISOString()
   };
 
-  const cloud = getCloudClient();
-  if (cloud) {
-    return cloudMutation(cloud.rpc("kost_ika_catat_sewa", {
-      p_mode: payload.mode,
-      p_kamar_id: kamarId,
-      p_penghuni_id: penghuniId,
-      p_tgl_mulai: tglMulai,
-      p_tgl_akhir: tglAkhir,
-      p_durasi_bulan: durasiBulan,
-      p_nominal_bayar: nominalBayar,
-      p_status_bayar: statusBayar
-    }));
+  for (const previous of transactions) {
+    if (previous.kamar_id === room.id && previous.status_sewa === "Berjalan") previous.status_sewa = "Selesai";
   }
-
-  const localTrx = getLocalCollection(STORAGE_KEYS.TRANSAKSI, []);
-  localTrx.forEach((t) => {
-    if (t.kamar_id === kamar.id && t.status_sewa === "Berjalan") {
-      t.status_sewa = "Selesai";
-    }
+  transactions.unshift(transaction);
+  Object.assign(room, {
+    status: "Terisi",
+    penghuni_aktif_id: tenant.id,
+    penghuni_aktif_nama: tenant.nama_lengkap,
+    tgl_akhir_sewa: transaction.tgl_akhir
   });
+  Object.assign(tenant, { kamar_id: room.id, status_penghuni: "Aktif" });
 
-  const trxId = `trx_${Date.now()}`;
-  const createdTrx = { id: trxId, ...newTransaksi };
-  localTrx.unshift(createdTrx);
-  setLocalCollection(STORAGE_KEYS.TRANSAKSI, localTrx, "transaksi");
+  setLocalCollections([
+    [STORAGE_KEYS.KAMAR, rooms, "kamar"],
+    [STORAGE_KEYS.PENGHUNI, tenants, "penghuni"],
+    [STORAGE_KEYS.TRANSAKSI, transactions, "transaksi"]
+  ]);
+  return transaction;
+}
 
-  const localKamar = getLocalCollection(STORAGE_KEYS.KAMAR, []);
-  const kIdx = localKamar.findIndex((k) => k.id === kamar.id);
-  if (kIdx >= 0) {
-    localKamar[kIdx] = {
-      ...localKamar[kIdx],
-      status: "Terisi",
-      penghuni_aktif_id: penghuni.id,
-      penghuni_aktif_nama: penghuni.nama_lengkap,
-      tgl_akhir_sewa: tglAkhir
-    };
-    setLocalCollection(STORAGE_KEYS.KAMAR, localKamar, "kamar");
-  }
+export async function checkinPenghuniBaru(payload, daftarPenghuni) {
+  const sewa = siapkanSewa(payload);
+  const fields = validasiIdentitasPenghuni(payload, daftarPenghuni);
+  const cloud = getCloudClient();
+  if (!cloud) return simpanSewaLokal(sewa, "checkin", null, fields);
+  return cloudMutation(cloud.rpc("kost_ika_checkin_baru", {
+    ...sewa,
+    p_nama_lengkap: fields.nama_lengkap,
+    p_nik: fields.nik,
+    p_no_whatsapp: fields.no_whatsapp,
+    p_asal_kota: fields.asal_kota,
+    p_kontak_darurat: fields.kontak_darurat
+  }));
+}
 
-  const localPenghuni = getLocalCollection(STORAGE_KEYS.PENGHUNI, []);
-  const pIdx = localPenghuni.findIndex((p) => p.id === penghuni.id);
-  if (pIdx >= 0) {
-    localPenghuni[pIdx] = {
-      ...localPenghuni[pIdx],
-      kamar_id: kamar.id,
-      status_penghuni: "Aktif"
-    };
-    setLocalCollection(STORAGE_KEYS.PENGHUNI, localPenghuni, "penghuni");
-  }
+export async function catatTransaksiSewa(payload) {
+  const sewa = siapkanSewa(payload);
+  const { mode, penghuni_id: penghuniId } = payload;
+  if (!penghuniId) throw new Error("Pilih penghuni terlebih dahulu.");
+  if (mode !== "checkin" && mode !== "perpanjang") throw new Error("Jenis transaksi tidak valid.");
 
-  return createdTrx;
+  const cloud = getCloudClient();
+  if (!cloud) return simpanSewaLokal(sewa, mode, penghuniId);
+  return cloudMutation(cloud.rpc("kost_ika_catat_sewa", {
+    ...sewa,
+    p_mode: mode,
+    p_penghuni_id: penghuniId
+  }));
 }
 
 export async function updateStatusPembayaran(transaksiId, statusBayarBaru) {

@@ -3,19 +3,17 @@
  * Merender tabel komposit 5 kolom (Stitch Precision Metric) agar kolom tidak saling bertempelan.
  */
 
-import { state } from "../core/state.js?v=5";
-import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js?v=5";
+import { state } from "../core/state.js?v=6";
+import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js?v=6";
 
 export function renderKamarView() {
   const countEl = document.getElementById("kamar-table-count");
   const tbody = document.getElementById("tbody-kamar");
-  const btnGen = document.getElementById("btn-generate-12-kamar");
 
   const total = state.kamarList.length;
   if (countEl) countEl.textContent = `${total} kamar terdaftar`;
 
   document.getElementById("btn-open-form-kamar")?.classList.toggle("hidden", total >= 12);
-  btnGen.classList.toggle("hidden", total > 0);
 
   if (!tbody) return;
 
@@ -23,7 +21,7 @@ export function renderKamarView() {
     tbody.innerHTML = `
       <tr>
         <td colspan="5" class="py-10 px-6 text-center text-xs text-slate-500">
-          Data kamar masih kosong. Tambahkan kamar atau buat nomor kamar 01–12.
+          Belum ada kamar. Pilih Tambah kamar untuk memasukkan data kamar.
         </td>
       </tr>
     `;

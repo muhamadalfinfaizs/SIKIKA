@@ -1,5 +1,5 @@
-import { state } from "../core/state.js?v=5";
-import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js?v=5";
+import { state } from "../core/state.js?v=6";
+import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js?v=6";
 
 export function renderSidebarBadges() {
   document.getElementById("nav-badge-kamar").textContent = String(state.kamarList.length);
@@ -66,8 +66,7 @@ function renderRoomCard({ room, occupied, due }) {
       </div>
       <div class="room-actions">
         ${occupied
-          ? `<button type="button" data-action="quick-perpanjang" data-kamar-id="${id}" class="secondary-button" aria-label="Perpanjang ${roomName} dari kartu kamar">Perpanjang</button>
-             <button type="button" data-action="quick-checkout" data-kamar-id="${id}" class="secondary-button checkout-button" aria-label="Check-out ${roomName} dari kartu kamar">Check-out</button>`
+          ? `<button type="button" data-action="kelola-sewa" data-kamar-id="${id}" class="secondary-button" aria-label="Kelola sewa ${roomName}">Kelola sewa</button>`
           : `${hasRate ? `<button type="button" data-action="quick-checkin" data-kamar-id="${id}" class="primary-button" aria-label="Check-in ${roomName}">Check-in</button>` : ""}
              <button type="button" data-action="jump-edit-kamar" data-kamar-id="${id}" class="secondary-button" aria-label="Edit ${roomName}">${hasRate ? "Edit" : "Isi detail"}</button>`}
       </div>

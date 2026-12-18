@@ -1,7 +1,7 @@
 /**
  * MODUL UTILITAS & VALIDASI — KOST IKA
  * Menyediakan fungsi pemformatan mata uang, tanggal, kalkulasi masa sewa,
- * validasi input, dan generator 12 kamar awal sesuai spesifikasi PRD.
+ * dan validasi input.
  */
 
 export function formatRupiah(value) {
@@ -53,7 +53,9 @@ export function getTodayISO() {
 export function addMonthsISO(startIso, monthsToAdd = 1) {
   const base = startIso ? new Date(`${startIso}T00:00:00`) : new Date();
   if (isNaN(base.getTime())) return getTodayISO();
-  const target = new Date(base.getFullYear(), base.getMonth() + Number(monthsToAdd), base.getDate());
+  const target = new Date(base.getFullYear(), base.getMonth() + Number(monthsToAdd), 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(base.getDate(), lastDay));
   const y = target.getFullYear();
   const m = String(target.getMonth() + 1).padStart(2, "0");
   const d = String(target.getDate()).padStart(2, "0");
@@ -135,29 +137,6 @@ export function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
-}
-
-/**
- * [US-03 & Skema 4.A] Generator 12 Kamar Awal Kost Ika (kamar_01 s/d kamar_12)
- */
-export function getInitial12KamarTemplate() {
-  const list = [];
-  for (let i = 1; i <= 12; i++) {
-    const numStr = String(i).padStart(2, "0");
-    list.push({
-      id: `kamar_${numStr}`,
-      nomor_kamar: `Kamar ${numStr}`,
-      lantai: null,
-      tipe: "",
-      fasilitas: "",
-      harga_sewa: null,
-      status: "Kosong",
-      penghuni_aktif_id: null,
-      penghuni_aktif_nama: null,
-      tgl_akhir_sewa: null
-    });
-  }
-  return list;
 }
 
 export const NAMA_BULAN = [

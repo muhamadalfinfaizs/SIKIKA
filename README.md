@@ -8,7 +8,7 @@ Aplikasi web manajemen penyewaan 12 unit kamar kos untuk **Kost Ika** sesuai spe
 
 ```text
 Project-Kost ika/
-├── index.html                        # Kerangka utama SPA (Login, Sidebar 6 Menu, Modal, Print Area)
+├── index.html                        # Kerangka utama SPA (Login, Sidebar 5 Menu, Modal, Print Area)
 ├── PRD.MD                            # Dokumen kebutuhan produk (PRD)
 ├── README.md                         # Dokumentasi arsitektur & panduan penggunaan
 ├── supabase/migrations/             # SQL untuk skema, transaksi, dan aturan akses
@@ -21,7 +21,7 @@ Project-Kost ika/
     ├── vendor/                       # SDK Supabase untuk browser dan lisensinya
     ├── main.js                       # Entry point aplikasi, bootstrapper, & pengikat event DOM
     ├── core/
-    │   ├── state.js                  # State reaktif terpusat & metadata navigasi 6 menu
+    │   ├── state.js                  # State reaktif terpusat & metadata navigasi 5 menu
     │   ├── ui.js                     # Komponen UI umum (Toast, Modal Dialog, Switch Menu)
     │   ├── utils.js                  # Format Rupiah/tanggal, kalkulasi durasi/jatuh tempo, & validasi
     │   └── events.js                 # Pengikat event DOM (submit form, filter, & delegasi klik)
@@ -31,14 +31,14 @@ Project-Kost ika/
     │   ├── local-migration.js        # Pembersihan data contoh versi lama
     │   ├── auth-service.js           # [US-01] Layanan Login Email/Password, Sesi, & Logout Admin
     │   ├── realtime-service.js       # Langganan perubahan Postgres dan browser
-    │   ├── kamar-service.js          # [US-03] CRUD Master Kamar & Seeder 12 Kamar Awal
+    │   ├── kamar-service.js          # [US-03] Data kamar dan tarif
     │   ├── penghuni-service.js       # [US-04] CRUD Identitas Penghuni (Validasi NIK 16 & WA 10-14 digit)
     │   └── transaksi-service.js      # [US-05, US-08, US-11] Transaksi Sewa, Check-Out, & Profil Kos
     └── views/
         ├── dasbor-view.js            # [US-02, US-06] Render Dasbor 12 Kamar & Pengingat Jatuh Tempo
         ├── kamar-view.js             # [US-03] Render Tabel & Form Master 12 Kamar
         ├── penghuni-view.js          # [US-04, US-07] Render Tabel, Form, & Filter/Cari Penghuni
-        ├── transaksi-view.js         # [US-05, US-08] Render Form Sewa, Tabel Aktif, & Modal Check-Out
+        ├── sewa-modal.js              # [US-05, US-08] Modal check-in, pengelolaan sewa, dan check-out
         ├── laporan-view.js           # [US-09, US-10] Render Laporan Bulanan & Log Riwayat Sewa
         └── print-profil-view.js      # [US-11, US-12] Render Profil Kos, Cetak Kwitansi & Laporan
 ```
@@ -53,7 +53,7 @@ Buka folder proyek di VS Code. Di **Terminal → New Terminal**, jalankan:
 py -3.12 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Buka [mode lokal Kost Ika](http://localhost:8080/?mode=local) di browser. Buat akun pengelola lokal saat pertama membuka aplikasi. Dasbor mulai tanpa data kamar, penghuni, transaksi, dan kontak contoh. Tambahkan kamar satu per satu atau pilih **Buat nomor kamar** untuk menyiapkan nomor 01–12. Isi detail dan tarif sebelum membuat transaksi. Tekan **Ctrl+C** di terminal untuk menghentikan server.
+Buka [mode lokal Kost Ika](http://localhost:8080/?mode=local) di browser. Buat akun pengelola lokal saat pertama membuka aplikasi. Dasbor mulai tanpa data kamar, penghuni, transaksi, dan kontak contoh. Tambahkan kamar melalui **Data Kamar → Tambah kamar**. Isi detail dan tarif kamar. Buka **Data Penghuni → Tambah penghuni** untuk mencatat identitas dan sewa dalam sekali simpan. Tekan **Ctrl+C** di terminal untuk menghentikan server.
 
 CSS sudah tersedia di repo dan font memakai font sistem. Menjalankan aplikasi cukup dengan server HTTP lokal. Jika memakai ekstensi Live Server yang sudah terpasang, gunakan alamat dan port yang sama setiap kali agar browser membaca kumpulan data yang sama.
 
@@ -74,7 +74,7 @@ npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.cs
 ## Hubungkan Supabase
 
 1. Buat proyek Supabase dengan **Enable Data API** dan **Enable RLS on new tables automatically** aktif. Migrasi memberi hak Data API secara eksplisit untuk setiap tabel, jadi opsi **Grant API access to new tables automatically** bisa dimatikan untuk proyek ini.
-2. Buka **SQL Editor**, lalu jalankan [migrasi Kost Ika](supabase/migrations/20261218000000_kost_ika.sql) satu kali pada proyek baru. Migrasi membuat tabel dan aturan akses. Data awal kosong.
+2. Buka **SQL Editor**, lalu jalankan [migrasi skema](supabase/migrations/20261218000000_kost_ika.sql) dan [migrasi check-in](supabase/migrations/20261218010000_checkin_penghuni_baru.sql) secara berurutan, masing-masing satu kali. Data awal kosong.
 3. Buka **Authentication → Users**, buat satu akun pengelola dengan email terkonfirmasi, lalu salin **User UID**. Di **SQL Editor**, jalankan perintah berikut dengan UID tersebut.
 
    ```sql
@@ -99,10 +99,10 @@ Untuk kebutuhan foto yang akan dipakai antarperangkat, Supabase Storage dapat me
 | **US-02** | Dasbor Status Kamar Kosong dan Terisi (12 Kamar) | `realtime-service.js` | `dasbor-view.js` |
 | **US-03** | Manajemen Data Master Kamar & *Generate 12 Kamar Awal* | `kamar-service.js` | `kamar-view.js` |
 | **US-04** | Pencatatan Data Identitas Penghuni (NIK 16 digit & WA) | `penghuni-service.js` | `penghuni-view.js` |
-| **US-05** | Pencatatan Transaksi & Periode Sewa (Check-In / Perpanjangan) | `transaksi-service.js` | `transaksi-view.js` |
+| **US-05** | Pencatatan Transaksi & Periode Sewa (Check-In / Perpanjangan) | `transaksi-service.js` | `sewa-modal.js` |
 | **US-06** | Notifikasi Indikator Jatuh Tempo Sewa ($\le$ 7 Hari) | `core/utils.js` | `dasbor-view.js` |
 | **US-07** | Pencarian Instan & Filter Data Penghuni / Status Kamar | `realtime-service.js` | `penghuni-view.js`, `dasbor-view.js` |
-| **US-08** | Pembaruan Status Check-Out Penghuni | `transaksi-service.js` | `transaksi-view.js` |
+| **US-08** | Pembaruan Status Check-Out Penghuni | `transaksi-service.js` | `sewa-modal.js` |
 | **US-09** | Riwayat Riil Penyewaan Kamar | `realtime-service.js` | `laporan-view.js` |
 | **US-10** | Rekap Laporan Bulanan Okupansi & Pendapatan | `realtime-service.js` | `laporan-view.js`, `print-profil-view.js` |
 | **US-11** | Manajemen Profil Pengelola Kos (`profil_kos/pengaturan_utama`) | `transaksi-service.js` | `print-profil-view.js` |

@@ -1,5 +1,5 @@
-import { STORAGE_KEYS, DEFAULT_PROFIL_KOS } from "./local-storage.js?v=5";
-import { cloudResult, getCloudClient, getLocalCollection, localSubscribers, onCloudChange } from "./database-client.js?v=5";
+import { STORAGE_KEYS, DEFAULT_PROFIL_KOS } from "./local-storage.js?v=6";
+import { cloudResult, getCloudClient, getLocalCollection, localSubscribers, onCloudChange } from "./database-client.js?v=6";
 
 function makeSnapshot(rooms, tenants, transactions, profile) {
   const names = new Map(tenants.map((tenant) => [tenant.id, tenant.nama_lengkap]));

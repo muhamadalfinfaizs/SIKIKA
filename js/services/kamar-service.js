@@ -1,30 +1,10 @@
 /**
- * LAYANAN DATA MASTER KAMAR & SEEDER 12 UNIT [US-03] — KOST IKA
- * Mengelola inisialisasi 12 kamar awal (`kamar_01` s/d `kamar_12`) dan CRUD data kamar.
+ * LAYANAN DATA MASTER KAMAR [US-03] — KOST IKA
+ * Mengelola data dan tarif sewa kamar.
  */
 
-import { getInitial12KamarTemplate } from "../core/utils.js?v=5";
-import { STORAGE_KEYS } from "./local-storage.js?v=5";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=5";
-
-export async function generate12KamarAwal(existingKamarList = []) {
-  const cloud = getCloudClient();
-  const existing = cloud ? existingKamarList : getLocalCollection(STORAGE_KEYS.KAMAR, []);
-  const ids = new Set(existing.map((room) => room.id));
-  const numbers = new Set(existing.map((room) => String(room.nomor_kamar).trim().toLowerCase()));
-  const newRooms = getInitial12KamarTemplate()
-    .filter((room) => !ids.has(room.id) && !numbers.has(room.nomor_kamar.toLowerCase()))
-    .slice(0, Math.max(0, 12 - existing.length));
-  if (newRooms.length === 0) return;
-
-  if (cloud) {
-    const rows = newRooms.map(({ id, nomor_kamar }) => ({ id, nomor_kamar }));
-    await cloudMutation(cloud.from("kamar").upsert(rows, { onConflict: "id", ignoreDuplicates: true }));
-    return;
-  }
-
-  setLocalCollection(STORAGE_KEYS.KAMAR, [...existing, ...newRooms], "kamar");
-}
+import { STORAGE_KEYS } from "./local-storage.js?v=6";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=6";
 
 export async function simpanDataKamar(payload, existingKamarList = [], editId = null) {
   const nomorKamar = String(payload.nomor_kamar || "").trim();

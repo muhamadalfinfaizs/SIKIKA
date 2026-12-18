@@ -3,34 +3,30 @@
  * Menangani submit form, filter pencarian, navigasi, dan aksi tabel/kartu.
  */
 
-import { state } from "./state.js?v=5";
-import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js?v=5";
-import { getTodayISO, addMonthsISO, escapeHtml } from "./utils.js?v=5";
+import { state } from "./state.js?v=6";
+import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js?v=6";
+import { escapeHtml } from "./utils.js?v=6";
 
-import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=5";
-import { generate12KamarAwal, simpanDataKamar } from "../services/kamar-service.js?v=5";
-import { simpanDataPenghuni, hapusDataPenghuni } from "../services/penghuni-service.js?v=5";
+import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=6";
+import { simpanDataKamar } from "../services/kamar-service.js?v=6";
+import { hapusDataPenghuni } from "../services/penghuni-service.js?v=6";
 import {
-  catatTransaksiSewa,
   updateStatusPembayaran,
   simpanProfilKos
-} from "../services/transaksi-service.js?v=5";
+} from "../services/transaksi-service.js?v=6";
 
-import { renderDasborView } from "../views/dasbor-view.js?v=5";
-import { populateFormKamar, resetFormKamar } from "../views/kamar-view.js?v=5";
+import { renderDasborView } from "../views/dasbor-view.js?v=6";
+import { populateFormKamar, resetFormKamar } from "../views/kamar-view.js?v=6";
+import { renderPenghuniView } from "../views/penghuni-view.js?v=6";
 import {
-  renderPenghuniView,
-  populateFormPenghuni,
-  resetFormPenghuni
-} from "../views/penghuni-view.js?v=5";
-import {
-  setTransaksiMode,
-  populateDropdownTransaksi,
-  recalculateFormTransaksi,
-  confirmCheckoutModal
-} from "../views/transaksi-view.js?v=5";
-import { renderLaporanView } from "../views/laporan-view.js?v=5";
-import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js?v=5";
+  confirmCheckoutModal,
+  openCheckinModal,
+  openEditPenghuniModal,
+  openKelolaSewaModal,
+  openPerpanjangModal
+} from "../views/sewa-modal.js?v=6";
+import { renderLaporanView } from "../views/laporan-view.js?v=6";
+import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js?v=6";
 
 export function bindAppEvents(renderAllViews) {
   const loginForm = document.getElementById("login-form");
@@ -106,18 +102,6 @@ export function bindAppEvents(renderAllViews) {
   document.getElementById("dasbor-search-input")?.addEventListener("input", renderDasborView);
   document.getElementById("dasbor-filter-status")?.addEventListener("change", renderDasborView);
 
-  const handleGenerate12Kamar = async () => {
-    try {
-      await generate12KamarAwal(state.kamarList);
-      showToast("Nomor kamar siap. Isi detail dan tarif setiap kamar sebelum mencatat sewa.");
-    } catch (err) {
-      showToast(err.message || "Gagal membuat nomor kamar.", "error");
-    }
-  };
-
-  document.getElementById("btn-generate-12-kamar")?.addEventListener("click", handleGenerate12Kamar);
-  document.getElementById("btn-dasbor-generate-kamar")?.addEventListener("click", handleGenerate12Kamar);
-
   document.getElementById("btn-open-form-kamar")?.addEventListener("click", () => {
     resetFormKamar();
     document.getElementById("card-form-kamar").classList.remove("hidden");
@@ -152,117 +136,14 @@ export function bindAppEvents(renderAllViews) {
     }
   });
 
-  const nikInput = document.getElementById("penghuni-nik");
-  const waInput = document.getElementById("penghuni-wa");
   const profilWaInput = document.getElementById("profil-wa-pengelola");
-
-  nikInput?.addEventListener("input", () => {
-    nikInput.value = nikInput.value.replace(/\D/g, "").slice(0, 16);
-    const counter = document.getElementById("nik-counter");
-    if (counter) counter.textContent = `${nikInput.value.length}/16`;
-  });
-  waInput?.addEventListener("input", () => {
-    waInput.value = waInput.value.replace(/\D/g, "").slice(0, 14);
-  });
   profilWaInput?.addEventListener("input", () => {
     profilWaInput.value = profilWaInput.value.replace(/\D/g, "").slice(0, 14);
   });
 
-  const openNewPenghuniForm = () => {
-    resetFormPenghuni();
-    document.getElementById("card-form-penghuni").classList.remove("hidden");
-    document.getElementById("penghuni-nama").focus();
-  };
-  const closePenghuniForm = () => {
-    resetFormPenghuni();
-    document.getElementById("card-form-penghuni").classList.add("hidden");
-    document.getElementById("btn-add-penghuni").focus();
-  };
-  document.getElementById("btn-add-penghuni").addEventListener("click", openNewPenghuniForm);
-  document.getElementById("btn-reset-form-penghuni")?.addEventListener("click", closePenghuniForm);
-
-  document.getElementById("form-penghuni")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const editId = document.getElementById("penghuni-edit-id").value || null;
-    try {
-      await simpanDataPenghuni(
-        {
-          nama_lengkap: document.getElementById("penghuni-nama").value,
-          nik: document.getElementById("penghuni-nik").value,
-          no_whatsapp: document.getElementById("penghuni-wa").value,
-          asal_kota: document.getElementById("penghuni-kota").value,
-          kontak_darurat: document.getElementById("penghuni-darurat").value
-        },
-        state.penghuniList,
-        editId
-      );
-      closePenghuniForm();
-      showToast(
-        editId ? "Data identitas penghuni berhasil diperbarui." : "Penghuni baru berhasil ditambahkan."
-      );
-    } catch (err) {
-      showToast(err.message || "Gagal menyimpan data penghuni.", "error");
-    }
-  });
-
+  document.getElementById("btn-add-penghuni")?.addEventListener("click", () => openCheckinModal());
   document.getElementById("penghuni-search-input")?.addEventListener("input", renderPenghuniView);
   document.getElementById("penghuni-filter-status")?.addEventListener("change", renderPenghuniView);
-
-  document.getElementById("btn-mode-checkin")?.addEventListener("click", () => setTransaksiMode("checkin"));
-  document
-    .getElementById("btn-mode-perpanjang")
-    ?.addEventListener("click", () => setTransaksiMode("perpanjang"));
-
-  document.getElementById("btn-trx-goto-penghuni")?.addEventListener("click", () => {
-    switchMenu("penghuni", renderAllViews);
-    openNewPenghuniForm();
-  });
-
-  document.getElementById("trx-kamar")?.addEventListener("change", () => {
-    if (state.trxMode === "perpanjang") {
-      populateDropdownTransaksi(document.getElementById("trx-kamar").value);
-    } else {
-      recalculateFormTransaksi(true);
-    }
-  });
-
-  document.getElementById("trx-tgl-mulai")?.addEventListener("change", () => recalculateFormTransaksi(true));
-  document.getElementById("trx-tgl-akhir")?.addEventListener("change", () => recalculateFormTransaksi(true));
-
-  document.querySelectorAll(".btn-quick-durasi").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const months = Number(btn.getAttribute("data-quick-months")) || 1;
-      const startInput = document.getElementById("trx-tgl-mulai");
-      const endInput = document.getElementById("trx-tgl-akhir");
-      if (!startInput.value) startInput.value = getTodayISO();
-      endInput.value = addMonthsISO(startInput.value, months);
-      recalculateFormTransaksi(true);
-    });
-  });
-
-  document.getElementById("form-transaksi")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try {
-      await catatTransaksiSewa(
-        {
-          mode: state.trxMode,
-          kamar_id: document.getElementById("trx-kamar").value,
-          penghuni_id: document.getElementById("trx-penghuni").value,
-          tgl_mulai: document.getElementById("trx-tgl-mulai").value,
-          tgl_akhir: document.getElementById("trx-tgl-akhir").value,
-          nominal_bayar: document.getElementById("trx-nominal").value,
-          status_bayar: document.getElementById("trx-status-bayar").value
-        },
-        {
-          kamarList: state.kamarList,
-          penghuniList: state.penghuniList
-        }
-      );
-      showToast("Transaksi sewa berhasil disimpan dan status kamar diperbarui otomatis.");
-    } catch (err) {
-      showToast(err.message || "Gagal mencatat transaksi sewa.", "error");
-    }
-  });
 
   document.getElementById("laporan-filter-bulan")?.addEventListener("change", renderLaporanView);
   document.getElementById("laporan-filter-tahun")?.addEventListener("change", renderLaporanView);
@@ -291,23 +172,25 @@ export function bindAppEvents(renderAllViews) {
     const action = target.getAttribute("data-action");
 
     if (action === "quick-checkin") {
-      switchMenu("transaksi", renderAllViews);
-      setTransaksiMode("checkin", target.getAttribute("data-kamar-id"), null);
+      openCheckinModal({ kamarId: target.dataset.kamarId });
     } else if (action === "quick-perpanjang") {
-      switchMenu("transaksi", renderAllViews);
-      setTransaksiMode("perpanjang", target.getAttribute("data-kamar-id"), null);
+      openPerpanjangModal(target.dataset.kamarId);
+    } else if (action === "kelola-sewa") {
+      openKelolaSewaModal(target.dataset.kamarId);
     } else if (action === "quick-checkout") {
       confirmCheckoutModal(target.getAttribute("data-kamar-id"));
+    } else if (action === "tambah-kamar") {
+      switchMenu("kamar", renderAllViews);
+      document.getElementById("btn-open-form-kamar")?.click();
     } else if (action === "jump-edit-kamar") {
       switchMenu("kamar", renderAllViews);
       populateFormKamar(target.getAttribute("data-kamar-id"));
     } else if (action === "edit-kamar") {
       populateFormKamar(target.getAttribute("data-kamar-id"));
     } else if (action === "edit-penghuni") {
-      populateFormPenghuni(target.getAttribute("data-penghuni-id"));
+      openEditPenghuniModal(target.dataset.penghuniId);
     } else if (action === "assign-kamar-penghuni") {
-      switchMenu("transaksi", renderAllViews);
-      setTransaksiMode("checkin", null, target.getAttribute("data-penghuni-id"));
+      openCheckinModal({ penghuniId: target.dataset.penghuniId });
     } else if (action === "hapus-penghuni") {
       const penghuniId = target.getAttribute("data-penghuni-id");
       const p = state.penghuniList.find((item) => item.id === penghuniId);
@@ -334,11 +217,22 @@ export function bindAppEvents(renderAllViews) {
         }
       });
     } else if (action === "set-lunas") {
+      target.disabled = true;
+      const modalError = target.closest("dialog")?.querySelector(".modal-form-error");
       try {
-        await updateStatusPembayaran(target.getAttribute("data-trx-id"), "Lunas");
-        showToast("Status pembayaran berhasil diperbarui menjadi Lunas.");
-      } catch {
-        showToast("Gagal memperbarui status pembayaran.", "error");
+        await updateStatusPembayaran(target.dataset.trxId, "Lunas");
+        if (modalError?.isConnected) closeModal();
+        showToast("Pembayaran ditandai lunas.");
+      } catch (err) {
+        const message = err.message || "Gagal memperbarui pembayaran.";
+        if (modalError?.isConnected) {
+          modalError.textContent = message;
+          modalError.classList.remove("hidden");
+        } else {
+          showToast(message, "error");
+        }
+      } finally {
+        target.disabled = false;
       }
     } else if (action === "cetak-kwitansi") {
       openKwitansiPreviewAndPrint(target.getAttribute("data-trx-id"));

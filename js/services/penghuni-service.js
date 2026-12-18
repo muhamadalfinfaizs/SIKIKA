@@ -3,10 +3,10 @@
  * Mengelola validasi NIK (16 digit), Nomor WhatsApp (10-14 digit), dan penyimpanan penghuni.
  */
 
-import { STORAGE_KEYS } from "./local-storage.js?v=5";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=5";
+import { STORAGE_KEYS } from "./local-storage.js?v=6";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=6";
 
-export async function simpanDataPenghuni(payload, existingPenghuniList = [], editId = null) {
+export function validasiIdentitasPenghuni(payload, existingPenghuniList, editId = null) {
   const namaLengkap = String(payload.nama_lengkap || "").trim();
   const nik = String(payload.nik || "").trim();
   const noWhatsapp = String(payload.no_whatsapp || "").trim();
@@ -27,53 +27,33 @@ export async function simpanDataPenghuni(payload, existingPenghuniList = [], edi
     (p) => p.id !== editId && String(p.nik) === nik
   );
   if (nikConflict) {
-    throw new Error(`NIK ${nik} sudah terdaftar pada penghuni lain.`);
+    throw new Error("NIK sudah terdaftar. Buka data penghuni tersebut untuk mencatat check-in.");
   }
 
-  const existing = editId ? existingPenghuniList.find((p) => p.id === editId) : null;
-
-  const docData = {
+  return {
     nama_lengkap: namaLengkap,
     nik,
     no_whatsapp: noWhatsapp,
     asal_kota: asalKota,
-    kontak_darurat: kontakDarurat,
-    kamar_id: existing ? existing.kamar_id : null,
-    status_penghuni: existing ? existing.status_penghuni : "Nonaktif/Checkout"
+    kontak_darurat: kontakDarurat
   };
+}
+
+export async function simpanDataPenghuni(payload, existingPenghuniList = [], editId = null) {
+  const fields = validasiIdentitasPenghuni(payload, existingPenghuniList, editId);
+  const existing = existingPenghuniList.find((p) => p.id === editId);
+  if (!existing) throw new Error("Data penghuni tidak ditemukan.");
 
   const cloud = getCloudClient();
   if (cloud) {
-    const { kamar_id, status_penghuni, ...fields } = docData;
-    const query = editId
-      ? cloud.from("penghuni").update(fields).eq("id", editId)
-      : cloud.from("penghuni").insert(fields);
-    return cloudMutation(query.select().single());
+    return cloudMutation(cloud.from("penghuni").update(fields).eq("id", editId).select().single());
   }
 
   const list = getLocalCollection(STORAGE_KEYS.PENGHUNI, []);
-  if (editId) {
-    const idx = list.findIndex((p) => p.id === editId);
-    const updated = { id: editId, ...docData };
-    if (idx >= 0) list[idx] = updated;
-    setLocalCollection(STORAGE_KEYS.PENGHUNI, list, "penghuni");
-
-    if (existing?.kamar_id) {
-      const kamarList = getLocalCollection(STORAGE_KEYS.KAMAR, []);
-      const kIdx = kamarList.findIndex((k) => k.id === existing.kamar_id);
-      if (kIdx >= 0) {
-        kamarList[kIdx].penghuni_aktif_nama = namaLengkap;
-        setLocalCollection(STORAGE_KEYS.KAMAR, kamarList, "kamar");
-      }
-    }
-    return updated;
-  } else {
-    const newId = `penghuni_${Date.now()}`;
-    const created = { id: newId, ...docData };
-    list.push(created);
-    setLocalCollection(STORAGE_KEYS.PENGHUNI, list, "penghuni");
-    return created;
-  }
+  if (!list.some((p) => p.id === editId)) throw new Error("Data penghuni tidak ditemukan.");
+  const updated = list.map((p) => p.id === editId ? { ...p, ...fields } : p);
+  setLocalCollection(STORAGE_KEYS.PENGHUNI, updated, "penghuni");
+  return updated.find((p) => p.id === editId);
 }
 
 export async function hapusDataPenghuni(penghuniId, existingPenghuniList = []) {

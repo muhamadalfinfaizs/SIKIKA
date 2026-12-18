@@ -3,21 +3,20 @@
  * Menginisialisasi layanan basis data, autentikasi, langganan real-time, dan render view.
  */
 
-import { state } from "./core/state.js?v=5";
-import { setMobileMenuOpen, switchMenu } from "./core/ui.js?v=5";
-import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=5";
-import { bindAppEvents } from "./core/events.js?v=5";
+import { state } from "./core/state.js?v=6";
+import { setMobileMenuOpen, switchMenu } from "./core/ui.js?v=6";
+import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=6";
+import { bindAppEvents } from "./core/events.js?v=6";
 
-import { initDatabaseService } from "./services/database-client.js?v=5";
-import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=5";
-import { subscribeAllCollections } from "./services/realtime-service.js?v=5";
+import { initDatabaseService } from "./services/database-client.js?v=6";
+import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=6";
+import { subscribeAllCollections } from "./services/realtime-service.js?v=6";
 
-import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=5";
-import { renderKamarView } from "./views/kamar-view.js?v=5";
-import { renderPenghuniView } from "./views/penghuni-view.js?v=5";
-import { renderTransaksiView } from "./views/transaksi-view.js?v=5";
-import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=5";
-import { renderProfilIdentity } from "./views/print-profil-view.js?v=5";
+import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=6";
+import { renderKamarView } from "./views/kamar-view.js?v=6";
+import { renderPenghuniView } from "./views/penghuni-view.js?v=6";
+import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=6";
+import { renderProfilIdentity } from "./views/print-profil-view.js?v=6";
 
 let dataReady = false;
 
@@ -33,7 +32,6 @@ export function renderAllViews() {
   renderDasborView();
   renderKamarView();
   renderPenghuniView();
-  renderTransaksiView();
   renderLaporanView();
 }
 
