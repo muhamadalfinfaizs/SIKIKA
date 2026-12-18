@@ -92,9 +92,9 @@ Mode Supabase memerlukan internet. Untuk presentasi tanpa internet, buka [mode l
 
 - Buka [katalog pelanggan](http://127.0.0.1:8080/katalog.html). Pelanggan dapat melihat kamar dan tarif, masuk dengan akun pelanggan, lalu mengajukan booking. Untuk konfirmasi pendaftaran lewat email, daftarkan URL katalog yang dipakai pada **Authentication → URL Configuration → Redirect URLs**. [Pengaturan redirect Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
 - Di **Data Kamar → Edit kamar**, kelola hingga empat foto per kamar. Pratinjau dan hapus foto satu per satu sebelum menyimpan. Foto ilustrasi [Unsplash](https://unsplash.com/license) tampil sampai dihapus atau diganti dengan foto unggahan. Foto katalog dapat dilihat publik.
-- Dari **Booking**, pengelola menerima pengajuan dan memasukkan tujuan transfer. Kamar ditahan untuk booking tersebut. Pelanggan unggah bukti melalui **Booking saya**. Pengelola membuka bukti dan memverifikasi pembayaran. Setelah pelanggan tiba, **Catat check-in** menyimpan penghuni, kamar, dan transaksi lunas.
+- Dari **Booking → Kelola booking → Terima booking**, pengelola memasukkan bank, nomor rekening, dan nama pemilik rekening. Tujuan transfer dan tombol **Unggah bukti** muncul di **Booking saya**. Setelah pelanggan mengirim bukti, buka **Booking → Periksa bukti**, cocokkan foto dan nominal dengan dana yang diterima, lalu pilih **Verifikasi lunas**. Saat pelanggan datang, **Catat check-in** menyimpan penghuni, kamar, dan transaksi lunas.
 - Bukti transfer disimpan privat. Pemesan dapat mengunggah bukti untuk booking miliknya, sementara pengelola meninjau bukti dari panel Booking.
-- Untuk melihat masa sewa saat ini dan sebelumnya, klik nama penghuni atau pilih **Kelola sewa** dari **Data Penghuni**. Untuk melihat transaksi seluruh penghuni, gunakan **Riwayat & Laporan**. Pilih **Semua periode** agar sewa aktif ikut tampil.
+- Untuk melihat masa sewa saat ini dan sebelumnya, klik nama penghuni atau pilih **Riwayat Sewa** dari **Data Penghuni**. Untuk melihat transaksi seluruh penghuni, gunakan **Riwayat & Laporan**. Pilih **Semua periode** agar sewa aktif ikut tampil.
 
 ---
 

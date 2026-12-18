@@ -1,5 +1,5 @@
-import { state } from "../core/state.js?v=9";
-import { escapeHtml, evaluasiJatuhTempo, formatRupiah, formatTanggal } from "../core/utils.js?v=9";
+import { state } from "../core/state.js?v=10";
+import { escapeHtml, evaluasiJatuhTempo, formatRupiah, formatTanggal } from "../core/utils.js?v=10";
 
 function renderRow({ tenant, room, lease, due }) {
   const tenantAttr = `data-penghuni-id="${escapeHtml(tenant.id)}"`;
@@ -29,7 +29,7 @@ function renderRow({ tenant, room, lease, due }) {
       <td class="text-right">
         <div class="tenant-actions">
           <button type="button" class="secondary-button" data-action="edit-penghuni" ${tenantAttr}>Edit</button>
-          ${room ? `<button type="button" class="secondary-button" data-action="kelola-sewa" data-kamar-id="${escapeHtml(room.id)}">Kelola sewa</button>`
+          ${room ? `<button type="button" class="secondary-button" data-action="kelola-sewa" data-kamar-id="${escapeHtml(room.id)}">Riwayat Sewa</button>`
             : `<button type="button" class="secondary-button" data-action="assign-kamar-penghuni" ${tenantAttr}>Check-in</button>
               <button type="button" class="secondary-button checkout-button" data-action="hapus-penghuni" ${tenantAttr}>Hapus</button>`}
         </div>

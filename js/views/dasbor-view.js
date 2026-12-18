@@ -1,5 +1,5 @@
-import { state } from "../core/state.js?v=9";
-import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js?v=9";
+import { state } from "../core/state.js?v=10";
+import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js?v=10";
 
 export function renderSidebarBadges() {
   document.getElementById("nav-badge-kamar").textContent = String(state.kamarList.length);
@@ -66,7 +66,7 @@ function renderRoomCard({ room, occupied, due }) {
       </div>
       <div class="room-actions">
         ${occupied
-          ? `<button type="button" data-action="kelola-sewa" data-kamar-id="${id}" class="secondary-button" aria-label="Kelola sewa ${roomName}">Kelola sewa</button>`
+          ? `<button type="button" data-action="kelola-sewa" data-kamar-id="${id}" class="secondary-button" aria-label="Riwayat Sewa ${roomName}">Riwayat Sewa</button>`
           : `${hasRate && !room.booking_ditahan ? `<button type="button" data-action="quick-checkin" data-kamar-id="${id}" class="primary-button" aria-label="Check-in ${roomName}">Check-in</button>` : ""}
              <button type="button" data-action="jump-edit-kamar" data-kamar-id="${id}" class="secondary-button" aria-label="Edit ${roomName}">${hasRate ? "Edit" : "Isi detail"}</button>`}
       </div>

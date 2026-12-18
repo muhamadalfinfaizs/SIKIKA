@@ -1,8 +1,8 @@
-import { state } from "../core/state.js?v=9";
-import { openFormModal, openModal, showToast } from "../core/ui.js?v=9";
-import { escapeHtml, formatRupiah, formatTanggal } from "../core/utils.js?v=9";
-import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=9";
-import { getCloudClient } from "../services/database-client.js?v=9";
+import { state } from "../core/state.js?v=10";
+import { openFormModal, openModal, showToast } from "../core/ui.js?v=10";
+import { escapeHtml, formatRupiah, formatTanggal } from "../core/utils.js?v=10";
+import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=10";
+import { getCloudClient } from "../services/database-client.js?v=10";
 
 const selesai = new Set(["Check-in", "Ditolak", "Dibatalkan"]);
 
@@ -66,7 +66,7 @@ export async function openBookingAdmin(b) {
 }
 
 const bookActions = {
-  terima: ["Terima booking", "Tujuan transfer dan nama penerima", "Booking diterima. Pelanggan dapat mengunggah bukti."],
+  terima: ["Terima booking", "Bank, nomor rekening, dan nama pemilik rekening", "Booking diterima. Pelanggan dapat mengunggah bukti."],
   tolak: ["Tolak booking", "Alasan penolakan", "Booking ditolak."],
   ulangi: ["Minta bukti baru", "Apa yang perlu diperbaiki?", "Permintaan unggah ulang dikirim."],
   lunas: ["Verifikasi lunas", "", "Pembayaran booking terverifikasi."],

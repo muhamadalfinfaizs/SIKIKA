@@ -1,11 +1,11 @@
-import { state } from "../core/state.js?v=9";
-import { openFormModal } from "../core/ui.js?v=9";
-import { escapeHtml, formatRupiah } from "../core/utils.js?v=9";
-import { simpanFotoKamar } from "../services/booking-service.js?v=9";
-import { getCloudClient } from "../services/database-client.js?v=9";
-import { simpanDataKamar } from "../services/kamar-service.js?v=9";
-import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=9";
-import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=9";
+import { state } from "../core/state.js?v=10";
+import { openFormModal } from "../core/ui.js?v=10";
+import { escapeHtml, formatRupiah } from "../core/utils.js?v=10";
+import { simpanFotoKamar } from "../services/booking-service.js?v=10";
+import { getCloudClient } from "../services/database-client.js?v=10";
+import { simpanDataKamar } from "../services/kamar-service.js?v=10";
+import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=10";
+import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=10";
 
 const roomOptions = (options, selected) => options.map(([value, label]) =>
   `<option value="${value}"${String(selected ?? "") === value ? " selected" : ""}>${label}</option>`
