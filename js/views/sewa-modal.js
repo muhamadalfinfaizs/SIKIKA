@@ -1,8 +1,8 @@
-import { state } from "../core/state.js?v=6";
-import { closeModal, openModal, showToast } from "../core/ui.js?v=6";
-import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO, hitungDurasiBulan } from "../core/utils.js?v=6";
-import { simpanDataPenghuni } from "../services/penghuni-service.js?v=6";
-import { catatTransaksiSewa, checkinPenghuniBaru, prosesCheckoutKamar } from "../services/transaksi-service.js?v=6";
+import { state } from "../core/state.js?v=7";
+import { closeModal, openModal, showToast } from "../core/ui.js?v=7";
+import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO, hitungDurasiBulan } from "../core/utils.js?v=7";
+import { simpanDataPenghuni } from "../services/penghuni-service.js?v=7";
+import { catatTransaksiSewa, checkinPenghuniBaru, prosesCheckoutKamar } from "../services/transaksi-service.js?v=7";
 
 const errorLine = '<p class="modal-form-error hidden" role="alert"></p>';
 const cancelButton = '<button type="button" class="secondary-button" data-cancel-sewa>Batal</button>';
@@ -159,7 +159,7 @@ export function openCheckinModal({ kamarId, penghuniId } = {}) {
     showToast("Penghuni tersebut sudah aktif atau datanya tidak ditemukan.", "error");
     return;
   }
-  const rooms = state.kamarList.filter((room) => room.status === "Kosong" && Number(room.harga_sewa) > 0);
+  const rooms = state.kamarList.filter((room) => room.status === "Kosong" && !room.booking_ditahan && Number(room.harga_sewa) > 0);
   if (!rooms.length || (kamarId && !rooms.some((room) => room.id === kamarId))) {
     showToast(kamarId ? "Kamar ini sudah tidak tersedia." : "Belum ada kamar kosong dengan tarif sewa.", "warning");
     return;

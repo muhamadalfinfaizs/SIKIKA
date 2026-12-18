@@ -3,30 +3,26 @@
  * Menangani submit form, filter pencarian, navigasi, dan aksi tabel/kartu.
  */
 
-import { state } from "./state.js?v=6";
-import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js?v=6";
-import { escapeHtml } from "./utils.js?v=6";
+import { state } from "./state.js?v=7";
+import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from "./ui.js?v=7";
+import { escapeHtml } from "./utils.js?v=7";
 
-import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=6";
-import { simpanDataKamar } from "../services/kamar-service.js?v=6";
-import { hapusDataPenghuni } from "../services/penghuni-service.js?v=6";
-import {
-  updateStatusPembayaran,
-  simpanProfilKos
-} from "../services/transaksi-service.js?v=6";
+import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=7";
+import { hapusDataPenghuni } from "../services/penghuni-service.js?v=7";
 
-import { renderDasborView } from "../views/dasbor-view.js?v=6";
-import { populateFormKamar, resetFormKamar } from "../views/kamar-view.js?v=6";
-import { renderPenghuniView } from "../views/penghuni-view.js?v=6";
+import { renderDasborView } from "../views/dasbor-view.js?v=7";
+import { openKamarModal, openPembayaranModal, openProfilModal } from "../views/edit-modals.js?v=7";
+import { actOnBooking, renderBookingAdmin } from "../views/booking-admin.js?v=7";
+import { renderPenghuniView } from "../views/penghuni-view.js?v=7";
 import {
   confirmCheckoutModal,
   openCheckinModal,
   openEditPenghuniModal,
   openKelolaSewaModal,
   openPerpanjangModal
-} from "../views/sewa-modal.js?v=6";
-import { renderLaporanView } from "../views/laporan-view.js?v=6";
-import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js?v=6";
+} from "../views/sewa-modal.js?v=7";
+import { renderLaporanView } from "../views/laporan-view.js?v=7";
+import { openKwitansiPreviewAndPrint, printLaporanBulanan } from "../views/print-profil-view.js?v=7";
 
 export function bindAppEvents(renderAllViews) {
   const loginForm = document.getElementById("login-form");
@@ -102,45 +98,8 @@ export function bindAppEvents(renderAllViews) {
   document.getElementById("dasbor-search-input")?.addEventListener("input", renderDasborView);
   document.getElementById("dasbor-filter-status")?.addEventListener("change", renderDasborView);
 
-  document.getElementById("btn-open-form-kamar")?.addEventListener("click", () => {
-    resetFormKamar();
-    document.getElementById("card-form-kamar").classList.remove("hidden");
-    document.getElementById("kamar-nomor").focus();
-  });
-  const closeKamarForm = () => {
-    resetFormKamar();
-    document.getElementById("card-form-kamar").classList.add("hidden");
-    document.getElementById("page-title").focus();
-  };
-  document.getElementById("btn-reset-form-kamar")?.addEventListener("click", closeKamarForm);
-
-  document.getElementById("form-kamar")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const editId = document.getElementById("kamar-edit-id").value || null;
-    try {
-      await simpanDataKamar(
-        {
-          nomor_kamar: document.getElementById("kamar-nomor").value,
-          lantai: document.getElementById("kamar-lantai").value,
-          tipe: document.getElementById("kamar-tipe").value,
-          harga_sewa: document.getElementById("kamar-harga").value,
-          fasilitas: document.getElementById("kamar-fasilitas").value
-        },
-        state.kamarList,
-        editId
-      );
-      closeKamarForm();
-      showToast(editId ? "Data kamar berhasil diperbarui." : "Kamar baru berhasil disimpan.");
-    } catch (err) {
-      showToast(err.message || "Gagal menyimpan data kamar.", "error");
-    }
-  });
-
-  const profilWaInput = document.getElementById("profil-wa-pengelola");
-  profilWaInput?.addEventListener("input", () => {
-    profilWaInput.value = profilWaInput.value.replace(/\D/g, "").slice(0, 14);
-  });
-
+  document.getElementById("btn-open-form-kamar").addEventListener("click", () => openKamarModal());
+  document.getElementById("booking-filter").addEventListener("change", renderBookingAdmin);
   document.getElementById("btn-add-penghuni")?.addEventListener("click", () => openCheckinModal());
   document.getElementById("penghuni-search-input")?.addEventListener("input", renderPenghuniView);
   document.getElementById("penghuni-filter-status")?.addEventListener("change", renderPenghuniView);
@@ -150,21 +109,6 @@ export function bindAppEvents(renderAllViews) {
   document.getElementById("riwayat-filter-kamar")?.addEventListener("change", renderLaporanView);
   document.getElementById("riwayat-filter-status")?.addEventListener("change", renderLaporanView);
   document.getElementById("btn-cetak-laporan")?.addEventListener("click", printLaporanBulanan);
-
-  document.getElementById("form-profil-kos")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try {
-      await simpanProfilKos({
-        nama_kos: document.getElementById("profil-nama-kos").value,
-        nama_pengelola: document.getElementById("profil-nama-pengelola").value,
-        no_whatsapp_pengelola: document.getElementById("profil-wa-pengelola").value,
-        alamat_kos: document.getElementById("profil-alamat-kos").value
-      });
-      showToast("Profil pengelola kos berhasil diperbarui.");
-    } catch (err) {
-      showToast(err.message || "Gagal menyimpan profil kos.", "error");
-    }
-  });
 
   document.addEventListener("click", async (e) => {
     const target = e.target.closest("[data-action]");
@@ -182,11 +126,12 @@ export function bindAppEvents(renderAllViews) {
     } else if (action === "tambah-kamar") {
       switchMenu("kamar", renderAllViews);
       document.getElementById("btn-open-form-kamar")?.click();
-    } else if (action === "jump-edit-kamar") {
-      switchMenu("kamar", renderAllViews);
-      populateFormKamar(target.getAttribute("data-kamar-id"));
-    } else if (action === "edit-kamar") {
-      populateFormKamar(target.getAttribute("data-kamar-id"));
+    } else if (action === "jump-edit-kamar" || action === "edit-kamar") {
+      openKamarModal(target.dataset.kamarId);
+    } else if (action === "edit-profil") {
+      openProfilModal();
+    } else if (action.startsWith("booking-")) {
+      actOnBooking(target.dataset.bookingId, action.slice("booking-".length));
     } else if (action === "edit-penghuni") {
       openEditPenghuniModal(target.dataset.penghuniId);
     } else if (action === "assign-kamar-penghuni") {
@@ -217,23 +162,7 @@ export function bindAppEvents(renderAllViews) {
         }
       });
     } else if (action === "set-lunas") {
-      target.disabled = true;
-      const modalError = target.closest("dialog")?.querySelector(".modal-form-error");
-      try {
-        await updateStatusPembayaran(target.dataset.trxId, "Lunas");
-        if (modalError?.isConnected) closeModal();
-        showToast("Pembayaran ditandai lunas.");
-      } catch (err) {
-        const message = err.message || "Gagal memperbarui pembayaran.";
-        if (modalError?.isConnected) {
-          modalError.textContent = message;
-          modalError.classList.remove("hidden");
-        } else {
-          showToast(message, "error");
-        }
-      } finally {
-        target.disabled = false;
-      }
+      openPembayaranModal(target.dataset.trxId);
     } else if (action === "cetak-kwitansi") {
       openKwitansiPreviewAndPrint(target.getAttribute("data-trx-id"));
     }

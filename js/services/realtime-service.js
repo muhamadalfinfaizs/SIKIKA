@@ -1,17 +1,21 @@
-import { STORAGE_KEYS, DEFAULT_PROFIL_KOS } from "./local-storage.js?v=6";
-import { cloudResult, getCloudClient, getLocalCollection, localSubscribers, onCloudChange } from "./database-client.js?v=6";
+import { STORAGE_KEYS, DEFAULT_PROFIL_KOS } from "./local-storage.js?v=7";
+import { cloudResult, getCloudClient, getLocalCollection, localSubscribers, onCloudChange } from "./database-client.js?v=7";
 
-function makeSnapshot(rooms, tenants, transactions, profile) {
+function makeSnapshot(rooms, tenants, transactions, profile, bookings = []) {
   const names = new Map(tenants.map((tenant) => [tenant.id, tenant.nama_lengkap]));
+  const heldRooms = new Set(bookings.filter((b) => ["Menunggu pembayaran", "Periksa pembayaran", "Lunas"].includes(b.status))
+    .map((b) => b.kamar_id));
   return {
     kamarList: rooms.map((room) => ({
       ...room,
+      booking_ditahan: heldRooms.has(room.id),
       penghuni_aktif_nama: names.get(room.penghuni_aktif_id) ?? room.penghuni_aktif_nama ?? null
     })).sort((a, b) => String(a.nomor_kamar || a.id).localeCompare(
       String(b.nomor_kamar || b.id), "id", { numeric: true }
     )),
     penghuniList: [...tenants].sort((a, b) => String(a.nama_lengkap || "").localeCompare(String(b.nama_lengkap || ""), "id")),
     transaksiList: [...transactions].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""))),
+    bookingList: bookings,
     profilKos: { ...profile }
   };
 }
@@ -45,15 +49,17 @@ function subscribeCloud(cloud, { onSnapshot, onError }) {
     const timeout = setTimeout(() => request?.abort(), 10000);
     pending = false;
     try {
-      const [rooms, tenants, transactions, profile] = await Promise.all([
+      const [rooms, tenants, transactions, profile, bookings] = await Promise.all([
         cloudResult(cloud.from("kamar").select().abortSignal(signal)),
         fetchPages(() => cloud.from("penghuni").select().order("id").abortSignal(signal)),
         fetchPages(() => cloud.from("transaksi_sewa").select()
           .order("created_at", { ascending: false }).order("id", { ascending: false }).abortSignal(signal)),
-        cloudResult(cloud.from("profil_kos").select().eq("id", "pengaturan_utama").maybeSingle().abortSignal(signal))
+        cloudResult(cloud.from("profil_kos").select().eq("id", "pengaturan_utama").maybeSingle().abortSignal(signal)),
+        fetchPages(() => cloud.from("booking_kamar").select()
+          .order("dibuat", { ascending: false }).order("id", { ascending: false }).abortSignal(signal))
       ]);
       if (subscribed && !pending) {
-        onSnapshot(makeSnapshot(rooms, tenants, transactions, profile ?? DEFAULT_PROFIL_KOS));
+        onSnapshot(makeSnapshot(rooms, tenants, transactions, profile ?? DEFAULT_PROFIL_KOS, bookings));
       }
     } catch (error) {
       if (subscribed) onError?.(error);
@@ -65,7 +71,7 @@ function subscribeCloud(cloud, { onSnapshot, onError }) {
   }
 
   const channel = cloud.channel(`kost-ika-${crypto.randomUUID()}`);
-  for (const table of ["kamar", "penghuni", "transaksi_sewa", "profil_kos"]) {
+  for (const table of ["kamar", "penghuni", "transaksi_sewa", "profil_kos", "booking_kamar"]) {
     channel.on("postgres_changes", { event: "*", schema: "public", table }, schedule);
   }
   channel.subscribe((status) => {

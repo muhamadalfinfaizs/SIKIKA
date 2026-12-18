@@ -2,7 +2,7 @@
  * KOMPONEN ANTARMUKA UMUM (TOAST, MODAL, & NAVIGASI MENU) — KOST IKA
  */
 
-import { state, MENU_META } from "./state.js?v=6";
+import { state, MENU_META } from "./state.js?v=7";
 
 export function showToast(message, type = "success") {
   const container = document.getElementById("toast-container");
@@ -44,6 +44,45 @@ export function openModal({ title, bodyHtml, footerHtml, maxWidthClass = "max-w-
 export function closeModal() {
   const backdrop = document.getElementById("modal-backdrop");
   if (backdrop?.open) backdrop.close();
+}
+
+export function openFormModal({ title, fieldsHtml, submitLabel, save, successMessage, wide = false, danger = false }) {
+  openModal({
+    title,
+    bodyHtml: `
+      <form id="modal-form" class="modal-form${wide ? " modal-form--split" : ""}">
+        ${fieldsHtml}
+        <p class="modal-form-error hidden" role="alert"></p>
+      </form>`,
+    footerHtml: `
+      <button type="button" class="secondary-button" data-modal-cancel>Batal</button>
+      <button type="submit" form="modal-form" class="${danger ? "secondary-button checkout-button" : "primary-button"}">${submitLabel}</button>`
+  });
+
+  const dialog = document.getElementById("modal-backdrop");
+  const form = dialog.querySelector("#modal-form");
+  const submit = dialog.querySelector('[form="modal-form"]');
+  const error = form.querySelector('[role="alert"]');
+  dialog.querySelector("[data-modal-cancel]").addEventListener("click", closeModal);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    error.classList.add("hidden");
+    try {
+      await save(Object.fromEntries(new FormData(form)));
+      if (form.isConnected) closeModal();
+      showToast(successMessage);
+    } catch (err) {
+      error.textContent = err.message || "Gagal menyimpan perubahan.";
+      error.classList.remove("hidden");
+      error.scrollIntoView({ block: "nearest" });
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  form.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+  return form;
 }
 
 export function setMobileMenuOpen(isOpen) {

@@ -1,5 +1,5 @@
-import { state } from "../core/state.js?v=6";
-import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js?v=6";
+import { state } from "../core/state.js?v=7";
+import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js?v=7";
 
 export function renderSidebarBadges() {
   document.getElementById("nav-badge-kamar").textContent = String(state.kamarList.length);
@@ -42,8 +42,8 @@ function renderRoomCard({ room, occupied, due }) {
   const id = escapeHtml(room.id);
   const roomName = escapeHtml(room.nomor_kamar);
   const hasRate = Number(room.harga_sewa) > 0;
-  const status = occupied ? "Terisi" : "Kosong";
-  const statusClass = occupied ? "status-occupied" : "status-vacant";
+  const status = occupied ? "Terisi" : room.booking_ditahan ? "Dipesan" : "Kosong";
+  const statusClass = occupied ? "status-occupied" : room.booking_ditahan ? "status-due" : "status-vacant";
 
   return `
     <article class="surface-card room-card">
@@ -67,7 +67,7 @@ function renderRoomCard({ room, occupied, due }) {
       <div class="room-actions">
         ${occupied
           ? `<button type="button" data-action="kelola-sewa" data-kamar-id="${id}" class="secondary-button" aria-label="Kelola sewa ${roomName}">Kelola sewa</button>`
-          : `${hasRate ? `<button type="button" data-action="quick-checkin" data-kamar-id="${id}" class="primary-button" aria-label="Check-in ${roomName}">Check-in</button>` : ""}
+          : `${hasRate && !room.booking_ditahan ? `<button type="button" data-action="quick-checkin" data-kamar-id="${id}" class="primary-button" aria-label="Check-in ${roomName}">Check-in</button>` : ""}
              <button type="button" data-action="jump-edit-kamar" data-kamar-id="${id}" class="secondary-button" aria-label="Edit ${roomName}">${hasRate ? "Edit" : "Isi detail"}</button>`}
       </div>
     </article>
@@ -81,15 +81,17 @@ export function renderDasborView() {
   });
   const total = rooms.length;
   const occupiedCount = rooms.filter(({ occupied }) => occupied).length;
-  const vacantCount = rooms.filter(({ room }) => room.status === "Kosong").length;
+  const heldCount = rooms.filter(({ room }) => room.booking_ditahan).length;
+  const vacantCount = rooms.filter(({ room }) => room.status === "Kosong" && !room.booking_ditahan).length;
   document.getElementById("btn-dasbor-checkin").disabled = !rooms.some(
-    ({ room }) => room.status === "Kosong" && Number(room.harga_sewa) > 0
+    ({ room }) => room.status === "Kosong" && !room.booking_ditahan && Number(room.harga_sewa) > 0
   );
   const occupancy = total > 0 ? Math.round(occupiedCount / total * 100) : 0;
 
   document.getElementById("stat-total-kamar").textContent = String(total);
   document.getElementById("stat-kamar-terisi").textContent = String(occupiedCount);
   document.getElementById("stat-kamar-kosong").textContent = String(vacantCount);
+  document.getElementById("stat-kamar-dipesan").textContent = heldCount ? `${heldCount} dipesan` : "";
   document.getElementById("stat-persen-terisi").textContent = `${occupancy}% terisi`;
 
   const dueRooms = rooms
@@ -101,7 +103,8 @@ export function renderDasborView() {
   const status = document.getElementById("dasbor-filter-status").value;
   const visible = rooms.filter(({ room, due }) => {
     if (status === "Segera Jatuh Tempo" && !due?.isJatuhTempo) return false;
-    if ((status === "Kosong" || status === "Terisi") && room.status !== status) return false;
+    const roomStatus = room.booking_ditahan ? "Dipesan" : room.status;
+    if (["Kosong", "Terisi", "Dipesan"].includes(status) && roomStatus !== status) return false;
     return [room.nomor_kamar, room.penghuni_aktif_nama, room.tipe]
       .some((value) => String(value || "").toLowerCase().includes(search));
   });

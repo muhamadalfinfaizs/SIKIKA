@@ -8,7 +8,8 @@ Aplikasi web manajemen penyewaan 12 unit kamar kos untuk **Kost Ika** sesuai spe
 
 ```text
 Project-Kost ika/
-├── index.html                        # Kerangka utama SPA (Login, Sidebar 5 Menu, Modal, Print Area)
+├── index.html                        # Dasbor dan halaman pengelola
+├── katalog.html                      # Katalog dan halaman booking pelanggan
 ├── PRD.MD                            # Dokumen kebutuhan produk (PRD)
 ├── README.md                         # Dokumentasi arsitektur & panduan penggunaan
 ├── supabase/migrations/             # SQL untuk skema, transaksi, dan aturan akses
@@ -21,7 +22,7 @@ Project-Kost ika/
     ├── vendor/                       # SDK Supabase untuk browser dan lisensinya
     ├── main.js                       # Entry point aplikasi, bootstrapper, & pengikat event DOM
     ├── core/
-    │   ├── state.js                  # State reaktif terpusat & metadata navigasi 5 menu
+    │   ├── state.js                  # State reaktif terpusat dan metadata navigasi
     │   ├── ui.js                     # Komponen UI umum (Toast, Modal Dialog, Switch Menu)
     │   ├── utils.js                  # Format Rupiah/tanggal, kalkulasi durasi/jatuh tempo, & validasi
     │   └── events.js                 # Pengikat event DOM (submit form, filter, & delegasi klik)
@@ -74,7 +75,7 @@ npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.cs
 ## Hubungkan Supabase
 
 1. Buat proyek Supabase dengan **Enable Data API** dan **Enable RLS on new tables automatically** aktif. Migrasi memberi hak Data API secara eksplisit untuk setiap tabel, jadi opsi **Grant API access to new tables automatically** bisa dimatikan untuk proyek ini.
-2. Buka **SQL Editor**, lalu jalankan [migrasi skema](supabase/migrations/20261218000000_kost_ika.sql) dan [migrasi check-in](supabase/migrations/20261218010000_checkin_penghuni_baru.sql) secara berurutan, masing-masing satu kali. Data awal kosong.
+2. Buka **SQL Editor**, lalu jalankan [migrasi skema](supabase/migrations/20261218000000_kost_ika.sql), [migrasi check-in](supabase/migrations/20261218010000_checkin_penghuni_baru.sql), dan [migrasi katalog dan booking](supabase/migrations/20261218020000_katalog_booking.sql) secara berurutan, masing-masing satu kali. Data awal kosong.
 3. Buka **Authentication → Users**, buat satu akun pengelola dengan email terkonfirmasi, lalu salin **User UID**. Di **SQL Editor**, jalankan perintah berikut dengan UID tersebut.
 
    ```sql
@@ -87,7 +88,13 @@ npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.cs
 
 Mode Supabase memerlukan internet. Untuk presentasi tanpa internet, buka [mode lokal](http://localhost:8080/?mode=local) dengan akun lokal. Data yang sudah tersimpan di browser tersedia di mode lokal. Tabel Supabase diisi melalui mode Supabase. SDK browser yang disertakan berasal dari distribusi resmi `@supabase/supabase-js@2.120.1`.
 
-Untuk kebutuhan foto yang akan dipakai antarperangkat, Supabase Storage dapat menyimpan file foto dalam bucket privat. Tabel Postgres dapat menyimpan referensi file saat fitur unggah foto dikembangkan.
+## Katalog, booking, dan pembayaran
+
+- Buka [katalog pelanggan](http://127.0.0.1:8080/katalog.html). Pelanggan dapat melihat kamar dan tarif, masuk dengan akun pelanggan, lalu mengajukan booking. Untuk konfirmasi pendaftaran lewat email, daftarkan URL katalog yang dipakai pada **Authentication → URL Configuration → Redirect URLs**. [Pengaturan redirect Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
+- Di **Data Kamar → Edit kamar**, unggah hingga empat foto asli per kamar. Foto yang diunggah ke katalog dapat dilihat publik.
+- Dari **Booking**, pengelola menerima pengajuan dan memasukkan tujuan transfer. Kamar ditahan untuk booking tersebut. Pelanggan unggah bukti melalui **Booking saya**. Pengelola membuka bukti dan memverifikasi pembayaran. Setelah pelanggan tiba, **Catat check-in** menyimpan penghuni, kamar, dan transaksi lunas.
+- Bukti transfer disimpan privat. Pemesan dapat mengunggah bukti untuk booking miliknya, sementara pengelola meninjau bukti dari panel Booking.
+- Untuk perpanjangan dan transaksi manual, buka **Riwayat & Laporan**, cari baris transaksi yang sesuai, lalu pilih **Tandai lunas**.
 
 ---
 

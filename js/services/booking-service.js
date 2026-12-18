@@ -1,0 +1,92 @@
+import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=7";
+
+const PHOTO_BUCKET = "sikika-foto-kamar";
+const PROOF_BUCKET = "sikika-bukti-bayar";
+const imageTypes = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+function fileExtension(file, allowPdf = false) {
+  const ext = file && (allowPdf && file.type === "application/pdf" ? "pdf" : imageTypes[file.type]);
+  if (!ext) throw new Error(allowPdf ? "Pilih JPG, PNG, WebP, atau PDF." : "Pilih foto JPG, PNG, atau WebP.");
+  if (!file.size || file.size > 5 * 1024 * 1024) throw new Error("Ukuran file maksimal 5 MB.");
+  return ext;
+}
+
+export function photoUrl(path) {
+  const cloud = getCloudClient();
+  if (!cloud || !/^kamar_(0[1-9]|1[0-2])\/[a-f0-9-]+\.(jpg|png|webp)$/.test(path)) return "";
+  return cloud.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+export async function simpanFotoKamar(room, files, removed, save) {
+  const bucket = getCloudClient().storage.from(PHOTO_BUCKET);
+  const retained = (room.foto_paths || []).filter((path) => !removed.includes(path));
+  if (retained.length + files.length > 4) throw new Error("Maksimal 4 foto per kamar.");
+  const planned = files.map((file) => [room.id + "/" + crypto.randomUUID() + "." + fileExtension(file), file]);
+  const uploaded = [];
+  try {
+    for (const [path, file] of planned) {
+      await cloudResult(bucket.upload(path, file));
+      uploaded.push(path);
+    }
+    await save([...retained, ...uploaded]);
+  } catch (err) {
+    if (uploaded.length) await bucket.remove(uploaded);
+    throw err;
+  }
+  if (removed.length) await bucket.remove(removed);
+}
+
+export function muatKatalog() {
+  return cloudResult(getCloudClient().rpc("sikika_katalog"));
+}
+
+export function muatBooking(customerId) {
+  let query = getCloudClient().from("booking_kamar").select().order("dibuat", { ascending: false });
+  if (customerId) query = query.eq("customer_id", customerId);
+  return cloudResult(query);
+}
+
+export function ajukanBooking(room, fields) {
+  return cloudMutation(getCloudClient().rpc("sikika_ajukan_booking", {
+    p_kamar: room.id,
+    p_nama: fields.nama,
+    p_whatsapp: fields.whatsapp,
+    p_mulai: fields.tgl_mulai,
+    p_bulan: Number(fields.durasi),
+    p_tarif: Number(room.harga_sewa)
+  }));
+}
+
+export function batalkanBooking(id) {
+  return cloudMutation(getCloudClient().rpc("sikika_batalkan_booking", { p_booking: id }));
+}
+
+export function kelolaBooking(booking, action, notes) {
+  return cloudMutation(getCloudClient().rpc("sikika_kelola_booking", {
+    p_booking: booking.id, p_aksi: action, p_catatan: notes || null, p_bukti: booking.bukti_path
+  }));
+}
+
+export async function buktiBayarUrl(path) {
+  const data = await cloudResult(getCloudClient().storage.from(PROOF_BUCKET).createSignedUrl(path, 120));
+  return data.signedUrl;
+}
+
+export async function unggahBukti(booking, file) {
+  const cloud = getCloudClient();
+  const path = booking.customer_id + "/" + booking.id + "/" + crypto.randomUUID() + "." + fileExtension(file, true);
+  const bucket = cloud.storage.from(PROOF_BUCKET);
+  await cloudResult(bucket.upload(path, file));
+  try {
+    await cloudMutation(cloud.rpc("sikika_kirim_bukti", { p_booking: booking.id, p_path: path }));
+  } catch (err) {
+    await bucket.remove([path]);
+    throw err;
+  }
+}
+
+export function checkinBooking(id, fields) {
+  return cloudMutation(getCloudClient().rpc("sikika_checkin_booking", {
+    p_booking: id, p_nik: fields.nik, p_kota: fields.asal_kota, p_darurat: fields.kontak_darurat
+  }));
+}

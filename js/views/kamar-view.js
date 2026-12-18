@@ -3,8 +3,8 @@
  * Merender tabel komposit 5 kolom (Stitch Precision Metric) agar kolom tidak saling bertempelan.
  */
 
-import { state } from "../core/state.js?v=6";
-import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js?v=6";
+import { state } from "../core/state.js?v=7";
+import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js?v=7";
 
 export function renderKamarView() {
   const countEl = document.getElementById("kamar-table-count");
@@ -35,6 +35,7 @@ export function renderKamarView() {
         ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
              <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Terisi
            </span>`
+        : kamar.booking_ditahan ? '<span class="status-pill status-due">Dipesan</span>'
         : `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Kosong
            </span>`;
@@ -52,7 +53,7 @@ export function renderKamarView() {
                  : ""
              }
            </div>`
-        : `<div class="text-[11px] text-slate-400 mt-1">${Number(kamar.harga_sewa) > 0 ? "Siap disewakan" : "Isi tarif untuk mencatat sewa"}</div>`;
+        : `<div class="text-[11px] text-slate-400 mt-1">${kamar.booking_ditahan ? "Lihat menu Booking" : Number(kamar.harga_sewa) > 0 ? "Siap disewakan" : "Isi tarif untuk mencatat sewa"}</div>`;
 
       return `
         <tr class="hover:bg-slate-50/80 transition-colors">
@@ -88,31 +89,4 @@ export function renderKamarView() {
       `;
     })
     .join("");
-}
-
-export function populateFormKamar(kamarId) {
-  const kamar = state.kamarList.find((k) => k.id === kamarId);
-  if (!kamar) return;
-
-  document.getElementById("kamar-edit-id").value = kamar.id;
-  document.getElementById("kamar-nomor").value = kamar.nomor_kamar || "";
-  document.getElementById("kamar-lantai").value = String(kamar.lantai ?? "");
-  document.getElementById("kamar-tipe").value = kamar.tipe || "";
-  document.getElementById("kamar-harga").value = String(kamar.harga_sewa ?? "");
-  document.getElementById("kamar-fasilitas").value = kamar.fasilitas || "";
-
-  document.getElementById(
-    "form-kamar-title"
-  ).textContent = `Edit ${kamar.nomor_kamar}`;
-  document.getElementById("btn-submit-kamar").textContent = "Perbarui Kamar";
-
-  document.getElementById("card-form-kamar").classList.remove("hidden");
-  document.getElementById("kamar-nomor")?.focus();
-}
-
-export function resetFormKamar() {
-  document.getElementById("form-kamar")?.reset();
-  document.getElementById("kamar-edit-id").value = "";
-  document.getElementById("form-kamar-title").textContent = "Detail kamar";
-  document.getElementById("btn-submit-kamar").textContent = "Simpan Kamar";
 }

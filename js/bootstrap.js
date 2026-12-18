@@ -3,7 +3,7 @@ try {
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error("Modul aplikasi belum merespons. Muat ulang halaman untuk mencoba lagi.")), 12000);
   });
-  const { bootstrap } = await Promise.race([import("./main.js?v=6"), timeout]);
+  const { bootstrap } = await Promise.race([import("./main.js?v=7"), timeout]);
   clearTimeout(timer);
   await bootstrap();
 } catch (error) {

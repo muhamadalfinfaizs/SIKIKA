@@ -3,8 +3,8 @@
  * Merender rekap laporan bulanan dan tabel komposit 5 kolom (Stitch Precision Metric).
  */
 
-import { state } from "../core/state.js?v=6";
-import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js?v=6";
+import { state } from "../core/state.js?v=7";
+import { formatRupiah, formatTanggal, escapeHtml, NAMA_BULAN } from "../core/utils.js?v=7";
 
 export function initFilterPeriodeLaporan() {
   const selectBulan = document.getElementById("laporan-filter-bulan");
@@ -230,12 +230,13 @@ export function renderLaporanView() {
             </div>
           </td>
           <td class="text-right whitespace-nowrap">
-            <div class="inline-flex items-center justify-end gap-2">
+            <div class="tenant-actions">
               <span class="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${
                 isBerjalan
                   ? "bg-slate-900 text-white"
                   : "bg-slate-100 text-slate-600 border border-slate-200"
               }">${escapeHtml(t.status_sewa)}</span>
+              ${!isLunas ? `<button type="button" data-action="set-lunas" data-trx-id="${escapeHtml(t.id)}" class="secondary-button">Tandai lunas</button>` : ""}
               <button type="button" data-action="cetak-kwitansi" data-trx-id="${escapeHtml(
                 t.id
               )}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition-colors">

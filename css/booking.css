@@ -1,0 +1,46 @@
+.catalog-page { min-height: 100vh; background: #f1f6f3; color: #142b26; }
+.catalog-wrap { width: min(1120px, 100% - 2rem); margin-inline: auto; }
+.catalog-header { border-bottom: 1px solid #d4e4dc; background: #fff; }
+.catalog-header-inner, .catalog-nav, .catalog-intro, .booking-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.catalog-header-inner { min-height: 66px; }
+.catalog-brand { color: #125b4c; font-family: var(--font-display); font-weight: 850; font-size: 1.25rem; letter-spacing: .025em; }
+.catalog-nav { gap: clamp(.6rem, 3vw, 1.5rem); font-size: .875rem; font-weight: 650; }
+.catalog-nav a:hover, .catalog-footer a:hover { text-decoration: underline; }
+.catalog-intro { align-items: end; margin-block: clamp(1.6rem, 5vw, 3.5rem) 1.2rem; }
+.catalog-intro h1 { font-size: clamp(1.8rem, 5vw, 2.75rem); font-weight: 800; line-height: 1.1; letter-spacing: -.04em; }
+.catalog-intro p { margin-top: .5rem; color: #526960; }
+.catalog-intro .lease-field { flex: 0 0 10rem; }
+.catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 265px), 1fr)); gap: 1rem; }
+.catalog-card { overflow: hidden; display: flex; flex-direction: column; background: white; border: 1px solid #d4e4dc; border-radius: 14px; }
+.catalog-photo { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #e2efe9; }
+.catalog-photo-empty { display: grid; place-items: center; font-size: .875rem; color: #466257; }
+.catalog-card-body { display: flex; flex-direction: column; align-items: start; gap: .6rem; flex: 1; padding: 1.05rem; }
+.catalog-card-body h2, .booking-heading h2 { font-size: 1.2rem; font-weight: 780; }
+.catalog-card-body p { font-size: .875rem; }
+.catalog-card-body .room-actions { margin-top: auto; padding-top: .35rem; }
+.catalog-status { font-size: .75rem; font-weight: 700; border-radius: 20px; padding: .2rem .55rem; color: #32584e; background: #e9f1ed; }
+.catalog-status.is-open { color: #125b4c; background: #dff3e8; }
+.catalog-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.catalog-gallery img { object-fit: contain; width: 100%; border-radius: 8px; background: #edf5f0; }
+.catalog-gallery img:only-child { grid-column: 1 / -1; }
+.catalog-page #modal-body { overflow-y: auto; }
+.catalog-footer { padding-block: 2rem; font-size: .875rem; color: #496258; }
+.customer-booking { margin-top: 2rem; scroll-margin-top: 1rem; }
+.booking-list { display: grid; gap: .65rem; margin-top: .85rem; }
+.booking-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, auto); gap: .7rem; align-items: start; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: .95rem 1rem; }
+.booking-card h3 { color: #172a31; font-size: 1rem; font-weight: 750; }
+.booking-card p { font-size: .8125rem; margin-top: .15rem; overflow-wrap: anywhere; }
+.booking-card .lease-actions { margin-top: .4rem; }
+.booking-note { white-space: pre-wrap; }
+.booking-proof { display: block; max-height: 48vh; max-width: 100%; object-fit: contain; margin-inline: auto; border-radius: 8px; }
+.photo-fields { min-width: 0; display: grid; gap: .6rem; border-top: 1px solid var(--border); padding-top: .5rem; }
+.photo-fields legend { font-weight: 720; font-size: .875rem; }
+.photo-edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: .45rem; }
+.photo-edit-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.photo-edit-grid label span { display: flex; align-items: center; gap: .3rem; padding-block: .35rem; font-size: .75rem; }
+.form-hint { color: #526960; font-size: .75rem; font-weight: 450; }
+@media (max-width: 560px) {
+  .catalog-intro { flex-direction: column; align-items: stretch; }
+  .catalog-intro .lease-field { flex: auto; }
+  .booking-card { grid-template-columns: 1fr; }
+}

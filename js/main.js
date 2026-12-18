@@ -3,20 +3,21 @@
  * Menginisialisasi layanan basis data, autentikasi, langganan real-time, dan render view.
  */
 
-import { state } from "./core/state.js?v=6";
-import { setMobileMenuOpen, switchMenu } from "./core/ui.js?v=6";
-import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=6";
-import { bindAppEvents } from "./core/events.js?v=6";
+import { state } from "./core/state.js?v=7";
+import { setMobileMenuOpen, switchMenu } from "./core/ui.js?v=7";
+import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=7";
+import { bindAppEvents } from "./core/events.js?v=7";
 
-import { initDatabaseService } from "./services/database-client.js?v=6";
-import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=6";
-import { subscribeAllCollections } from "./services/realtime-service.js?v=6";
+import { initDatabaseService } from "./services/database-client.js?v=7";
+import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=7";
+import { subscribeAllCollections } from "./services/realtime-service.js?v=7";
 
-import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=6";
-import { renderKamarView } from "./views/kamar-view.js?v=6";
-import { renderPenghuniView } from "./views/penghuni-view.js?v=6";
-import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=6";
-import { renderProfilIdentity } from "./views/print-profil-view.js?v=6";
+import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=7";
+import { renderKamarView } from "./views/kamar-view.js?v=7";
+import { renderPenghuniView } from "./views/penghuni-view.js?v=7";
+import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=7";
+import { renderProfilIdentity } from "./views/print-profil-view.js?v=7";
+import { renderBookingAdmin } from "./views/booking-admin.js?v=7";
 
 let dataReady = false;
 
@@ -33,6 +34,7 @@ export function renderAllViews() {
   renderKamarView();
   renderPenghuniView();
   renderLaporanView();
+  renderBookingAdmin();
 }
 
 function showLoginView() {
@@ -101,7 +103,9 @@ function showAppView(user) {
 }
 
 export async function bootstrap() {
-  await initDatabaseService();
+  const { mode } = await initDatabaseService();
+  document.getElementById("link-login-katalog").hidden = mode === "local";
+  document.getElementById("dasbor-filter-dipesan").hidden = mode === "local";
 
   const headerDate = document.getElementById("header-current-date");
   if (headerDate) headerDate.textContent = formatTanggalLengkap(getTodayISO());

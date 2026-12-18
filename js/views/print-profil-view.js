@@ -2,16 +2,16 @@
  * VIEW MENU 6: PROFIL KOS [US-11] & MODUL CETAK KWITANSI / LAPORAN [US-12 & US-10] — KOST IKA
  */
 
-import { state } from "../core/state.js?v=6";
-import { openModal, closeModal, showToast } from "../core/ui.js?v=6";
+import { state } from "../core/state.js?v=7";
+import { openModal, closeModal, showToast } from "../core/ui.js?v=7";
 import {
   formatRupiah,
   formatTanggal,
   formatTanggalLengkap,
   getTodayISO,
   escapeHtml
-} from "../core/utils.js?v=6";
-import { getFilteredLaporanBulanan } from "./laporan-view.js?v=6";
+} from "../core/utils.js?v=7";
+import { getFilteredLaporanBulanan } from "./laporan-view.js?v=7";
 
 export function renderProfilIdentity() {
   const p = state.profilKos || {};
@@ -23,21 +23,10 @@ export function renderProfilIdentity() {
   const elSidebarPengelola = document.getElementById("sidebar-pengelola-name");
   if (elSidebarPengelola) elSidebarPengelola.textContent = namaPengelola || "Pengelola";
 
-  const inNamaKos = document.getElementById("profil-nama-kos");
-  const inNamaPengelola = document.getElementById("profil-nama-pengelola");
-  const inWaPengelola = document.getElementById("profil-wa-pengelola");
-  const inAlamatKos = document.getElementById("profil-alamat-kos");
-
-  if (inNamaKos && document.activeElement !== inNamaKos) inNamaKos.value = namaKos;
-  if (inNamaPengelola && document.activeElement !== inNamaPengelola) {
-    inNamaPengelola.value = namaPengelola;
-  }
-  if (inWaPengelola && document.activeElement !== inWaPengelola) {
-    inWaPengelola.value = p.no_whatsapp_pengelola || "";
-  }
-  if (inAlamatKos && document.activeElement !== inAlamatKos) {
-    inAlamatKos.value = p.alamat_kos || "";
-  }
+  document.getElementById("profil-nama-kos").textContent = namaKos;
+  document.getElementById("profil-nama-pengelola").textContent = namaPengelola || "—";
+  document.getElementById("profil-wa-pengelola").textContent = noWa || "—";
+  document.getElementById("profil-alamat-kos").textContent = alamat || "—";
 
   const kopNama = document.getElementById("preview-kop-nama");
   const kopAlamat = document.getElementById("preview-kop-alamat");
