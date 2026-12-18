@@ -2,7 +2,7 @@
  * KOMPONEN ANTARMUKA UMUM (TOAST, MODAL, & NAVIGASI MENU) — KOST IKA
  */
 
-import { state, MENU_META } from "./state.js?v=14";
+import { state, MENU_META } from "./state.js?v=15";
 
 export function showToast(message, type = "success") {
   const container = document.getElementById("toast-container");

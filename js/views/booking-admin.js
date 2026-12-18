@@ -1,10 +1,11 @@
-import { state } from "../core/state.js?v=14";
-import { openFormModal, openModal } from "../core/ui.js?v=14";
-import { escapeHtml, formatRupiah, formatTanggal } from "../core/utils.js?v=14";
-import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=14";
-import { getCloudClient } from "../services/database-client.js?v=14";
+import { state } from "../core/state.js?v=15";
+import { openFormModal, openModal } from "../core/ui.js?v=15";
+import { escapeHtml, formatRupiah, formatTanggal, formatTanggalLengkap } from "../core/utils.js?v=15";
+import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=15";
+import { getCloudClient } from "../services/database-client.js?v=15";
 
 const selesai = new Set(["Check-in", "Ditolak", "Dibatalkan"]);
+const bookingDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", dateStyle: "short" });
 const statusDetail = {
   Diajukan: ["new", "Terima booking untuk menahan kamar dan menampilkan rekening ke pelanggan."],
   "Menunggu pembayaran": ["waiting", "Pelanggan dapat mengirim bukti transfer dari Booking Saya."],
@@ -124,16 +125,53 @@ const bookActions = {
   batal_lunas: ["Batalkan booking", "Alasan pembatalan dan informasi pengembalian dana", "Booking dibatalkan."]
 };
 
+function renderBookingSummary(b) {
+  return `<div class="booking-admin-overview booking-admin-overview--compact">
+    <div><strong>${escapeHtml(b.nama)} · ${escapeHtml(b.nomor_kamar)}</strong>
+      <p>${escapeHtml(formatTanggal(b.tgl_mulai))} – ${escapeHtml(formatTanggal(b.tgl_akhir))}</p></div>
+    <dl class="booking-admin-total"><dt>Total sewa</dt><dd>${formatRupiah(b.total)}</dd></dl>
+  </div>`;
+}
+
+function openCheckinBooking(b, backToDetail) {
+  const today = bookingDate.format(new Date());
+  const notice = today < b.tgl_mulai
+    ? `Check-in dapat disimpan mulai ${escapeHtml(formatTanggalLengkap(b.tgl_mulai))}.`
+    : today >= b.tgl_akhir ? "Periode sewa telah berakhir." : "";
+
+  const form = openFormModal({
+    title: "Check-in dari booking",
+    fieldsHtml: `<div class="booking-admin-confirmation">${renderBookingSummary(b)}
+      <section class="booking-detail-box">
+        <span class="booking-detail-status booking-detail-status--paid">Pembayaran lunas</span>
+        ${notice ? `<p>${notice}</p>` : ""}
+      </section>
+      <fieldset class="lease-fields"${notice ? " disabled" : ""}>
+        <label class="lease-field">NIK <input name="nik" maxlength="16" inputmode="numeric" pattern="[0-9]{16}" required></label>
+        <label class="lease-field">Asal kota <input name="asal_kota"></label>
+        <label class="lease-field">Kontak darurat <input name="kontak_darurat"></label>
+        <p class="form-hint">Isi asal kota dan kontak darurat untuk penghuni baru.</p>
+      </fieldset></div>`,
+    submitLabel: "Simpan check-in",
+    onCancel: backToDetail,
+    save: (fields) => checkinBooking(b.id, fields),
+    successMessage: "Check-in tercatat sebagai lunas di riwayat sewa."
+  });
+  if (notice) {
+    form.closest("dialog").querySelector('button[form="modal-form"]').disabled = true;
+  }
+}
+
 export function actOnBooking(id, action) {
   const b = state.bookingList.find((item) => item.id === id);
   if (!b) return;
   if (action === "detail") { void openBookingAdmin(b); return; }
   const backToDetail = () => actOnBooking(id, "detail");
-  const summary = `<div class="booking-admin-overview booking-admin-overview--compact">
-    <div><strong>${escapeHtml(b.nama)} · ${escapeHtml(b.nomor_kamar)}</strong>
-      <p>${escapeHtml(formatTanggal(b.tgl_mulai))} – ${escapeHtml(formatTanggal(b.tgl_akhir))}</p></div>
-    <dl class="booking-admin-total"><dt>Total sewa</dt><dd>${formatRupiah(b.total)}</dd></dl>
-  </div>`;
+  if (action === "checkin") {
+    if (b.status === "Lunas") openCheckinBooking(b, backToDetail);
+    return;
+  }
+  const summary = renderBookingSummary(b);
   const rekening = state.rekeningKos;
   if (action === "terima" && !rekening) {
     openModal({
@@ -144,21 +182,6 @@ export function actOnBooking(id, action) {
     });
     return;
   }
-  if (action === "checkin") {
-    openFormModal({
-      title: "Check-in dari booking",
-      fieldsHtml: `<div class="booking-admin-confirmation">${summary}
-        <label class="lease-field">NIK <input name="nik" maxlength="16" inputmode="numeric" pattern="[0-9]{16}" required></label>
-        <label class="lease-field">Asal kota <input name="asal_kota"></label>
-        <label class="lease-field">Kontak darurat <input name="kontak_darurat"></label>
-        <p class="form-hint">Isi asal kota dan kontak darurat untuk penghuni baru.</p></div>`,
-      submitLabel: "Simpan check-in",
-      onCancel: backToDetail,
-      save: (fields) => checkinBooking(b.id, fields),
-      successMessage: "Check-in tercatat sebagai lunas di riwayat sewa."
-    });
-    return;
-  }
   const [label, prompt, successMessage] = bookActions[action] || [];
   if (!label) return;
   const confirmation = action === "terima"
@@ -166,7 +189,7 @@ export function actOnBooking(id, action) {
       <p>${escapeHtml(rekening.bank)} · ${escapeHtml(rekening.nomor)}</p>
       <p>Atas nama ${escapeHtml(rekening.atas_nama)}</p></section>`
     : "<p>Konfirmasi bahwa dana dengan nominal di atas sudah diterima.</p>";
-  openFormModal({
+  const form = openFormModal({
     title: label,
     fieldsHtml: `<div class="booking-admin-confirmation">${summary}${prompt
       ? `<label class="lease-field">${prompt}<textarea name="catatan" rows="3" maxlength="1000" required></textarea></label>`
@@ -174,7 +197,17 @@ export function actOnBooking(id, action) {
     submitLabel: label,
     onCancel: backToDetail,
     danger: action === "tolak" || action === "batal_lunas",
-    save: ({ catatan }) => kelolaBooking(b, action, catatan),
+    save: async ({ catatan }) => {
+      await kelolaBooking(b, action, catatan);
+      if (action !== "lunas") return;
+      const current = state.bookingList.find((item) => item.id === id);
+      if (current?.status === "Periksa pembayaran" && current.bukti_path === b.bukti_path) {
+        current.status = "Lunas";
+      }
+      if (current?.status === "Lunas" && form.isConnected && form.closest("dialog")?.open) {
+        openCheckinBooking(current, backToDetail);
+      }
+    },
     successMessage
   });
 }

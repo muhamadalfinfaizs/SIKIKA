@@ -1,5 +1,5 @@
-import { state } from "../core/state.js?v=14";
-import { escapeHtml, evaluasiJatuhTempo, formatRupiah, formatTanggal } from "../core/utils.js?v=14";
+import { state } from "../core/state.js?v=15";
+import { escapeHtml, evaluasiJatuhTempo, formatRupiah, formatTanggal } from "../core/utils.js?v=15";
 
 function renderRow({ tenant, room, lease, due }) {
   const tenantAttr = `data-penghuni-id="${escapeHtml(tenant.id)}"`;
