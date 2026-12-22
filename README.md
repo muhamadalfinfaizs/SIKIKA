@@ -95,8 +95,8 @@ npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.cs
 3. Buka **Authentication → Users**, buat satu akun pengelola dengan email terkonfirmasi, lalu salin **User UID**. Di **SQL Editor**, jalankan perintah berikut dengan UID tersebut.
 
    ```sql
-   insert into kost_ika_private.admin (user_id)
-   values ('UID-PENGELOLA-DARI-SUPABASE'::uuid);
+   insert into kost_ika_private.admin (user_id, username)
+   values ('UID-PENGELOLA-DARI-SUPABASE'::uuid, 'alfin');
    ```
 
 4. Ambil **Project URL** dan **Publishable key** (`sb_publishable_…`) dari panel **Connect** atau **Settings → API Keys**. Isi keduanya di [konfigurasi Supabase](js/supabase-config.js). Simpan kata sandi database dan kunci rahasia di luar kode aplikasi.
@@ -111,7 +111,7 @@ Mode Supabase memerlukan internet. Untuk presentasi tanpa internet, buka [mode l
 - Di **Data Kamar → Edit kamar**, kelola hingga empat foto per kamar. Pratinjau dan hapus foto satu per satu sebelum menyimpan. Foto ilustrasi [Unsplash](https://unsplash.com/license) tampil sampai dihapus atau diganti dengan foto unggahan. Foto katalog dapat dilihat publik.
 - Simpan bank, nomor rekening, dan nama pemilik sekali di **Profil Kos → Rekening pembayaran**. Saat pengelola memilih **Booking → Terima booking**, salinan rekening muncul di dialog **Profil → Booking Saya** bersama tombol **Unggah bukti**. Perubahan rekening berlaku untuk booking yang diterima berikutnya.
 - Setelah pelanggan mengirim bukti, buka **Booking → Periksa bukti**, cocokkan foto dan nominal dengan dana yang diterima, lalu pilih **Verifikasi lunas**. Simpan check-in saat pelanggan datang atau buka kembali lewat **Catat check-in**. Check-in lebih awal menandai kamar terisi dengan periode sewa sesuai booking.
-- Pengelola masuk dengan username **Admin** atau email akun pengelola. Pelanggan memakai akun sendiri di katalog. Hak pengelola diberikan melalui anggota `kost_ika_private.admin`. Supabase memeriksa peran dan kepemilikan booking pada setiap operasi.
+- Pengelola masuk dengan username yang didaftarkan di `kost_ika_private.admin` (default **admin**, contoh **Alfin**) atau email akun pengelola. Pelanggan memakai akun sendiri di katalog. Hak pengelola diberikan melalui anggota `kost_ika_private.admin`. Supabase memeriksa peran dan kepemilikan booking pada setiap operasi.
 - Bukti transfer disimpan privat. Pemesan dapat mengunggah bukti untuk booking miliknya, sementara pengelola meninjau bukti dari panel Booking.
 - Pilih **Riwayat Sewa** dari **Data Penghuni** untuk melihat periode sewa per orang, termasuk penghuni yang sudah check-out. Di **Riwayat & Laporan**, filter bulan dan tahun berlaku untuk rekap, riwayat, dan cetak laporan. Rekap dibuka dengan **Semua bulan** dan **Semua tahun**. Pada tabel riwayat, pilih **Semua status sewa** agar sewa aktif ikut tampil.
 
