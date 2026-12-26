@@ -42,6 +42,16 @@ export function formatTanggalLengkap(isoDate) {
   }).format(dateObj);
 }
 
+const tanggalJakarta = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", dateStyle: "short" });
+
+export function hariBooking() {
+  return tanggalJakarta.format(new Date());
+}
+
+export function bookingKedaluwarsa(booking, hari = hariBooking()) {
+  return booking.tgl_akhir <= hari && ["Diajukan", "Menunggu pembayaran", "Periksa pembayaran", "Lunas"].includes(booking.status);
+}
+
 export function getTodayISO() {
   const now = new Date();
   const year = now.getFullYear();

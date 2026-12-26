@@ -1,9 +1,10 @@
+import { bookingKedaluwarsa } from "../core/utils.js?v=19";
 import { STORAGE_KEYS, DEFAULT_PROFIL_KOS } from "./local-storage.js?v=18";
-import { cloudResult, getCloudClient, getLocalCollection, localSubscribers, onCloudChange } from "./database-client.js?v=18";
+import { cloudResult, getCloudClient, getLocalCollection, localSubscribers, onCloudChange } from "./database-client.js?v=19";
 
 function makeSnapshot(rooms, tenants, transactions, profile, bookings = [], rekening = null) {
   const names = new Map(tenants.map((tenant) => [tenant.id, tenant.nama_lengkap]));
-  const heldRooms = new Set(bookings.filter((b) => ["Menunggu pembayaran", "Periksa pembayaran", "Lunas"].includes(b.status))
+  const heldRooms = new Set(bookings.filter((b) => !bookingKedaluwarsa(b) && ["Menunggu pembayaran", "Periksa pembayaran", "Lunas"].includes(b.status))
     .map((b) => b.kamar_id));
   return {
     kamarList: rooms.map((room) => ({

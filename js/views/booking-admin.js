@@ -1,11 +1,10 @@
 import { state } from "../core/state.js?v=18";
-import { openFormModal, openModal } from "../core/ui.js?v=18";
-import { escapeHtml, formatRupiah, formatTanggal, formatTanggalLengkap } from "../core/utils.js?v=18";
-import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=18";
-import { getCloudClient } from "../services/database-client.js?v=18";
+import { openFormModal, openModal, showToast } from "../core/ui.js?v=18";
+import { bookingKedaluwarsa, hariBooking, escapeHtml, formatRupiah, formatTanggal, formatTanggalLengkap } from "../core/utils.js?v=19";
+import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=19";
+import { getCloudClient } from "../services/database-client.js?v=19";
 
 const selesai = new Set(["Check-in", "Ditolak", "Dibatalkan"]);
-const bookingDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", dateStyle: "short" });
 const statusDetail = {
   Diajukan: ["new", "Terima booking untuk menahan kamar dan menampilkan rekening ke pelanggan."],
   "Menunggu pembayaran": ["waiting", "Pelanggan dapat mengirim bukti transfer dari Booking Saya."],
@@ -31,7 +30,7 @@ export function renderBookingAdmin() {
         <p><strong>${formatRupiah(b.total)}</strong></p>
         ${b.catatan ? `<p class="booking-note">${escapeHtml(b.catatan)}</p>` : ""}
       </div>
-      <div><span class="catalog-status">${escapeHtml(b.status)}</span>
+      <div><span class="catalog-status">${escapeHtml(b.status)}${bookingKedaluwarsa(b) ? " · Periode berakhir" : ""}</span>
         <div class="lease-actions">
           <button type="button" data-action="booking-detail" data-booking-id="${escapeHtml(b.id)}" class="secondary-button">
             ${b.status === "Periksa pembayaran" ? "Periksa bukti" : selesai.has(b.status) ? "Lihat booking" : "Kelola booking"}
@@ -42,11 +41,14 @@ export function renderBookingAdmin() {
 }
 
 function actionButton(b, action, label, control = "secondary-button", disabled = false) {
-  return `<button type="button" data-action="booking-${action}" data-booking-id="${escapeHtml(b.id)}" class="${control}"${disabled ? " disabled" : ""}>${label}</button>`;
+  const proof = ["lunas", "ulangi", "tolak"].includes(action) ? ` data-reviewed-proof="${escapeHtml(b.bukti_path)}"` : "";
+  return `<button type="button"${proof} data-action="booking-${action}" data-booking-id="${escapeHtml(b.id)}" class="${control}"${disabled ? " disabled" : ""}>${label}</button>`;
 }
 
 export async function openBookingAdmin(b) {
-  const [tone, guidance] = statusDetail[b.status] || ["closed", ""];
+  const [tone, nextStep] = statusDetail[b.status] || ["closed", ""];
+  const expired = bookingKedaluwarsa(b);
+  const guidance = expired ? "Periode sewa telah berakhir. Periksa dana yang sudah masuk dan catat penyelesaiannya." : nextStep;
   const reviewing = b.status === "Periksa pembayaran";
   openModal({
     title: `Booking ${b.nomor_kamar}`,
@@ -54,7 +56,7 @@ export async function openBookingAdmin(b) {
       <div class="booking-admin-panel">
         <div class="booking-admin-overview">
           <div>
-            <span class="booking-detail-status booking-detail-status--${tone}">${escapeHtml(b.status)}</span>
+            <span class="booking-detail-status booking-detail-status--${tone}">${escapeHtml(b.status)}${bookingKedaluwarsa(b) ? " · Periode berakhir" : ""}</span>
             ${guidance ? `<p>${guidance}</p>` : ""}
           </div>
           <dl class="booking-admin-total">
@@ -88,11 +90,11 @@ export async function openBookingAdmin(b) {
     footerHtml: [
       ["Diajukan", "Menunggu pembayaran", "Periksa pembayaran"].includes(b.status)
         ? actionButton(b, "tolak", "Tolak booking", "secondary-button checkout-button") : "",
-      b.status === "Diajukan" ? actionButton(b, "terima", "Terima booking", "primary-button") : "",
-      reviewing ? actionButton(b, "ulangi", "Minta unggah ulang") : "",
-      reviewing ? actionButton(b, "lunas", "Verifikasi lunas", "primary-button", true) : "",
+      !expired && b.status === "Diajukan" ? actionButton(b, "terima", "Terima booking", "primary-button") : "",
+      reviewing && !expired ? actionButton(b, "ulangi", "Minta unggah ulang") : "",
+      reviewing && !expired ? actionButton(b, "lunas", "Verifikasi lunas", "primary-button", true) : "",
       b.status === "Lunas" ? actionButton(b, "batal_lunas", "Batalkan booking", "secondary-button checkout-button") : "",
-      b.status === "Lunas" ? actionButton(b, "checkin", "Catat check-in", "primary-button") : ""
+      !expired && b.status === "Lunas" ? actionButton(b, "checkin", "Catat check-in", "primary-button") : ""
     ].join("")
   });
 
@@ -110,7 +112,7 @@ export async function openBookingAdmin(b) {
     preview.querySelector("img")?.addEventListener("error", (event) => {
       event.currentTarget.parentElement.textContent = "Pratinjau tidak tersedia. Coba buka ukuran penuh.";
     });
-    if (reviewing) dialog.querySelector('[data-action="booking-lunas"]').disabled = false;
+    if (reviewing && !expired) dialog.querySelector('[data-action="booking-lunas"]').disabled = false;
   } catch {
     if (!dialog.open || !preview.isConnected) return;
     preview.innerHTML = `<h4>Bukti pembayaran</h4><p role="status">Bukti pembayaran belum bisa dibuka.</p>${actionButton(b, "detail", "Coba lagi")}`;
@@ -134,7 +136,7 @@ function renderBookingSummary(b) {
 }
 
 function openCheckinBooking(b, backToDetail) {
-  const today = bookingDate.format(new Date());
+  const today = hariBooking();
   const expired = today >= b.tgl_akhir;
   const notice = expired ? "Periode sewa telah berakhir." : today < b.tgl_mulai
     ? `Check-in lebih awal akan menandai kamar terisi. Masa sewa dimulai ${escapeHtml(formatTanggalLengkap(b.tgl_mulai))}.`
@@ -166,10 +168,19 @@ function openCheckinBooking(b, backToDetail) {
   }
 }
 
-export function actOnBooking(id, action) {
+export function actOnBooking(id, action, reviewedProof) {
   const b = state.bookingList.find((item) => item.id === id);
   if (!b) return;
   if (action === "detail") { void openBookingAdmin(b); return; }
+  if (["lunas", "ulangi", "tolak"].includes(action) && (b.bukti_path || "") !== reviewedProof) {
+    showToast("Bukti pembayaran berubah. Periksa detail terbaru.", "warning");
+    void openBookingAdmin(b);
+    return;
+  }
+  if (["terima", "lunas", "ulangi", "checkin"].includes(action) && bookingKedaluwarsa(b)) {
+    void openBookingAdmin(b);
+    return;
+  }
   const backToDetail = () => actOnBooking(id, "detail");
   if (action === "checkin") {
     if (b.status === "Lunas") openCheckinBooking(b, backToDetail);
@@ -202,7 +213,7 @@ export function actOnBooking(id, action) {
     onCancel: backToDetail,
     danger: action === "tolak" || action === "batal_lunas",
     save: async ({ catatan }) => {
-      await kelolaBooking(b, action, catatan);
+      await kelolaBooking(b.id, action, catatan, reviewedProof);
       if (action !== "lunas") return;
       const current = state.bookingList.find((item) => item.id === id);
       if (current?.status === "Periksa pembayaran" && current.bukti_path === b.bukti_path) {

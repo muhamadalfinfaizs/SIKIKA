@@ -4,7 +4,7 @@
  */
 
 import { STORAGE_KEYS } from "./local-storage.js?v=18";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection, withLocalDataLock } from "./database-client.js?v=18";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection, withLocalDataLock } from "./database-client.js?v=19";
 
 export async function simpanDataKamar(payload, existingKamarList = [], editId = null) {
   const cloud = getCloudClient();

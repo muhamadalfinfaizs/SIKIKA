@@ -1,17 +1,18 @@
 import { closeModal, openFormModal, openModal, resetModal, showToast } from "./core/ui.js?v=18";
-import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, getTodayISO } from "./core/utils.js?v=18";
+import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, hariBooking, bookingKedaluwarsa } from "./core/utils.js?v=19";
 import {
   ajukanBooking, batalkanBooking, muatBooking, muatKatalog, unggahBukti
-} from "./services/booking-service.js?v=18";
-import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=18";
-import { resolveCustomerUser } from "./services/auth-service.js?v=18";
-import { catalogPhotos } from "./views/catalog-photos.js?v=18";
-import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=18";
+} from "./services/booking-service.js?v=19";
+import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=19";
+import { resolveCustomerUser } from "./services/auth-service.js?v=19";
+import { catalogPhotos } from "./views/catalog-photos.js?v=19";
+import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=19";
 
 const get = (id) => document.getElementById(id);
 let catalog = [];
 let bookings = [];
 let bookingLoaded = false;
+let bookingDay = "";
 let bookingError = "";
 let user = null;
 let requestVersion = 0;
@@ -61,29 +62,44 @@ function renderBookings() {
   const list = get("my-booking-list");
   if (!list) return;
   get("my-booking-status").textContent = bookingError || (bookingLoaded ? "" : "Memuat booking…");
-  list.innerHTML = bookings.map((b) => `
+  list.innerHTML = bookings.map((b) => {
+    const expired = bookingKedaluwarsa(b);
+    const canPay = !expired && b.status === "Menunggu pembayaran";
+    return `
     <article class="booking-card">
       <div>
         <h3>${escapeHtml(b.nomor_kamar)}</h3>
         <p>${formatTanggal(b.tgl_mulai)} – ${formatTanggal(b.tgl_akhir)} · ${formatRupiah(b.total)}</p>
-        ${b.status === "Menunggu pembayaran" ? `
+        ${canPay ? `
           <p class="booking-note"><strong>Tujuan transfer</strong><br>${escapeHtml(b.instruksi_bayar)}</p>` : ""}
         ${b.catatan ? `<p class="booking-note">${escapeHtml(b.catatan)}</p>` : ""}
-        ${b.status === "Lunas" ? "<p>Pembayaran terverifikasi. Hubungi pengelola saat tiba untuk check-in.</p>" : ""}
+        ${expired ? "<p>Periode sewa telah berakhir. Jika sudah transfer, hubungi pengelola untuk penyelesaian.</p>" : b.status === "Lunas" ? "<p>Pembayaran terverifikasi. Hubungi pengelola saat tiba untuk check-in.</p>" : ""}
       </div>
       <div>
-        <span class="catalog-status${["Lunas", "Check-in"].includes(b.status) ? " is-open" : ""}">${escapeHtml(b.status)}</span>
+        <span class="catalog-status${!expired && ["Lunas", "Check-in"].includes(b.status) ? " is-open" : ""}">${expired ? "Periode berakhir" : escapeHtml(b.status)}</span>
         <div class="lease-actions">
-          ${b.status === "Menunggu pembayaran" ? `<button type="button" class="primary-button" data-proof="${escapeHtml(b.id)}">Unggah bukti</button>` : ""}
+          ${canPay ? `<button type="button" class="primary-button" data-proof="${escapeHtml(b.id)}">Unggah bukti</button>` : ""}
           ${b.status === "Diajukan" ? `<button type="button" class="secondary-button" data-cancel-booking="${escapeHtml(b.id)}">Batalkan</button>` : ""}
         </div>
       </div>
-  </article>`).join("") || (bookingLoaded && !bookingError
+  </article>`;
+  }).join("") || (bookingLoaded && !bookingError
     ? '<div class="booking-empty"><strong>Belum ada booking</strong><p>Pengajuan kamar dan status pembayaran akan tampil di sini.</p><button type="button" class="primary-button" data-back-to-catalog>Lihat kamar</button></div>'
     : "");
 }
 
 async function refresh() {
+  const today = hariBooking();
+  if (bookingDay !== today) {
+    bookingDay = today;
+    const form = get("modal-form");
+    const proof = bookings.find((b) => b.id === form?.dataset.proofBooking);
+    if (proof && bookingKedaluwarsa(proof, today) && form.closest("dialog")?.open) {
+      openMyBookings();
+      return;
+    }
+    renderBookings();
+  }
   const ticket = ++requestVersion;
   const [rooms, personal] = await Promise.allSettled([muatKatalog(), user ? muatBooking(user.id) : []]);
   if (ticket !== requestVersion) return;
@@ -99,6 +115,11 @@ async function refresh() {
     bookings = personal.value;
     bookingLoaded = true;
     bookingError = "";
+    const proofForm = get("modal-form");
+    const pendingProof = proofForm?.dataset.proofBooking;
+    if (pendingProof && !bookings.some((b) => b.id === pendingProof && b.status === "Menunggu pembayaran" && !bookingKedaluwarsa(b))) {
+      if (proofForm.closest("dialog")?.open) return openMyBookings();
+    }
     if (changed) renderBookings();
   } else {
     bookingError = personal.reason.message || "Booking belum dapat dimuat.";
@@ -108,7 +129,7 @@ async function refresh() {
 
 function openProfile() {
   if (!user) return;
-  const active = bookings.filter((item) => !["Check-in", "Ditolak", "Dibatalkan"].includes(item.status)).length;
+  const active = bookings.filter((item) => !bookingKedaluwarsa(item) && !["Check-in", "Ditolak", "Dibatalkan"].includes(item.status)).length;
   openCustomerProfile(user, { total: bookings.length, active, onBookings: openMyBookings });
 }
 
@@ -168,7 +189,7 @@ function openBooking(room) {
     requestLogin(room);
     return;
   }
-  const today = getTodayISO();
+  const today = hariBooking();
   const form = openFormModal({
     title: `Booking ${room.nomor_kamar}`,
     fieldsHtml: `
@@ -214,6 +235,7 @@ function openProof(booking) {
     save: async ({ bukti }) => { await unggahBukti(booking, bukti); afterBookingWrite(form); },
     successMessage: "Bukti dikirim untuk diperiksa pengelola."
   });
+  form.dataset.proofBooking = booking.id;
 }
 
 function openCancelBooking(booking) {
@@ -276,7 +298,7 @@ async function bootstrap() {
       if (book && room?.tersedia) openBooking(room);
       const booking = bookings.find((item) => item.id === (proof || cancelBooking));
       if (!booking) return;
-      if (proof) openProof(booking);
+      if (proof && !bookingKedaluwarsa(booking)) openProof(booking);
       if (cancelBooking) openCancelBooking(booking);
     });
   } catch (err) {

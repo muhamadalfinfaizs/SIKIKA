@@ -4,7 +4,7 @@
  */
 
 import { state } from "../core/state.js?v=18";
-import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js?v=18";
+import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js?v=19";
 
 export function renderKamarView() {
   const countEl = document.getElementById("kamar-table-count");

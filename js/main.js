@@ -5,21 +5,21 @@
 
 import { state } from "./core/state.js?v=18";
 import { resetModal, setMobileMenuOpen, switchMenu } from "./core/ui.js?v=18";
-import { formatTanggalLengkap, getTodayISO } from "./core/utils.js?v=18";
-import { bindAppEvents } from "./core/events.js?v=18";
+import { formatTanggalLengkap, getTodayISO, hariBooking } from "./core/utils.js?v=19";
+import { bindAppEvents } from "./core/events.js?v=19";
 
-import { initDatabaseService } from "./services/database-client.js?v=18";
+import { initDatabaseService } from "./services/database-client.js?v=19";
 import { DEFAULT_PROFIL_KOS } from "./services/local-storage.js?v=18";
-import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=18";
-import { subscribeAllCollections } from "./services/realtime-service.js?v=18";
+import { needsLocalAdminSetup, subscribeAuthState } from "./services/auth-service.js?v=19";
+import { subscribeAllCollections } from "./services/realtime-service.js?v=19";
 
-import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=18";
-import { renderKamarView } from "./views/kamar-view.js?v=18";
-import { renderPenghuniView } from "./views/penghuni-view.js?v=18";
-import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=18";
-import { renderProfilIdentity } from "./views/print-profil-view.js?v=18";
-import { renderBookingAdmin } from "./views/booking-admin.js?v=18";
-import { renderRekeningKos } from "./views/edit-modals.js?v=18";
+import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=19";
+import { renderKamarView } from "./views/kamar-view.js?v=19";
+import { renderPenghuniView } from "./views/penghuni-view.js?v=19";
+import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=19";
+import { renderProfilIdentity } from "./views/print-profil-view.js?v=19";
+import { renderBookingAdmin } from "./views/booking-admin.js?v=19";
+import { renderRekeningKos } from "./views/edit-modals.js?v=19";
 
 let dataReady = false;
 
@@ -97,7 +97,7 @@ function showAppView(user) {
   let previous = "";
   state.unsubscribeData = subscribeAllCollections({
     onSnapshot: (snapshot) => {
-      const current = JSON.stringify(snapshot);
+      const current = hariBooking() + JSON.stringify(snapshot);
       setDataStatus("");
       delete appView.dataset.loading;
       if (current === previous) return;

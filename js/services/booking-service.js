@@ -1,5 +1,5 @@
-import { normalisasiNIK } from "../core/utils.js?v=18";
-import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=18";
+import { bookingKedaluwarsa, normalisasiNIK } from "../core/utils.js?v=19";
+import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=19";
 
 const PHOTO_BUCKET = "sikika-foto-kamar";
 const PROOF_BUCKET = "sikika-bukti-bayar";
@@ -67,9 +67,9 @@ export function batalkanBooking(id) {
   return cloudMutation(getCloudClient().rpc("sikika_batalkan_booking", { p_booking: id }));
 }
 
-export function kelolaBooking(booking, action, notes) {
+export function kelolaBooking(id, action, notes, reviewedProof) {
   return cloudMutation(getCloudClient().rpc("sikika_kelola_booking", {
-    p_booking: booking.id, p_aksi: action, p_catatan: notes || null, p_bukti: booking.bukti_path
+    p_booking: id, p_aksi: action, p_catatan: notes || null, p_bukti: reviewedProof || null
   }));
 }
 
@@ -92,6 +92,7 @@ export async function buktiBayarUrl(path) {
 }
 
 export async function unggahBukti(booking, file) {
+  if (bookingKedaluwarsa(booking)) throw new Error("Periode booking sudah berakhir.");
   const cloud = getCloudClient();
   const path = booking.customer_id + "/" + booking.id + "/" + crypto.randomUUID() + "." + fileExtension(file, true);
   const bucket = cloud.storage.from(PROOF_BUCKET);

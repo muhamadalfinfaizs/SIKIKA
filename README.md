@@ -62,6 +62,10 @@ Project-Kost ika/
 
 ---
 
+## Jalankan dengan Supabase
+
+Dari folder proyek, jalankan `python -m http.server 8080 --bind 127.0.0.1`, lalu buka [portal pengelola](http://127.0.0.1:8080/) atau [katalog pelanggan](http://127.0.0.1:8080/katalog.html). Server lokal menyajikan HTML, CSS, dan JavaScript. Kedua portal menyimpan data operasional di proyek Supabase yang dikonfigurasi.
+
 ## Jalankan Offline dari VS Code
 
 Buka folder proyek di VS Code. Di **Terminal → New Terminal**, jalankan (atau lihat [Run.md](Run.md)):
@@ -111,6 +115,7 @@ Mode Supabase memerlukan internet. Untuk presentasi tanpa internet, buka [mode l
 - Di **Data Kamar → Edit kamar**, kelola hingga empat foto per kamar. Pratinjau dan hapus foto satu per satu sebelum menyimpan. Foto ilustrasi [Unsplash](https://unsplash.com/license) tampil sampai dihapus atau diganti dengan foto unggahan. Foto katalog dapat dilihat publik.
 - Simpan bank, nomor rekening, dan nama pemilik sekali di **Profil Kos → Rekening pembayaran**. Saat pengelola memilih **Booking → Terima booking**, salinan rekening muncul di dialog **Profil → Booking Saya** bersama tombol **Unggah bukti**. Perubahan rekening berlaku untuk booking yang diterima berikutnya.
 - Setelah pelanggan mengirim bukti, buka **Booking → Periksa bukti**, cocokkan foto dan nominal dengan dana yang diterima, lalu pilih **Verifikasi lunas**. Simpan check-in saat pelanggan datang atau buka kembali lewat **Catat check-in**. Check-in lebih awal menandai kamar terisi dengan periode sewa sesuai booking.
+- Pada tanggal akhir sewa pukul 00.00 WIB, booking yang belum check-in melepas kamar untuk pemesanan berikutnya. Pembayaran dan check-in ditutup. Jika pelanggan sudah transfer, pengelola tetap dapat memeriksa bukti dan mencatat penyelesaian di menu **Booking**.
 - Pengelola masuk dengan username yang didaftarkan di `kost_ika_private.admin` (default **admin**, contoh **Alfin**) atau email akun pengelola. Pelanggan memakai akun sendiri di katalog. Hak pengelola diberikan melalui anggota `kost_ika_private.admin`. Supabase memeriksa peran dan kepemilikan booking pada setiap operasi.
 - Bukti transfer disimpan privat. Pemesan dapat mengunggah bukti untuk booking miliknya, sementara pengelola meninjau bukti dari panel Booking.
 - Pilih **Riwayat Sewa** dari **Data Penghuni** untuk melihat periode sewa per orang, termasuk penghuni yang sudah check-out. Di **Riwayat & Laporan**, filter bulan dan tahun berlaku untuk rekap, riwayat, dan cetak laporan. Rekap dibuka dengan **Semua bulan** dan **Semua tahun**. Pada tabel riwayat, pilih **Semua status sewa** agar sewa aktif ikut tampil.

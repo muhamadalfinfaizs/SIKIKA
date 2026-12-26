@@ -10,8 +10,8 @@ import {
   formatTanggalLengkap,
   getTodayISO,
   escapeHtml
-} from "../core/utils.js?v=18";
-import { getFilteredLaporanSewa } from "./laporan-view.js?v=18";
+} from "../core/utils.js?v=19";
+import { getFilteredLaporanSewa } from "./laporan-view.js?v=19";
 
 export function renderProfilIdentity() {
   const p = state.profilKos || {};
