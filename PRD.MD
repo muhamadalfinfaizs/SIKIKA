@@ -15,8 +15,8 @@ Membangun aplikasi web *Sistem Informasi Manajemen Penyewaan Kamar Kos* untuk pe
 ## 2. Batasan Sistem (Guardrails)
 
 * **Pemisahan Peran Tegas (Pengelola & Pelanggan):**
-  * **Portal Pengelola (`index.html`):** Hanya dapat diakses oleh akun pengelola yang terdaftar di `kost_ika_private.admin` (pada mode Supabase) atau akun pengelola lokal (pada mode `?mode=local`).
-  * **Portal Pelanggan (`katalog.html`):** Khusus mode Supabase; pelanggan dapat melihat katalog kamar, mendaftar/masuk dengan username atau email, mengajukan booking, dan mengunggah bukti transfer. Pelanggan tidak dapat mengakses data pengelola maupun identitas penghuni lain.
+  * **Portal Pengelola (`index.html`):** Hanya dapat diakses oleh akun pengelola yang terdaftar di `kost_ika_private.admin` di Supabase.
+  * **Portal Pelanggan (`katalog.html`):** Pelanggan dapat melihat katalog kamar, mendaftar/masuk dengan username atau email, mengajukan booking, dan mengunggah bukti transfer. Pelanggan tidak dapat mengakses data pengelola maupun identitas penghuni lain.
 * **Kapasitas Tetap Maksimal 12 Kamar:** Fokus pada pengelolaan 12 unit kamar Kost Ika (`kamar_01` s.d. `kamar_12`).
 * **Tanpa Payment Gateway Otomatis:** Pencatatan pembayaran sewa dan verifikasi transfer booking dilakukan secara manual oleh pengelola (melihat bukti transfer, mengisi nominal, dan mengubah status lunas). Tidak menggunakan Midtrans, Stripe, atau QRIS otomatis.
 * **Desain Antarmuka:** Desain minimalis, bersih, responsif (*Precision Metric*), dengan indikator status yang jelas (Hijau = Kosong, Merah = Terisi, Oranye/Kuning = Dipesan / Masa sewa hampir habis).
@@ -26,8 +26,8 @@ Membangun aplikasi web *Sistem Informasi Manajemen Penyewaan Kamar Kos* untuk pe
 ## 3. Spesifikasi Tech Stack
 
 * **Frontend:** HTML5, Tailwind CSS v3.4.17 (build lokal `css/tailwind.css` + `css/styles.css` + `css/booking.css`), dan Vanilla JavaScript (ES6 Modules).
-* **Backend / BaaS:** Google/PostgreSQL **Supabase** (`@supabase/supabase-js@2.120.1` lokal di `js/vendor/`).
-* **Authentication:** Supabase Auth (login email/password atau username melalui Edge Function `sikika-login`) + mode lokal berbasis `localStorage` dengan verifikasi PBKDF2 SHA-256 (`?mode=local`).
+* **Backend / BaaS:** PostgreSQL di **Supabase** (`@supabase/supabase-js@2.120.1` lokal di `js/vendor/`).
+* **Authentication:** Supabase Auth (login email/password atau username melalui Edge Function `sikika-login`).
 * **Database & Keamanan:** Cloud PostgreSQL dengan Row Level Security (RLS), fungsi RPC transaksional, dan Supabase Realtime (`postgres_changes`).
 * **Storage:** Supabase Storage bucket `sikika-foto-kamar` (publik) dan `sikika-bukti-bayar` (privat dengan signed URL).
 * **Konfigurasi:** Terpisah di `js/supabase-config.js` (`url` dan `publishableKey`).
@@ -35,7 +35,7 @@ Membangun aplikasi web *Sistem Informasi Manajemen Penyewaan Kamar Kos* untuk pe
 
 ---
 
-## 4. Skema Basis Data (PostgreSQL Supabase & Mode Lokal)
+## 4. Skema Basis Data (PostgreSQL di Supabase)
 
 Skema dikelola melalui berkas migrasi di `supabase/migrations/`:
 
@@ -82,7 +82,7 @@ Skema dikelola melalui berkas migrasi di `supabase/migrations/`:
 ### KELOMPOK 1: Fitur Utama Sprint 1 (Prioritas: MUST)
 
 #### 1. [US-01] Autentikasi Login Admin
-* **Fungsi:** Halaman login pengelola menggunakan username `Admin` atau email beserta kata sandi (Supabase Auth / Edge Function `sikika-login`), atau akun pengelola lokal (`PBKDF2` di mode `?mode=local`).
+* **Fungsi:** Halaman login pengelola menggunakan username `Admin` atau email beserta kata sandi (Supabase Auth / Edge Function `sikika-login`).
 * **Kriteria Penerimaan (AC):**
   * Menolak akses jika kredensial salah atau akun tidak terdaftar di `kost_ika_private.admin`.
   * Mengarahkan pengelola ke Dasbor setelah otentikasi berhasil.
@@ -96,7 +96,7 @@ Skema dikelola melalui berkas migrasi di `supabase/migrations/`:
   * Angka statistik otomatis berubah secara *real-time* saat status kamar diperbarui.
 
 #### 3. [US-03] Manajemen Data Master Kamar
-* **Fungsi:** Mengelola data atribut ke-12 kamar kos (Tambah & Edit detail kamar hingga 12 unit, serta unggah hingga 4 foto kamar di mode Supabase).
+* **Fungsi:** Mengelola data atribut ke-12 kamar kos (Tambah & Edit detail kamar hingga 12 unit, serta unggah hingga 4 foto per kamar).
 * **Kriteria Penerimaan (AC):**
   * Form input/edit memuat: Nomor Kamar, Lantai, Tipe Kamar, Fasilitas, Harga Sewa per bulan, dan foto kamar.
   * Validasi menolak duplikasi Nomor Kamar dan membatasi maksimal 12 unit kamar.
@@ -118,7 +118,7 @@ Skema dikelola melalui berkas migrasi di `supabase/migrations/`:
 * **Kriteria Penerimaan (AC):**
   * Memilih kamar kosong (Check-In) atau kamar terisi (Perpanjang), tanggal mulai, durasi/tanggal akhir, nominal, dan status (`Lunas` / `Belum Lunas`).
   * Sistem menghitung durasi sewa (dalam bulan) secara otomatis.
-  * Eksekusi transaksional (`kost_ika_checkin_baru` / `kost_ika_catat_sewa` di Supabase, atau atomik di mode lokal) mengubah status kamar menjadi `"Terisi"`.
+  * Eksekusi transaksional (`kost_ika_checkin_baru` / `kost_ika_catat_sewa` di Supabase) mengubah status kamar menjadi `"Terisi"`.
 
 #### 6. [US-06] Notifikasi Indikator Jatuh Tempo Sewa (Prioritas: SHOULD)
 * **Fungsi:** Memberi peringatan visual untuk kamar yang masa sewanya $\le$ 7 hari atau sudah lewat jatuh tempo.
@@ -148,7 +148,7 @@ Skema dikelola melalui berkas migrasi di `supabase/migrations/`:
 
 ---
 
-### KELOMPOK 4: Ekspansi Portal Pelanggan & Alur Booking (Mode Supabase)
+### KELOMPOK 4: Ekspansi Portal Pelanggan & Alur Booking
 
 * **Katalog Publik & Akun Pelanggan (`katalog.html`):** Menampilkan daftar kamar, foto, fasilitas, ketersediaan, serta pendaftaran/login pelanggan menggunakan username atau email.
 * **Pengajuan & Pembayaran Booking:** Pelanggan mengajukan booking pada kamar yang tersedia, melihat rekening tujuan setelah booking diterima pengelola, dan mengunggah bukti pembayaran (JPG/PNG/WebP/PDF) ke bucket privat.
@@ -162,7 +162,7 @@ Skema dikelola melalui berkas migrasi di `supabase/migrations/`:
    1. **Dasbor** (US-02 & US-06)
    2. **Data Kamar** (US-03 & manajemen foto kamar)
    3. **Data Penghuni** (US-04, US-05, US-07, & riwayat sewa per penghuni)
-   4. **Booking** (Manajemen pengajuan booking, verifikasi bukti bayar, & check-in booking — khusus mode Supabase)
+   4. **Booking** (Manajemen pengajuan booking, verifikasi bukti bayar, & check-in booking)
    5. **Riwayat & Laporan** (US-09, US-10, & US-12)
    6. **Profil Kos** (US-11, pengaturan rekening pembayaran, & Logout US-01)
 2. **Portal Pelanggan (`katalog.html`):**

@@ -1,11 +1,10 @@
-import { state } from "../core/state.js?v=18";
-import { openFormModal } from "../core/ui.js?v=18";
+import { state } from "../core/state.js?v=20";
+import { openFormModal } from "../core/ui.js?v=20";
 import { escapeHtml, formatRupiah } from "../core/utils.js?v=19";
-import { simpanFotoKamar, simpanRekeningKos } from "../services/booking-service.js?v=19";
-import { getCloudClient } from "../services/database-client.js?v=19";
-import { simpanDataKamar } from "../services/kamar-service.js?v=19";
-import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=19";
-import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=19";
+import { simpanFotoKamar, simpanRekeningKos } from "../services/booking-service.js?v=20";
+import { simpanDataKamar } from "../services/kamar-service.js?v=20";
+import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=20";
+import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=20";
 
 const roomOptions = (options, selected) => options.map(([value, label]) =>
   `<option value="${value}"${String(selected ?? "") === value ? " selected" : ""}>${label}</option>`
@@ -14,7 +13,6 @@ const roomOptions = (options, selected) => options.map(([value, label]) =>
 export function openKamarModal(id) {
   const room = id ? state.kamarList.find((item) => item.id === id) : {};
   if (!room) return;
-  const canEditPhotos = Boolean(id && getCloudClient());
   let getPhotoChanges;
   const form = openFormModal({
     title: id ? `Edit ${room.nomor_kamar}` : "Tambah kamar",
@@ -28,7 +26,7 @@ export function openKamarModal(id) {
         <input name="harga_sewa" type="number" min="1" step="1" value="${escapeHtml(room.harga_sewa)}" required>
       </label>
       <label class="lease-field">Fasilitas <textarea name="fasilitas" rows="2" required>${escapeHtml(room.fasilitas)}</textarea></label>
-      ${canEditPhotos ? roomPhotoFields : ""}`,
+      ${id ? roomPhotoFields : ""}`,
     submitLabel: id ? "Simpan perubahan" : "Simpan kamar",
     save: (fields) => {
       const saveRoom = async (photoFields = {}) => {
@@ -45,7 +43,7 @@ export function openKamarModal(id) {
     },
     successMessage: id ? "Data kamar diperbarui." : "Kamar ditambahkan."
   });
-  if (canEditPhotos) getPhotoChanges = bindRoomPhotos(form, room);
+  if (id) getPhotoChanges = bindRoomPhotos(form, room);
 }
 
 export function openProfilModal() {
@@ -65,7 +63,6 @@ export function openProfilModal() {
 
 export function renderRekeningKos() {
   const rekening = state.rekeningKos;
-  document.getElementById("profil-rekening-kos").classList.toggle("hidden", !getCloudClient());
   document.getElementById("profil-rekening-kosong").classList.toggle("hidden", Boolean(rekening));
   document.getElementById("profil-rekening-data").classList.toggle("hidden", !rekening);
   document.getElementById("rekening-bank").textContent = rekening?.bank || "";

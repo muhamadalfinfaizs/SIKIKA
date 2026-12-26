@@ -1,6 +1,6 @@
 import { bookingKedaluwarsa } from "../core/utils.js?v=19";
-import { STORAGE_KEYS, DEFAULT_PROFIL_KOS } from "./local-storage.js?v=18";
-import { cloudResult, getCloudClient, getLocalCollection, localSubscribers, onCloudChange } from "./database-client.js?v=19";
+import { DEFAULT_PROFIL_KOS } from "../core/state.js?v=20";
+import { cloudResult, getCloudClient, onCloudChange } from "./database-client.js?v=20";
 
 function makeSnapshot(rooms, tenants, transactions, profile, bookings = [], rekening = null) {
   const names = new Map(tenants.map((tenant) => [tenant.id, tenant.nama_lengkap]));
@@ -32,7 +32,8 @@ async function fetchPages(query) {
   }
 }
 
-function subscribeCloud(cloud, { onSnapshot, onError }) {
+export function subscribeAllCollections({ onSnapshot, onError }) {
+  const cloud = getCloudClient();
   let subscribed = true;
   let request;
   let pending = false;
@@ -102,34 +103,5 @@ function subscribeCloud(cloud, { onSnapshot, onError }) {
     window.removeEventListener("online", refreshWhenVisible);
     document.removeEventListener("visibilitychange", refreshWhenVisible);
     void cloud.removeChannel(channel);
-  };
-}
-
-export function subscribeAllCollections(callbacks) {
-  const cloud = getCloudClient();
-  if (cloud) return subscribeCloud(cloud, callbacks);
-
-  const collections = ["kamar", "penghuni", "transaksi", "profil"];
-  let subscribed = true;
-  let queued = false;
-  const schedule = () => {
-    if (queued) return;
-    queued = true;
-    queueMicrotask(() => {
-      queued = false;
-      if (!subscribed) return;
-      callbacks.onSnapshot(makeSnapshot(
-        getLocalCollection(STORAGE_KEYS.KAMAR, []),
-        getLocalCollection(STORAGE_KEYS.PENGHUNI, []),
-        getLocalCollection(STORAGE_KEYS.TRANSAKSI, []),
-        getLocalCollection(STORAGE_KEYS.PROFIL, DEFAULT_PROFIL_KOS)
-      ));
-    });
-  };
-  collections.forEach((key) => localSubscribers[key].add(schedule));
-  schedule();
-  return () => {
-    subscribed = false;
-    collections.forEach((key) => localSubscribers[key].delete(schedule));
   };
 }

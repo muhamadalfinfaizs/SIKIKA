@@ -3,7 +3,13 @@
  * Menyimpan state reaktif kamar, penghuni, dan transaksi dan konfigurasi halaman SPA.
  */
 
-import { DEFAULT_PROFIL_KOS } from "../services/local-storage.js?v=18";
+export const DEFAULT_PROFIL_KOS = {
+  id: "pengaturan_utama",
+  nama_kos: "Kost Ika",
+  nama_pengelola: "",
+  no_whatsapp_pengelola: "",
+  alamat_kos: ""
+};
 
 export const state = {
   user: null,
@@ -43,4 +49,3 @@ export const MENU_META = {
     subtitle: "Atur informasi untuk kuitansi dan sesi pengelola."
   }
 };
-

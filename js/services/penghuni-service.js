@@ -4,8 +4,7 @@
  */
 
 import { normalisasiNIK } from "../core/utils.js?v=19";
-import { STORAGE_KEYS } from "./local-storage.js?v=18";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection, withLocalDataLock } from "./database-client.js?v=19";
+import { cloudMutation, getCloudClient } from "./database-client.js?v=20";
 
 export function validasiIdentitasPenghuni(payload, existingPenghuniList, editId = null) {
   const namaLengkap = String(payload.nama_lengkap || "").trim();
@@ -43,18 +42,7 @@ export async function simpanDataPenghuni(payload, existingPenghuniList = [], edi
   if (!existing) throw new Error("Data penghuni tidak ditemukan.");
 
   const cloud = getCloudClient();
-  if (cloud) {
-    return cloudMutation(cloud.from("penghuni").update(fields).eq("id", editId).select().single());
-  }
-
-  return withLocalDataLock(() => {
-    const list = getLocalCollection(STORAGE_KEYS.PENGHUNI, []);
-    if (!list.some((p) => p.id === editId)) throw new Error("Data penghuni tidak ditemukan.");
-    validasiIdentitasPenghuni(fields, list, editId);
-    const updated = list.map((p) => p.id === editId ? { ...p, ...fields } : p);
-    setLocalCollection(STORAGE_KEYS.PENGHUNI, updated, "penghuni");
-    return updated.find((p) => p.id === editId);
-  });
+  return cloudMutation(cloud.from("penghuni").update(fields).eq("id", editId).select().single());
 }
 
 export async function hapusDataPenghuni(penghuniId, existingPenghuniList = []) {
@@ -68,17 +56,5 @@ export async function hapusDataPenghuni(penghuniId, existingPenghuniList = []) {
   }
 
   const cloud = getCloudClient();
-  if (cloud) {
-    await cloudMutation(cloud.from("penghuni").delete().eq("id", penghuniId).eq("status_penghuni", "Nonaktif/Checkout").select("id").single());
-    return;
-  }
-
-  return withLocalDataLock(() => {
-    const current = getLocalCollection(STORAGE_KEYS.PENGHUNI, []);
-    const tenant = current.find((p) => p.id === penghuniId);
-    if (tenant?.status_penghuni !== "Nonaktif/Checkout" || tenant.kamar_id) throw new Error("Data penghuni berubah. Muat ulang daftar penghuni.");
-    const list = current.filter((p) => p.id !== penghuniId);
-    setLocalCollection(STORAGE_KEYS.PENGHUNI, list, "penghuni");
-  });
+  await cloudMutation(cloud.from("penghuni").delete().eq("id", penghuniId).eq("status_penghuni", "Nonaktif/Checkout").select("id").single());
 }
-

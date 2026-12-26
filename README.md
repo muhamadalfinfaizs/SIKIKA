@@ -20,7 +20,7 @@ Project-Kost ika/
 │   ├── functions/sikika-login/       # Edge Function login username (Admin & Pelanggan)
 │   └── data-presentasi.sql           # Skrip SQL opsional untuk data presentasi
 ├── css/
-│   ├── tailwind.css                  # CSS hasil build, dipakai langsung saat offline
+│   ├── tailwind.css                  # CSS hasil build yang disajikan oleh server web
 │   ├── tailwind.input.css            # Sumber build Tailwind
 │   ├── styles.css                    # Desain Precision Metric, status kamar, & aturan @media print
 │   └── booking.css                   # Tata letak katalog pelanggan, dialog booking, & galeri foto
@@ -36,12 +36,10 @@ Project-Kost ika/
     │   ├── utils.js                  # Format Rupiah/tanggal, durasi/jatuh tempo, & normalisasi NIK
     │   └── events.js                 # Pengikat event DOM (submit form, filter, & delegasi klik)
     ├── services/
-    │   ├── database-client.js        # Koneksi Supabase dan penyimpanan browser
-    │   ├── local-storage.js          # Kunci data lokal dan profil kosong
-    │   ├── local-migration.js        # Pembersihan data contoh versi lama
+    │   ├── database-client.js        # Koneksi Supabase dan notifikasi perubahan data
     │   ├── auth-service.js           # [US-01] Layanan Login username/email, Sesi, & Logout
     │   ├── booking-service.js        # Layanan katalog, pengajuan booking, bukti bayar, & foto kamar
-    │   ├── realtime-service.js       # Langganan perubahan Postgres dan browser
+    │   ├── realtime-service.js       # Langganan perubahan Postgres
     │   ├── kamar-service.js          # [US-03] Data kamar dan tarif (maks. 12 unit)
     │   ├── penghuni-service.js       # [US-04] CRUD Identitas Penghuni (NIK 16 & WA 10-14 digit)
     │   └── transaksi-service.js      # [US-05, US-08, US-11] Transaksi Sewa, Check-Out, & Profil Kos
@@ -66,23 +64,7 @@ Project-Kost ika/
 
 Dari folder proyek, jalankan `python -m http.server 8080 --bind 127.0.0.1`, lalu buka [portal pengelola](http://127.0.0.1:8080/) atau [katalog pelanggan](http://127.0.0.1:8080/katalog.html). Server lokal menyajikan HTML, CSS, dan JavaScript. Kedua portal menyimpan data operasional di proyek Supabase yang dikonfigurasi.
 
-## Jalankan Offline dari VS Code
-
-Buka folder proyek di VS Code. Di **Terminal → New Terminal**, jalankan (atau lihat [Run.md](Run.md)):
-
-```powershell
-python -m http.server 8080 --bind 127.0.0.1
-```
-
-Buka [mode lokal Kost Ika](http://localhost:8080/?mode=local) di browser. Buat akun pengelola lokal saat pertama membuka aplikasi. Dasbor mulai tanpa data kamar, penghuni, transaksi, dan kontak contoh. Tambahkan kamar melalui **Data Kamar → Tambah kamar**. Isi detail dan tarif kamar. Buka **Data Penghuni → Tambah penghuni** untuk mencatat identitas dan sewa dalam sekali simpan. Tekan **Ctrl+C** di terminal untuk menghentikan server.
-
-CSS sudah tersedia di repo dan font memakai font sistem. Menjalankan aplikasi cukup dengan server HTTP lokal. Jika memakai ekstensi Live Server yang sudah terpasang, gunakan alamat dan port yang sama setiap kali agar browser membaca kumpulan data yang sama.
-
-## Penyimpanan Data Lokal
-
-Akun, kamar, penghuni, transaksi, dan profil tersimpan di `localStorage` browser. Data tetap ada setelah server dimatikan atau tab ditutup. Gunakan profil browser, hostname, dan port yang sama. Sebagai contoh, `localhost:8080` dan `127.0.0.1:8080` punya penyimpanan terpisah. Menghapus data situs juga menghapus data lokal. Belum ada ekspor cadangan atau unggah foto pada mode lokal.
-
-Untuk kebutuhan foto offline di browser, IndexedDB dapat menyimpan file gambar. Jika data perlu menjadi berkas yang dapat dicadangkan dan dipindahkan antarperangkat, aplikasi dapat dikembangkan dengan server lokal dan SQLite, dengan foto disimpan di folder lokal dan lokasinya dicatat di SQLite.
+Akses data dan login memerlukan internet. Supabase Auth menyimpan sesi masuk di browser. Untuk menghentikan server Python, tekan **Ctrl+C**.
 
 ### Membangun ulang CSS
 
@@ -106,7 +88,7 @@ npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.cs
 4. Ambil **Project URL** dan **Publishable key** (`sb_publishable_…`) dari panel **Connect** atau **Settings → API Keys**. Isi keduanya di [konfigurasi Supabase](js/supabase-config.js). Simpan kata sandi database dan kunci rahasia di luar kode aplikasi.
 5. Jalankan server dari VS Code, buka [Kost Ika](http://localhost:8080/), lalu masuk dengan akun pengelola Supabase.
 
-Mode Supabase memerlukan internet. Untuk presentasi tanpa internet, buka [mode lokal](http://localhost:8080/?mode=local) dengan akun lokal. Data yang sudah tersimpan di browser tersedia di mode lokal. Tabel Supabase diisi melalui mode Supabase. SDK browser yang disertakan berasal dari distribusi resmi `@supabase/supabase-js@2.120.1`.
+SDK browser yang disertakan berasal dari distribusi resmi `@supabase/supabase-js@2.120.1`.
 
 ## Katalog, booking, dan pembayaran
 

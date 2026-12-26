@@ -1,12 +1,12 @@
-import { closeModal, openFormModal, openModal, resetModal, showToast } from "./core/ui.js?v=18";
+import { closeModal, openFormModal, openModal, resetModal, showToast } from "./core/ui.js?v=20";
 import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, hariBooking, bookingKedaluwarsa } from "./core/utils.js?v=19";
 import {
   ajukanBooking, batalkanBooking, muatBooking, muatKatalog, unggahBukti
-} from "./services/booking-service.js?v=19";
-import { cloudResult, getCloudClient, initDatabaseService } from "./services/database-client.js?v=19";
-import { resolveCustomerUser } from "./services/auth-service.js?v=19";
-import { catalogPhotos } from "./views/catalog-photos.js?v=19";
-import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=19";
+} from "./services/booking-service.js?v=20";
+import { cloudResult, initDatabaseService } from "./services/database-client.js?v=20";
+import { resolveCustomerUser } from "./services/auth-service.js?v=20";
+import { catalogPhotos } from "./views/catalog-photos.js?v=20";
+import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=20";
 
 const get = (id) => document.getElementById(id);
 let catalog = [];
@@ -252,9 +252,7 @@ function openCancelBooking(booking) {
 
 async function bootstrap() {
   try {
-    await initDatabaseService({ customer: true });
-    const cloud = getCloudClient();
-    if (!cloud) throw new Error("Katalog pelanggan memerlukan koneksi internet.");
+    const cloud = await initDatabaseService({ customer: true });
     const { session } = await cloudResult(cloud.auth.getSession());
     try {
       user = await resolveCustomerUser(session);

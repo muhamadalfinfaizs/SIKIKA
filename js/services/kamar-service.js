@@ -3,16 +3,10 @@
  * Mengelola data dan tarif sewa kamar.
  */
 
-import { STORAGE_KEYS } from "./local-storage.js?v=18";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection, withLocalDataLock } from "./database-client.js?v=19";
+import { cloudMutation, getCloudClient } from "./database-client.js?v=20";
 
-export async function simpanDataKamar(payload, existingKamarList = [], editId = null) {
+export async function simpanDataKamar(payload, rooms = [], editId = null) {
   const cloud = getCloudClient();
-  if (cloud) return simpanKamar(payload, existingKamarList, editId, cloud);
-  return withLocalDataLock(() => simpanKamar(payload, getLocalCollection(STORAGE_KEYS.KAMAR, []), editId, null));
-}
-
-function simpanKamar(payload, rooms, editId, cloud) {
   const nomorKamar = String(payload.nomor_kamar || "").trim();
   const lantai = Number(payload.lantai);
   const tipe = String(payload.tipe || "").trim();
@@ -59,25 +53,10 @@ function simpanKamar(payload, rooms, editId, cloud) {
   }
 
   const fields = { nomor_kamar: nomorKamar, lantai, tipe, fasilitas, harga_sewa: hargaSewa };
-  if (cloud) {
-    if (Array.isArray(payload.foto_paths)) fields.foto_paths = payload.foto_paths;
-    if (typeof payload.foto_ilustrasi === "boolean") fields.foto_ilustrasi = payload.foto_ilustrasi;
-    const query = editId
-      ? cloud.from("kamar").update(fields).eq("id", editId)
-      : cloud.from("kamar").insert({ id: docId, ...fields });
-    return cloudMutation(query.select().single());
-  }
-
-  let room;
-  if (editId) {
-    room = rooms.find((item) => item.id === editId);
-    if (!room) throw new Error("Kamar sudah berubah. Muat ulang daftar kamar.");
-    Object.assign(room, fields);
-  } else {
-    room = { id: docId, ...fields, status: "Kosong", penghuni_aktif_id: null, penghuni_aktif_nama: null, tgl_akhir_sewa: null };
-    rooms.push(room);
-  }
-  setLocalCollection(STORAGE_KEYS.KAMAR, rooms, "kamar");
-  return room;
+  if (Array.isArray(payload.foto_paths)) fields.foto_paths = payload.foto_paths;
+  if (typeof payload.foto_ilustrasi === "boolean") fields.foto_ilustrasi = payload.foto_ilustrasi;
+  const query = editId
+    ? cloud.from("kamar").update(fields).eq("id", editId)
+    : cloud.from("kamar").insert({ id: docId, ...fields });
+  return cloudMutation(query.select().single());
 }
-

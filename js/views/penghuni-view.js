@@ -1,4 +1,4 @@
-import { state } from "../core/state.js?v=18";
+import { state } from "../core/state.js?v=20";
 import { escapeHtml, evaluasiJatuhTempo, formatRupiah, formatTanggal } from "../core/utils.js?v=19";
 
 function renderRow({ tenant, room, lease, lastRoom, due }) {

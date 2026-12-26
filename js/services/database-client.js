@@ -1,17 +1,5 @@
-import { migrateLegacyDemo } from "./local-migration.js?v=18";
-
-export { getLocalCollection } from "./local-storage.js?v=18";
-
 let cloudClient = null;
 const cloudListeners = new Set();
-
-export const localSubscribers = {
-  kamar: new Set(),
-  penghuni: new Set(),
-  transaksi: new Set(),
-  profil: new Set(),
-  auth: new Set()
-};
 
 async function readSupabaseConfig() {
   try {
@@ -26,14 +14,6 @@ async function readSupabaseConfig() {
 }
 
 export async function initDatabaseService({ customer = false } = {}) {
-  if (new URLSearchParams(location.search).get("mode") === "local") {
-    if (customer || !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
-      throw new Error("Mode pengelola offline tersedia di localhost.");
-    }
-    migrateLegacyDemo();
-    return { mode: "local" };
-  }
-
   const config = await readSupabaseConfig();
   const url = config.url.trim();
   const key = config.publishableKey.trim();
@@ -69,10 +49,11 @@ export async function initDatabaseService({ customer = false } = {}) {
       : { detectSessionInUrl: false },
     global: { fetch: (input, options) => fetch(input, { ...options, cache: "no-store" }) }
   });
-  return { mode: "supabase" };
+  return cloudClient;
 }
 
 export function getCloudClient() {
+  if (!cloudClient) throw new Error("Koneksi Supabase belum siap.");
   return cloudClient;
 }
 
@@ -91,37 +72,4 @@ export async function cloudMutation(query) {
   const data = await cloudResult(query);
   cloudListeners.forEach((notify) => notify());
   return data;
-}
-
-export function withLocalDataLock(write) {
-  return navigator.locks.request("kost-ika-data-lokal", write);
-}
-
-export function setLocalCollection(key, data, channel) {
-  localStorage.setItem(key, JSON.stringify(data));
-  localSubscribers[channel]?.forEach((callback) => callback(data));
-}
-
-export function setLocalCollections(updates) {
-  const changes = updates.map(([key, value, channel]) => ({
-    key, value, channel,
-    before: localStorage.getItem(key),
-    after: JSON.stringify(value)
-  }));
-  const saved = [];
-  try {
-    for (const change of changes) {
-      localStorage.setItem(change.key, change.after);
-      saved.push(change);
-    }
-  } catch (error) {
-    for (const { key, before } of saved.reverse()) {
-      if (before === null) localStorage.removeItem(key);
-      else localStorage.setItem(key, before);
-    }
-    throw error;
-  }
-  for (const { channel, value } of changes) {
-    localSubscribers[channel]?.forEach((callback) => callback(value));
-  }
 }

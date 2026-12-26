@@ -3,12 +3,7 @@
  * Mengelola login Email/Password, pemantauan sesi, dan Logout Admin.
  */
 
-import { STORAGE_KEYS, getLocalCollection } from "./local-storage.js?v=18";
-import { cloudResult, getCloudClient, localSubscribers } from "./database-client.js?v=19";
-
-export function needsLocalAdminSetup() {
-  return !getCloudClient() && !getLocalCollection(STORAGE_KEYS.ADMIN, null);
-}
+import { cloudResult, getCloudClient } from "./database-client.js?v=20";
 
 export async function resolveCustomerUser(session) {
   if (!session?.user) return null;
@@ -37,53 +32,34 @@ export function signInCustomer(identifier, password) {
   return signInByIdentifier(identifier, password, "pelanggan");
 }
 
-async function deriveVerifier(password, salt) {
-  const key = await crypto.subtle.importKey(
-    "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]
-  );
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", hash: "SHA-256", salt, iterations: 600000 }, key, 256
-  );
-  return btoa(String.fromCharCode(...new Uint8Array(bits)));
-}
-
 export function subscribeAuthState(callback) {
   const cloud = getCloudClient();
-  if (cloud) {
-    let generation = 0;
-    const { data: { subscription } } = cloud.auth.onAuthStateChange((_event, session) => {
-      const request = ++generation;
-      if (!session?.user) {
-        callback(null);
-        return;
+  let generation = 0;
+  const { data: { subscription } } = cloud.auth.onAuthStateChange((_event, session) => {
+    const request = ++generation;
+    if (!session?.user) {
+      callback(null);
+      return;
+    }
+    setTimeout(async () => {
+      let authorized = false;
+      try {
+        authorized = await cloudResult(cloud.rpc("kost_ika_is_admin")) === true;
+      } catch (err) {
+        console.warn("Gagal memeriksa akses pengelola Supabase.", err.message);
       }
-      setTimeout(async () => {
-        let authorized = false;
-        try {
-          authorized = await cloudResult(cloud.rpc("kost_ika_is_admin")) === true;
-        } catch (err) {
-          console.warn("Gagal memeriksa akses pengelola Supabase.", err.message);
-        }
-        if (request !== generation) return;
-        callback(authorized ? {
-          uid: session.user.id,
-          email: session.user.email,
-          displayName: "Admin Kost Ika"
-        } : null);
-      }, 0);
-    });
-    return () => {
-      generation += 1;
-      subscription.unsubscribe();
-    };
-  }
-
-  localSubscribers.auth.add(callback);
-  const account = getLocalCollection(STORAGE_KEYS.ADMIN, null);
-  const session = getLocalCollection(STORAGE_KEYS.SESSION, null);
-  callback(account && session?.email === account.email ? session : null);
-
-  return () => localSubscribers.auth.delete(callback);
+      if (request !== generation) return;
+      callback(authorized ? {
+        uid: session.user.id,
+        email: session.user.email,
+        displayName: "Admin Kost Ika"
+      } : null);
+    }, 0);
+  });
+  return () => {
+    generation += 1;
+    subscription.unsubscribe();
+  };
 }
 
 export async function loginAdmin(identifierInput, passwordInput) {
@@ -95,56 +71,20 @@ export async function loginAdmin(identifierInput, passwordInput) {
   }
 
   const cloud = getCloudClient();
-  if (cloud) {
-    const { error } = await signInByIdentifier(identifier, password, "pengelola");
-    if (error?.code === "invalid_credentials") throw new Error("Username, email, atau kata sandi salah.");
-    if (error) throw new Error(error.message);
-    try {
-      if (await cloudResult(cloud.rpc("kost_ika_is_admin")) !== true) {
-        throw new Error("Akun pelanggan hanya bisa masuk dari halaman katalog.");
-      }
-    } catch (err) {
-      await cloud.auth.signOut({ scope: "local" });
-      throw err;
+  const { error } = await signInByIdentifier(identifier, password, "pengelola");
+  if (error?.code === "invalid_credentials") throw new Error("Username, email, atau kata sandi salah.");
+  if (error) throw new Error(error.message);
+  try {
+    if (await cloudResult(cloud.rpc("kost_ika_is_admin")) !== true) {
+      throw new Error("Akun pelanggan hanya bisa masuk dari halaman katalog.");
     }
-    return;
+  } catch (err) {
+    await cloud.auth.signOut({ scope: "local" });
+    throw err;
   }
-
-  const account = getLocalCollection(STORAGE_KEYS.ADMIN, null);
-  if (account) {
-    const verifier = await deriveVerifier(password, Uint8Array.from(account.salt));
-    if ((identifier !== "admin" && identifier !== account.email) || verifier !== account.verifier) {
-      throw new Error("Username, email, atau kata sandi salah.");
-    }
-  } else {
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(identifier)) throw new Error("Masukkan email yang valid.");
-    if (password.length < 8) throw new Error("Gunakan minimal 8 karakter untuk kata sandi.");
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const verifier = await deriveVerifier(password, salt);
-    if (getLocalCollection(STORAGE_KEYS.ADMIN, null)) {
-      throw new Error("Akun pengelola sudah dibuat. Silakan masuk.");
-    }
-    localStorage.setItem(STORAGE_KEYS.ADMIN, JSON.stringify({ email: identifier, salt: [...salt], verifier }));
-  }
-
-  const sessionUser = {
-    uid: "local_admin_01",
-    email: account?.email || identifier,
-    displayName: "Admin Kost Ika"
-  };
-  localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sessionUser));
-  localSubscribers.auth.forEach((cb) => cb(sessionUser));
-  return sessionUser;
 }
 
 export async function logoutAdmin() {
   const cloud = getCloudClient();
-  if (cloud) {
-    await cloudResult(cloud.auth.signOut({ scope: "local" }));
-    return;
-  }
-
-  localStorage.removeItem(STORAGE_KEYS.SESSION);
-  localSubscribers.auth.forEach((cb) => cb(null));
+  await cloudResult(cloud.auth.signOut({ scope: "local" }));
 }
-

@@ -1,8 +1,7 @@
-import { state } from "../core/state.js?v=18";
-import { openFormModal, openModal, showToast } from "../core/ui.js?v=18";
+import { state } from "../core/state.js?v=20";
+import { openFormModal, openModal, showToast } from "../core/ui.js?v=20";
 import { bookingKedaluwarsa, hariBooking, escapeHtml, formatRupiah, formatTanggal, formatTanggalLengkap } from "../core/utils.js?v=19";
-import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=19";
-import { getCloudClient } from "../services/database-client.js?v=19";
+import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=20";
 
 const selesai = new Set(["Check-in", "Ditolak", "Dibatalkan"]);
 const statusDetail = {
@@ -16,8 +15,6 @@ const statusDetail = {
 };
 
 export function renderBookingAdmin() {
-  const cloud = getCloudClient();
-  document.getElementById("nav-booking").classList.toggle("hidden", !cloud);
   const bookingCount = state.bookingList.filter((b) => !selesai.has(b.status)).length;
   document.getElementById("nav-badge-booking").textContent = bookingCount;
   const filter = document.getElementById("booking-filter").value;

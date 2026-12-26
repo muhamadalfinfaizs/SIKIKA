@@ -2,8 +2,8 @@
  * VIEW MENU 6: PROFIL KOS [US-11] & MODUL CETAK KWITANSI / LAPORAN [US-12 & US-10] — KOST IKA
  */
 
-import { state } from "../core/state.js?v=18";
-import { openModal, closeModal, showToast } from "../core/ui.js?v=18";
+import { state } from "../core/state.js?v=20";
+import { openModal, closeModal, showToast } from "../core/ui.js?v=20";
 import {
   formatRupiah,
   formatTanggal,
@@ -11,7 +11,7 @@ import {
   getTodayISO,
   escapeHtml
 } from "../core/utils.js?v=19";
-import { getFilteredLaporanSewa } from "./laporan-view.js?v=19";
+import { getFilteredLaporanSewa } from "./laporan-view.js?v=20";
 
 export function renderProfilIdentity() {
   const p = state.profilKos || {};

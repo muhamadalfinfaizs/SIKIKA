@@ -1,4 +1,4 @@
-import { state } from "../core/state.js?v=18";
+import { state } from "../core/state.js?v=20";
 import { formatRupiah, formatTanggal, evaluasiJatuhTempo, escapeHtml } from "../core/utils.js?v=19";
 
 export function renderSidebarBadges() {

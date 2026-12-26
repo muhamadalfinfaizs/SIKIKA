@@ -3,7 +3,7 @@
  * Merender tabel komposit 5 kolom (Stitch Precision Metric) agar kolom tidak saling bertempelan.
  */
 
-import { state } from "../core/state.js?v=18";
+import { state } from "../core/state.js?v=20";
 import { formatRupiah, formatTanggal, escapeHtml } from "../core/utils.js?v=19";
 
 export function renderKamarView() {

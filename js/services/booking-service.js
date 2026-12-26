@@ -1,5 +1,5 @@
 import { bookingKedaluwarsa, normalisasiNIK } from "../core/utils.js?v=19";
-import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=19";
+import { cloudMutation, cloudResult, getCloudClient } from "./database-client.js?v=20";
 
 const PHOTO_BUCKET = "sikika-foto-kamar";
 const PROOF_BUCKET = "sikika-bukti-bayar";
@@ -19,7 +19,7 @@ export function validasiFotoKamar(file) {
 
 export function photoUrl(path) {
   const cloud = getCloudClient();
-  if (!cloud || !/^kamar_(0[1-9]|1[0-2])\/[a-f0-9-]+\.(jpg|png|webp)$/.test(path)) return "";
+  if (!/^kamar_(0[1-9]|1[0-2])\/[a-f0-9-]+\.(jpg|png|webp)$/.test(path)) return "";
   return cloud.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
