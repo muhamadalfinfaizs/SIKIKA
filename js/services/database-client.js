@@ -93,6 +93,10 @@ export async function cloudMutation(query) {
   return data;
 }
 
+export function withLocalDataLock(write) {
+  return navigator.locks.request("kost-ika-data-lokal", write);
+}
+
 export function setLocalCollection(key, data, channel) {
   localStorage.setItem(key, JSON.stringify(data));
   localSubscribers[channel]?.forEach((callback) => callback(data));

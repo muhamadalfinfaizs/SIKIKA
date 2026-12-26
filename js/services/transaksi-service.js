@@ -4,7 +4,7 @@
 
 import { hitungDurasiBulan } from "../core/utils.js?v=18";
 import { STORAGE_KEYS } from "./local-storage.js?v=18";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection, setLocalCollections } from "./database-client.js?v=18";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection, setLocalCollections, withLocalDataLock } from "./database-client.js?v=18";
 import { validasiIdentitasPenghuni } from "./penghuni-service.js?v=18";
 
 function siapkanSewa(payload) {
@@ -101,7 +101,7 @@ export async function checkinPenghuniBaru(payload, daftarPenghuni) {
   const sewa = siapkanSewa(payload);
   const fields = validasiIdentitasPenghuni(payload, daftarPenghuni);
   const cloud = getCloudClient();
-  if (!cloud) return simpanSewaLokal(sewa, "checkin", null, fields);
+  if (!cloud) return withLocalDataLock(() => simpanSewaLokal(sewa, "checkin", null, fields));
   return cloudMutation(cloud.rpc("kost_ika_checkin_baru", {
     ...sewa,
     p_nama_lengkap: fields.nama_lengkap,
@@ -119,7 +119,7 @@ export async function catatTransaksiSewa(payload) {
   if (mode !== "checkin" && mode !== "perpanjang") throw new Error("Jenis transaksi tidak valid.");
 
   const cloud = getCloudClient();
-  if (!cloud) return simpanSewaLokal(sewa, mode, penghuniId);
+  if (!cloud) return withLocalDataLock(() => simpanSewaLokal(sewa, mode, penghuniId));
   return cloudMutation(cloud.rpc("kost_ika_catat_sewa", {
     ...sewa,
     p_mode: mode,
@@ -137,12 +137,14 @@ export async function updateStatusPembayaran(transaksiId, statusBayarBaru) {
     return;
   }
 
-  const localTrx = getLocalCollection(STORAGE_KEYS.TRANSAKSI, []);
-  const idx = localTrx.findIndex((t) => t.id === transaksiId);
-  if (idx >= 0) {
-    localTrx[idx].status_bayar = validStatus;
-    setLocalCollection(STORAGE_KEYS.TRANSAKSI, localTrx, "transaksi");
-  }
+  return withLocalDataLock(() => {
+    const localTrx = getLocalCollection(STORAGE_KEYS.TRANSAKSI, []);
+    const idx = localTrx.findIndex((t) => t.id === transaksiId);
+    if (idx >= 0) {
+      localTrx[idx].status_bayar = validStatus;
+      setLocalCollection(STORAGE_KEYS.TRANSAKSI, localTrx, "transaksi");
+    }
+  });
 }
 
 export async function prosesCheckoutKamar(kamarId, { kamarList }) {
@@ -162,39 +164,27 @@ export async function prosesCheckoutKamar(kamarId, { kamarList }) {
     return;
   }
 
-  const localKamar = getLocalCollection(STORAGE_KEYS.KAMAR, []);
-  const kIdx = localKamar.findIndex((k) => k.id === kamar.id);
-  if (kIdx >= 0) {
-    localKamar[kIdx] = {
-      ...localKamar[kIdx],
-      status: "Kosong",
-      penghuni_aktif_id: null,
-      penghuni_aktif_nama: null,
-      tgl_akhir_sewa: null
-    };
-    setLocalCollection(STORAGE_KEYS.KAMAR, localKamar, "kamar");
-  }
-
-  if (penghuniId) {
-    const localPenghuni = getLocalCollection(STORAGE_KEYS.PENGHUNI, []);
-    const pIdx = localPenghuni.findIndex((p) => p.id === penghuniId);
-    if (pIdx >= 0) {
-      localPenghuni[pIdx] = {
-        ...localPenghuni[pIdx],
-        status_penghuni: "Nonaktif/Checkout",
-        kamar_id: null
-      };
-      setLocalCollection(STORAGE_KEYS.PENGHUNI, localPenghuni, "penghuni");
+  return withLocalDataLock(() => {
+    const rooms = getLocalCollection(STORAGE_KEYS.KAMAR, []);
+    const room = rooms.find((item) => item.id === kamarId);
+    if (room?.status !== "Terisi" || room.penghuni_aktif_id !== penghuniId || room.tgl_akhir_sewa !== kamar.tgl_akhir_sewa) {
+      throw new Error("Penghuni atau masa sewa sudah berubah. Muat ulang sebelum check-out.");
     }
-  }
-
-  const localTrx = getLocalCollection(STORAGE_KEYS.TRANSAKSI, []);
-  localTrx.forEach((t) => {
-    if (t.kamar_id === kamar.id && t.status_sewa === "Berjalan") {
-      t.status_sewa = "Selesai";
+    const tenants = getLocalCollection(STORAGE_KEYS.PENGHUNI, []);
+    const tenant = tenants.find((item) => item.id === penghuniId && item.kamar_id === kamarId);
+    if (!tenant) throw new Error("Data penghuni aktif tidak sesuai dengan kamar.");
+    const transactions = getLocalCollection(STORAGE_KEYS.TRANSAKSI, []);
+    for (const trx of transactions) {
+      if (trx.kamar_id === kamarId && trx.penghuni_id === penghuniId && trx.status_sewa === "Berjalan") trx.status_sewa = "Selesai";
     }
+    Object.assign(room, { status: "Kosong", penghuni_aktif_id: null, penghuni_aktif_nama: null, tgl_akhir_sewa: null });
+    Object.assign(tenant, { status_penghuni: "Nonaktif/Checkout", kamar_id: null });
+    setLocalCollections([
+      [STORAGE_KEYS.KAMAR, rooms, "kamar"],
+      [STORAGE_KEYS.PENGHUNI, tenants, "penghuni"],
+      [STORAGE_KEYS.TRANSAKSI, transactions, "transaksi"]
+    ]);
   });
-  setLocalCollection(STORAGE_KEYS.TRANSAKSI, localTrx, "transaksi");
 }
 
 export async function simpanProfilKos(payload) {

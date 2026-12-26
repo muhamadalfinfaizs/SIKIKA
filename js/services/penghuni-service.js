@@ -5,7 +5,7 @@
 
 import { normalisasiNIK } from "../core/utils.js?v=18";
 import { STORAGE_KEYS } from "./local-storage.js?v=18";
-import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection } from "./database-client.js?v=18";
+import { cloudMutation, getCloudClient, getLocalCollection, setLocalCollection, withLocalDataLock } from "./database-client.js?v=18";
 
 export function validasiIdentitasPenghuni(payload, existingPenghuniList, editId = null) {
   const namaLengkap = String(payload.nama_lengkap || "").trim();
@@ -47,11 +47,14 @@ export async function simpanDataPenghuni(payload, existingPenghuniList = [], edi
     return cloudMutation(cloud.from("penghuni").update(fields).eq("id", editId).select().single());
   }
 
-  const list = getLocalCollection(STORAGE_KEYS.PENGHUNI, []);
-  if (!list.some((p) => p.id === editId)) throw new Error("Data penghuni tidak ditemukan.");
-  const updated = list.map((p) => p.id === editId ? { ...p, ...fields } : p);
-  setLocalCollection(STORAGE_KEYS.PENGHUNI, updated, "penghuni");
-  return updated.find((p) => p.id === editId);
+  return withLocalDataLock(() => {
+    const list = getLocalCollection(STORAGE_KEYS.PENGHUNI, []);
+    if (!list.some((p) => p.id === editId)) throw new Error("Data penghuni tidak ditemukan.");
+    validasiIdentitasPenghuni(fields, list, editId);
+    const updated = list.map((p) => p.id === editId ? { ...p, ...fields } : p);
+    setLocalCollection(STORAGE_KEYS.PENGHUNI, updated, "penghuni");
+    return updated.find((p) => p.id === editId);
+  });
 }
 
 export async function hapusDataPenghuni(penghuniId, existingPenghuniList = []) {
@@ -70,7 +73,12 @@ export async function hapusDataPenghuni(penghuniId, existingPenghuniList = []) {
     return;
   }
 
-  const list = getLocalCollection(STORAGE_KEYS.PENGHUNI, []).filter((p) => p.id !== penghuniId);
-  setLocalCollection(STORAGE_KEYS.PENGHUNI, list, "penghuni");
+  return withLocalDataLock(() => {
+    const current = getLocalCollection(STORAGE_KEYS.PENGHUNI, []);
+    const tenant = current.find((p) => p.id === penghuniId);
+    if (tenant?.status_penghuni !== "Nonaktif/Checkout" || tenant.kamar_id) throw new Error("Data penghuni berubah. Muat ulang daftar penghuni.");
+    const list = current.filter((p) => p.id !== penghuniId);
+    setLocalCollection(STORAGE_KEYS.PENGHUNI, list, "penghuni");
+  });
 }
 
