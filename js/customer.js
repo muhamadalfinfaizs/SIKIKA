@@ -2,10 +2,10 @@ import { closeModal, openFormModal, openModal, resetModal, showToast } from "./c
 import { addMonthsISO, escapeHtml, formatRupiah, formatTanggal, hariBooking, bookingKedaluwarsa } from "./core/utils.js?v=19";
 import {
   ajukanBooking, batalkanBooking, hapusRiwayatBooking, muatBooking, muatKatalog, unggahBukti
-} from "./services/booking-service.js?v=24";
+} from "./services/booking-service.js?v=30";
 import { cloudResult, initDatabaseService } from "./services/database-client.js?v=20";
 import { resolveCustomerUser } from "./services/auth-service.js?v=20";
-import { catalogPhotos } from "./views/catalog-photos.js?v=23";
+import { catalogPhotos } from "./views/catalog-photos.js?v=30";
 import { openCustomerAuth, openCustomerProfile } from "./views/customer-account.js?v=20";
 
 const get = (id) => document.getElementById(id);

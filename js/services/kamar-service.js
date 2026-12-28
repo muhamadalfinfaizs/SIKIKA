@@ -4,7 +4,7 @@
  */
 
 import { cloudMutation, getCloudClient } from "./database-client.js?v=20";
-import { hapusFotoKamar, simpanFotoKamar } from "./booking-service.js?v=24";
+import { hapusFotoKamar, simpanFotoKamar } from "./booking-service.js?v=30";
 
 export async function simpanDataKamar(payload, rooms, room, { files, removed }) {
   const cloud = getCloudClient();
@@ -32,22 +32,18 @@ export async function simpanDataKamar(payload, rooms, room, { files, removed }) 
     throw new Error(`Nomor kamar "${nomorKamar}" sudah terdaftar. Gunakan nomor kamar lain.`);
   }
 
-  if (!editId && rooms.length >= 12) {
-    throw new Error("Kapasitas Kost Ika dibatasi tepat 12 unit kamar.");
-  }
-
   if (editId && !rooms.some((item) => item.id === editId)) throw new Error("Kamar sudah tidak tersedia.");
   let docId = editId;
   if (!docId) {
     const matchDigits = nomorKamar.match(/\d+/);
-    if (matchDigits && Number(matchDigits[0]) >= 1 && Number(matchDigits[0]) <= 12) {
+    if (matchDigits && Number(matchDigits[0]) >= 1) {
       const candidateId = `kamar_${String(Number(matchDigits[0])).padStart(2, "0")}`;
       if (!rooms.some((k) => k.id === candidateId)) {
         docId = candidateId;
       }
     }
     if (!docId) {
-      for (let i = 1; i <= 12; i++) {
+      for (let i = 1; ; i++) {
         const candidateId = `kamar_${String(i).padStart(2, "0")}`;
         if (!rooms.some((k) => k.id === candidateId)) {
           docId = candidateId;

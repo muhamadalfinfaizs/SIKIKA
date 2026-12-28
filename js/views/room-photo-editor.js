@@ -1,5 +1,5 @@
 import { escapeHtml } from "../core/utils.js?v=19";
-import { MAX_ROOM_PHOTOS, photoUrl, validasiFotoKamar } from "../services/booking-service.js?v=24";
+import { MAX_ROOM_PHOTOS, photoUrl, validasiFotoKamar } from "../services/booking-service.js?v=30";
 
 export const roomPhotoFields = `
   <fieldset class="photo-fields">

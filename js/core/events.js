@@ -11,8 +11,8 @@ import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=20";
 import { hapusDataPenghuni } from "../services/penghuni-service.js?v=26";
 
 import { renderDasborView } from "../views/dasbor-view.js?v=20";
-import { openHapusKamarModal, openKamarModal, openPembayaranModal, openProfilModal, openRekeningModal } from "../views/edit-modals.js?v=26";
-import { actOnBooking, renderBookingAdmin } from "../views/booking-admin.js?v=23";
+import { openHapusKamarModal, openKamarModal, openPembayaranModal, openProfilModal, openRekeningModal } from "../views/edit-modals.js?v=30";
+import { actOnBooking, renderBookingAdmin } from "../views/booking-admin.js?v=30";
 import { openKelolaSewaModal, openRiwayatPenghuniModal } from "../views/lease-history.js?v=20";
 import { renderPenghuniView } from "../views/penghuni-view.js?v=20";
 import {

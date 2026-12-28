@@ -342,7 +342,7 @@ begin
     select 1 from unnest(new.foto_paths) as f(path)
     where f.path is null
       or split_part(f.path, '/', 1) <> new.id
-      or f.path !~ '^kamar_(0[1-9]|1[0-2])/[a-f0-9-]+\.(jpg|png|webp)$'
+      or f.path !~ '^kamar_(0[1-9]|[1-9][0-9]+)/[a-f0-9-]+\.(jpg|png|webp)$'
       or not exists (
         select 1 from storage.objects o
         where o.bucket_id = 'sikika-foto-kamar' and o.name = f.path

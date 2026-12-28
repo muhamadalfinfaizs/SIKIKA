@@ -19,7 +19,7 @@ export function validasiFotoKamar(file) {
 
 export function photoUrl(path) {
   const cloud = getCloudClient();
-  if (!/^kamar_(0[1-9]|1[0-2])\/[a-f0-9-]+\.(jpg|png|webp)$/.test(path)) return "";
+  if (!/^kamar_(0[1-9]|[1-9][0-9]+)\/[a-f0-9-]+\.(jpg|png|webp)$/.test(path)) return "";
   return cloud.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 

@@ -26,7 +26,7 @@ revoke all on function public.kost_ika_is_admin() from public, anon, authenticat
 grant execute on function public.kost_ika_is_admin() to authenticated;
 
 create table public.kamar (
-  id text primary key check (id ~ '^kamar_(0[1-9]|1[0-2])$'),
+  id text primary key check (id ~ '^kamar_(0[1-9]|[1-9][0-9]+)$'),
   nomor_kamar text not null check (length(btrim(nomor_kamar)) > 0),
   lantai integer check (lantai > 0),
   tipe text not null default '',

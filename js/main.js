@@ -13,12 +13,12 @@ import { subscribeAuthState } from "./services/auth-service.js?v=20";
 import { subscribeAllCollections } from "./services/realtime-service.js?v=20";
 
 import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=20";
-import { renderKamarView } from "./views/kamar-view.js?v=23";
+import { renderKamarView } from "./views/kamar-view.js?v=30";
 import { renderPenghuniView } from "./views/penghuni-view.js?v=20";
 import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=29";
 import { renderProfilIdentity } from "./views/print-profil-view.js?v=29";
-import { renderBookingAdmin } from "./views/booking-admin.js?v=23";
-import { renderRekeningKos } from "./views/edit-modals.js?v=26";
+import { renderBookingAdmin } from "./views/booking-admin.js?v=30";
+import { renderRekeningKos } from "./views/edit-modals.js?v=30";
 
 let dataReady = false;
 

@@ -1,10 +1,10 @@
 import { state } from "../core/state.js?v=20";
 import { openFormModal, showToast } from "../core/ui.js?v=20";
 import { escapeHtml, formatRupiah } from "../core/utils.js?v=19";
-import { simpanRekeningKos } from "../services/booking-service.js?v=24";
-import { hapusDataKamar, simpanDataKamar } from "../services/kamar-service.js?v=23";
+import { simpanRekeningKos } from "../services/booking-service.js?v=30";
+import { hapusDataKamar, simpanDataKamar } from "../services/kamar-service.js?v=30";
 import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=26";
-import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=23";
+import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=30";
 
 function roomChoiceField({ name, label, values, current, placeholder, inputAttributes = "" }) {
   const listId = `kamar-${name}-pilihan`;

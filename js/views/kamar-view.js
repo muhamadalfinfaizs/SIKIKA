@@ -1,5 +1,5 @@
 /**
- * VIEW MENU 2: DATA MASTER 12 KAMAR [US-03] — KOST IKA
+ * VIEW MENU 2: DATA MASTER KAMAR [US-03] — KOST IKA
  * Merender tabel komposit 5 kolom (Stitch Precision Metric) agar kolom tidak saling bertempelan.
  */
 
@@ -12,8 +12,6 @@ export function renderKamarView() {
 
   const total = state.kamarList.length;
   if (countEl) countEl.textContent = `${total} kamar terdaftar`;
-
-  document.getElementById("btn-open-form-kamar")?.classList.toggle("hidden", total >= 12);
 
   if (!tbody) return;
 
