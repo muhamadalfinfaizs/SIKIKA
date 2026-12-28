@@ -190,8 +190,9 @@ as $$
       select 1 from public.booking_kamar b where b.kamar_id = k.id
         and b.tgl_akhir > (now() at time zone 'Asia/Jakarta')::date
         and b.status in ('Menunggu pembayaran', 'Periksa pembayaran', 'Lunas')
-    ), k.foto_ilustrasi
-  from public.kamar k where k.harga_sewa is not null
+    ), false
+  from public.kamar k
+  where k.harga_sewa is not null and cardinality(k.foto_paths) > 0
   order by k.nomor_kamar, k.id;
 $$;
 
@@ -325,5 +326,92 @@ begin
   end if;
 end;
 $$;
+
+-- 11_foto_dan_hapus_kamar
+alter table public.kamar alter column foto_ilustrasi set default false;
+
+create function kost_ika_private.jaga_foto_kamar()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  if coalesce(cardinality(new.foto_paths), 0) = 0 then
+    raise exception 'Tambahkan minimal satu foto kamar untuk katalog.';
+  end if;
+
+  if exists (
+    select 1 from unnest(new.foto_paths) as f(path)
+    where f.path is null
+      or split_part(f.path, '/', 1) <> new.id
+      or f.path !~ '^kamar_(0[1-9]|1[0-2])/[a-f0-9-]+\.(jpg|png|webp)$'
+      or not exists (
+        select 1 from storage.objects o
+        where o.bucket_id = 'sikika-foto-kamar' and o.name = f.path
+      )
+  ) then
+    raise exception 'Salah satu foto kamar belum terunggah atau tidak valid.';
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function kost_ika_private.jaga_foto_kamar() from public, anon, authenticated;
+
+create trigger kamar_jaga_foto
+  before insert or update of foto_paths on public.kamar
+  for each row execute function kost_ika_private.jaga_foto_kamar();
+
+create function public.sikika_hapus_kamar(p_kamar text)
+returns text[] language plpgsql security definer set search_path = ''
+as $$
+declare
+  foto_dihapus text[];
+begin
+  if not public.kost_ika_is_admin() then
+    raise exception 'Akses pengelola diperlukan.';
+  end if;
+
+  delete from public.kamar
+  where id = p_kamar and status = 'Kosong'
+  returning foto_paths into foto_dihapus;
+
+  if not found then
+    raise exception 'Kamar sudah tidak tersedia atau masih terisi.';
+  end if;
+  return foto_dihapus;
+exception when foreign_key_violation then
+  raise exception 'Kamar masih terhubung dengan penghuni, booking, atau riwayat sewa.';
+end;
+$$;
+
+revoke all on function public.sikika_hapus_kamar(text) from public, anon, authenticated;
+grant execute on function public.sikika_hapus_kamar(text) to authenticated;
+
+-- 12_riwayat_booking_pelanggan
+alter table public.booking_kamar
+  add column if not exists riwayat_disembunyikan boolean not null default false;
+
+create or replace function public.sikika_hapus_riwayat_booking(p_booking uuid)
+returns void language plpgsql security definer set search_path = ''
+as $$
+begin
+  if not public.sikika_is_customer() then
+    raise exception 'Akses akun pelanggan diperlukan.';
+  end if;
+
+  update public.booking_kamar
+  set riwayat_disembunyikan = true
+  where id = p_booking and customer_id = (select auth.uid())
+    and (status in ('Ditolak', 'Dibatalkan')
+      or tgl_akhir <= (now() at time zone 'Asia/Jakarta')::date);
+
+  if not found then
+    raise exception 'Hanya riwayat booking yang sudah selesai atau dibatalkan yang bisa dihapus.';
+  end if;
+end;
+$$;
+
+revoke all on function public.sikika_hapus_riwayat_booking(uuid) from public, anon, authenticated;
+grant execute on function public.sikika_hapus_riwayat_booking(uuid) to authenticated;
 
 commit;

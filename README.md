@@ -13,7 +13,7 @@ Project-Kost ika/
 ├── README.md                         # Dokumentasi arsitektur & panduan setup
 ├── tailwind.config.cjs               # Konfigurasi build Tailwind CSS lokal
 ├── supabase/
-│   ├── migrations/                   # SQL berurutan (01–05) untuk skema, transaksi, RLS, dan aturan akses
+│   ├── migrations/                   # SQL berurutan (01–03) untuk skema, transaksi, RLS, dan aturan akses
 │   └── functions/sikika-login/       # Edge Function login username (Admin & Pelanggan)
 ├── css/
 │   ├── tailwind.css                  # CSS hasil build yang disajikan oleh server web
@@ -73,7 +73,7 @@ npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.cs
 ## Hubungkan Supabase
 
 1. Buat proyek Supabase dengan **Enable Data API** dan **Enable RLS on new tables automatically** aktif. Migrasi memberi hak Data API secara eksplisit untuk setiap tabel, jadi opsi **Grant API access to new tables automatically** bisa dimatikan untuk proyek ini.
-2. Buka **SQL Editor**, lalu jalankan berkas di [folder migrasi](supabase/migrations) sesuai urutan `01` hingga `05`, masing-masing satu kali. Untuk database SIKIKA yang sudah terpasang, mulai dari migrasi berikutnya yang belum dijalankan.
+2. Buka **SQL Editor**, lalu jalankan berkas di [folder migrasi](supabase/migrations) sesuai urutan `01` hingga `03`, masing-masing satu kali. Untuk database SIKIKA yang sudah terpasang, mulai dari migrasi berikutnya yang belum dijalankan.
 3. Buka **Authentication → Users**, buat satu akun pengelola dengan email terkonfirmasi, lalu salin **User UID**. Di **SQL Editor**, jalankan perintah berikut dengan UID tersebut.
 
    ```sql
