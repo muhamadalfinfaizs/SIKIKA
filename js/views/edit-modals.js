@@ -1,49 +1,80 @@
 import { state } from "../core/state.js?v=20";
-import { openFormModal } from "../core/ui.js?v=20";
+import { openFormModal, showToast } from "../core/ui.js?v=20";
 import { escapeHtml, formatRupiah } from "../core/utils.js?v=19";
-import { simpanFotoKamar, simpanRekeningKos } from "../services/booking-service.js?v=20";
-import { simpanDataKamar } from "../services/kamar-service.js?v=20";
-import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=20";
-import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=20";
+import { simpanRekeningKos } from "../services/booking-service.js?v=24";
+import { hapusDataKamar, simpanDataKamar } from "../services/kamar-service.js?v=23";
+import { simpanProfilKos, updateStatusPembayaran } from "../services/transaksi-service.js?v=26";
+import { bindRoomPhotos, roomPhotoFields } from "./room-photo-editor.js?v=23";
 
-const roomOptions = (options, selected) => options.map(([value, label]) =>
-  `<option value="${value}"${String(selected ?? "") === value ? " selected" : ""}>${label}</option>`
-).join("");
+function roomChoiceField({ name, label, values, current, placeholder, inputAttributes = "" }) {
+  const listId = `kamar-${name}-pilihan`;
+  const options = values.map((value) => `<option value="${escapeHtml(value)}"></option>`).join("");
+
+  return `
+    <label class="lease-field">${label}
+      <input type="text" name="${name}" list="${listId}" value="${escapeHtml(current)}"
+        placeholder="${placeholder}" autocomplete="off" ${inputAttributes} required>
+      <datalist id="${listId}">${options}</datalist>
+    </label>`;
+}
 
 export function openKamarModal(id) {
   const room = id ? state.kamarList.find((item) => item.id === id) : {};
   if (!room) return;
+  const lantaiOptions = [...new Set(state.kamarList.map(({ lantai }) => lantai))]
+    .filter((lantai) => Number.isInteger(lantai) && lantai > 0)
+    .sort((a, b) => a - b);
+  const tipeOptions = [...new Set(state.kamarList.map(({ tipe }) => tipe?.trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "id"));
   let getPhotoChanges;
   const form = openFormModal({
     title: id ? `Edit ${room.nomor_kamar}` : "Tambah kamar",
     fieldsHtml: `
       <label class="lease-field">Nomor kamar <input name="nomor_kamar" value="${escapeHtml(room.nomor_kamar)}" required></label>
       <div class="lease-row">
-        <label class="lease-field">Lantai <select name="lantai" required>${roomOptions([["","Pilih lantai"],["1","Lantai 1"],["2","Lantai 2"]],room.lantai)}</select></label>
-        <label class="lease-field">Tipe <select name="tipe" required>${roomOptions([["","Pilih tipe"],["Kamar Mandi Dalam","Kamar Mandi Dalam"],["Standar","Standar"]],room.tipe)}</select></label>
+        ${roomChoiceField({
+          name: "lantai", label: "Lantai", values: lantaiOptions, current: room.lantai,
+          placeholder: "Pilih atau ketik angka", inputAttributes: 'inputmode="numeric" pattern="[0-9]+"'
+        })}
+        ${roomChoiceField({
+          name: "tipe", label: "Tipe", values: tipeOptions, current: room.tipe?.trim(),
+          placeholder: "Pilih atau ketik tipe"
+        })}
       </div>
       <label class="lease-field">Tarif per bulan (Rp)
         <input name="harga_sewa" type="number" min="1" step="1" value="${escapeHtml(room.harga_sewa)}" required>
       </label>
       <label class="lease-field">Fasilitas <textarea name="fasilitas" rows="2" required>${escapeHtml(room.fasilitas)}</textarea></label>
-      ${id ? roomPhotoFields : ""}`,
+      ${roomPhotoFields}`,
     submitLabel: id ? "Simpan perubahan" : "Simpan kamar",
-    save: (fields) => {
-      const saveRoom = async (photoFields = {}) => {
-        const saved = await simpanDataKamar({ ...fields, ...photoFields }, state.kamarList, id);
-        const current = state.kamarList.find((item) => item.id === saved.id);
-        if (current) Object.assign(current, saved);
-      };
-      if (!getPhotoChanges) return saveRoom();
-      const { files, removed, removeIllustration } = getPhotoChanges();
-      if (!files.length && !removed.length) {
-        return saveRoom(removeIllustration ? { foto_ilustrasi: false } : {});
-      }
-      return simpanFotoKamar(room, files, removed, (foto_paths) => saveRoom({ foto_paths, foto_ilustrasi: false }));
+    save: async (fields) => {
+      const saved = await simpanDataKamar(fields, state.kamarList, room, getPhotoChanges());
+      const current = state.kamarList.find((item) => item.id === saved.id);
+      if (current) Object.assign(current, saved);
+      else state.kamarList.push(saved);
     },
     successMessage: id ? "Data kamar diperbarui." : "Kamar ditambahkan."
   });
-  if (id) getPhotoChanges = bindRoomPhotos(form, room);
+  getPhotoChanges = bindRoomPhotos(form, room);
+}
+
+export function openHapusKamarModal(id, onDeleted) {
+  const room = state.kamarList.find((item) => item.id === id);
+  if (!room) return;
+  openFormModal({
+    title: `Hapus ${room.nomor_kamar}`,
+    fieldsHtml: `<p>Hapus data dan foto <strong>${escapeHtml(room.nomor_kamar)}</strong>?</p>
+      <p class="form-hint">Kamar harus kosong dan belum punya riwayat booking atau sewa.</p>`,
+    submitLabel: "Hapus kamar",
+    danger: true,
+    save: async () => {
+      const photosRemoved = await hapusDataKamar(id);
+      state.kamarList = state.kamarList.filter((item) => item.id !== id);
+      onDeleted();
+      if (!photosRemoved) showToast("Kamar dihapus, tetapi file foto belum berhasil dibersihkan.", "warning");
+    },
+    successMessage: "Kamar dihapus."
+  });
 }
 
 export function openProfilModal() {

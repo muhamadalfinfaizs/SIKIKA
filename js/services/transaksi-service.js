@@ -4,7 +4,7 @@
 
 import { hitungDurasiBulan } from "../core/utils.js?v=19";
 import { cloudMutation, getCloudClient } from "./database-client.js?v=20";
-import { validasiIdentitasPenghuni } from "./penghuni-service.js?v=20";
+import { validasiIdentitasPenghuni } from "./penghuni-service.js?v=26";
 
 function siapkanSewa(payload) {
   const kamarId = String(payload.kamar_id || "").trim();

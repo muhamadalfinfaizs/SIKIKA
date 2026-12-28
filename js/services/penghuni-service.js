@@ -1,6 +1,6 @@
 /**
  * LAYANAN CRUD IDENTITAS PENGHUNI [US-04] — KOST IKA
- * Mengelola validasi NIK (16 digit), Nomor WhatsApp (10-14 digit), dan penyimpanan penghuni.
+ * Mengelola validasi NIK, nomor seluler Indonesia, dan penyimpanan penghuni.
  */
 
 import { normalisasiNIK } from "../core/utils.js?v=19";
@@ -8,14 +8,16 @@ import { cloudMutation, getCloudClient } from "./database-client.js?v=20";
 
 export function validasiIdentitasPenghuni(payload, existingPenghuniList, editId = null) {
   const namaLengkap = String(payload.nama_lengkap || "").trim();
-  const noWhatsapp = String(payload.no_whatsapp || "").trim();
+  const noWhatsapp = String(payload.no_whatsapp || "").replace(/[\s().-]+/g, "").replace(/^\+(?=62)/, "");
   const asalKota = String(payload.asal_kota || "").trim();
   const kontakDarurat = String(payload.kontak_darurat || "").trim();
 
   if (!namaLengkap) throw new Error("Nama lengkap penghuni wajib diisi.");
   const nik = normalisasiNIK(payload.nik);
-  if (!/^\d{10,14}$/.test(noWhatsapp)) {
-    throw new Error("Nomor WhatsApp wajib berupa 10 hingga 14 digit angka.");
+  const oldWhatsapp = editId && existingPenghuniList.find((p) => p.id === editId)?.no_whatsapp;
+  const unchanged = oldWhatsapp === noWhatsapp && /^\d{10,14}$/.test(noWhatsapp);
+  if (!unchanged && !/^(?:0|62)8[1-35-9]\d{7,10}$/.test(noWhatsapp)) {
+    throw new Error("Masukkan nomor WhatsApp Indonesia, misalnya 081234567890 atau +6281234567890.");
   }
   if (!asalKota) throw new Error("Asal kota wajib diisi.");
   if (!kontakDarurat) throw new Error("Kontak darurat wajib diisi.");

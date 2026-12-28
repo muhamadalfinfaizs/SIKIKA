@@ -313,8 +313,11 @@ button { cursor: pointer; }
 }
 
 #modal-backdrop::backdrop { background: #152a26a6; }
-#modal-backdrop:has(.lease-layout--split) { width: 48rem; max-width: calc(100% - 2rem); }
+#modal-backdrop:has(.lease-layout--split) { width: 46rem; max-width: calc(100% - 2rem); }
 #modal-backdrop:has(.lease-layout--split) #modal-box { max-width: none; }
+#modal-box:has(.lease-layout--split) > :first-child,
+#modal-box:has(.lease-layout--split) #modal-footer { padding: .75rem 1.2rem; }
+#modal-box:has(.lease-layout--split) #modal-body { padding: 1rem 1.2rem; }
 #modal-backdrop:has(.lease-overview) { width: min(38rem, calc(100% - 2rem)); }
 #modal-box { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
 #modal-body { overflow-wrap: anywhere; }
@@ -324,9 +327,14 @@ button { cursor: pointer; }
 .lease-layout, .lease-fields, .modal-form { display: grid; gap: .85rem; min-width: 0; }
 .lease-fields { align-content: start; }
 .lease-fields legend { margin-bottom: .65rem; padding: 0; color: #182b32; font-size: .875rem; font-weight: 750; }
+.lease-layout--split { gap: .9rem; }
+.lease-layout--split .lease-fields { gap: .65rem; }
+.lease-layout--split .lease-fields legend { margin-bottom: .45rem; }
+.lease-layout--split .lease-fields:first-of-type { padding-bottom: .85rem; border-bottom: 1px solid var(--border); }
 .lease-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
-.lease-field { display: grid; gap: .3rem; min-width: 0; font-size: .8125rem; font-weight: 650; }
+.lease-field { display: grid; align-content: start; gap: .3rem; min-width: 0; font-size: .8125rem; font-weight: 650; }
 .lease-field :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 42px; border: 1px solid #bfcfca; border-radius: 8px; padding: .5rem .6rem; background: white; color: #172a31; font-size: .875rem; font-weight: 400; }
+.lease-identity-numbers input { padding-inline: .5rem; font-variant-numeric: tabular-nums; }
 .lease-field :is(input, select, textarea):focus { outline: 2px solid #408374; outline-offset: 1px; }
 #nav-booking.hidden, #link-login-katalog[hidden] { display: none; }
 #profil-rincian dt { font-weight: 650; }
@@ -351,9 +359,21 @@ button { cursor: pointer; }
 .lease-overview .lease-actions button { min-height: 36px; }
 .modal-form-error { grid-column: 1 / -1; border-radius: 8px; background: #fff1f2; color: #9f1239; padding: .55rem .65rem; }
 
-@media (min-width: 680px) {
-  .lease-layout--split { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
-  .lease-layout--split .lease-fields + .lease-fields { border-left: 1px solid var(--border); padding-left: 1.25rem; }
+@media (max-width: 460px) {
+  .lease-identity-numbers { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 780px) {
+  .lease-layout--split { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.75rem; align-items: start; }
+  .lease-layout--split .lease-fields:first-of-type { padding-bottom: 0; border-bottom: 0; }
+  .lease-layout--split .lease-fields + .lease-fields { position: relative; }
+  .lease-layout--split .lease-fields + .lease-fields::before {
+    content: "";
+    position: absolute;
+    inset-block: .15rem 0;
+    inset-inline-start: -.875rem;
+    border-inline-start: 1px solid var(--border);
+  }
 }
 
 #print-area { display: none; }

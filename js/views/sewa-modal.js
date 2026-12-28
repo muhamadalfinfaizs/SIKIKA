@@ -1,8 +1,8 @@
 import { state } from "../core/state.js?v=20";
 import { closeModal, openModal, showToast } from "../core/ui.js?v=20";
 import { addMonthsISO, escapeHtml, formatRupiah, getTodayISO, hitungDurasiBulan } from "../core/utils.js?v=19";
-import { simpanDataPenghuni } from "../services/penghuni-service.js?v=20";
-import { catatTransaksiSewa, checkinPenghuniBaru, prosesCheckoutKamar } from "../services/transaksi-service.js?v=20";
+import { simpanDataPenghuni } from "../services/penghuni-service.js?v=26";
+import { catatTransaksiSewa, checkinPenghuniBaru, prosesCheckoutKamar } from "../services/transaksi-service.js?v=26";
 
 const errorLine = '<p class="modal-form-error hidden" role="alert"></p>';
 const cancelButton = '<button type="button" class="secondary-button" data-cancel-sewa>Batal</button>';
@@ -12,20 +12,19 @@ function identityFields(tenant = {}) {
     <label class="lease-field">Nama lengkap
       <input name="nama_lengkap" autocomplete="off" value="${escapeHtml(tenant.nama_lengkap)}" required>
     </label>
-    <div class="lease-row">
+    <div class="lease-row lease-identity-numbers">
       <label class="lease-field">NIK
-        <input name="nik" inputmode="numeric" autocomplete="off" aria-required="true" aria-describedby="form-nik-hint" value="${escapeHtml(tenant.nik)}">
-        <span id="form-nik-hint" class="form-hint">16 digit sesuai KTP</span>
+        <input name="nik" type="text" inputmode="numeric" autocomplete="off" placeholder="16 digit sesuai KTP" value="${escapeHtml(tenant.nik)}" required>
       </label>
       <label class="lease-field">WhatsApp
-        <input name="no_whatsapp" inputmode="tel" pattern="[0-9]{10,14}" maxlength="14" title="10–14 digit angka" value="${escapeHtml(tenant.no_whatsapp)}" required>
+        <input name="no_whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="08… atau +628…" value="${escapeHtml(tenant.no_whatsapp)}" required>
       </label>
     </div>
     <label class="lease-field">Asal kota
       <input name="asal_kota" value="${escapeHtml(tenant.asal_kota)}" required>
     </label>
     <label class="lease-field">Kontak darurat
-      <input name="kontak_darurat" placeholder="Nama dan nomor telepon" value="${escapeHtml(tenant.kontak_darurat)}" required>
+      <input name="kontak_darurat" placeholder="Nomor orang tua/kerabat" value="${escapeHtml(tenant.kontak_darurat)}" required>
     </label>`;
 }
 

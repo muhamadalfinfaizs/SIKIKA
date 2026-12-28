@@ -69,6 +69,7 @@ export function renderKamarView() {
             <div class="text-[11px] text-slate-500 mt-1.5 leading-relaxed max-w-md">${escapeHtml(
               kamar.fasilitas || "Fasilitas belum diisi"
             )}</div>
+            ${kamar.foto_paths?.length ? "" : '<div class="text-[11px] text-slate-500 mt-1">Tambah foto agar kamar tampil di katalog.</div>'}
           </td>
           <td class="text-right"><span class="mobile-cell-label" aria-hidden="true">Tarif sewa</span>
             <div class="font-mono-data font-bold text-slate-900 text-xs">${Number(kamar.harga_sewa) > 0 ? formatRupiah(kamar.harga_sewa) : "Tarif belum diisi"}</div>
@@ -79,11 +80,17 @@ export function renderKamarView() {
             ${hunianInfo}
           </td>
           <td class="text-right whitespace-nowrap">
-            <button type="button" data-action="edit-kamar" data-kamar-id="${escapeHtml(
-              kamar.id
-            )}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
-              Edit Kamar
-            </button>
+            <div class="lease-actions justify-end">
+              <button type="button" data-action="edit-kamar" data-kamar-id="${escapeHtml(kamar.id)}" class="secondary-button">
+                Edit kamar
+              </button>
+              <button type="button" data-action="hapus-kamar" data-kamar-id="${escapeHtml(kamar.id)}"
+                class="secondary-button checkout-button" aria-label="Hapus ${escapeHtml(kamar.nomor_kamar)}" title="Hapus kamar">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/>
+                </svg>
+              </button>
+            </div>
           </td>
         </tr>
       `;
