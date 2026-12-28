@@ -1,7 +1,7 @@
 import { state } from "../core/state.js?v=20";
 import { openFormModal, openModal, showToast } from "../core/ui.js?v=20";
 import { bookingKedaluwarsa, hariBooking, escapeHtml, formatRupiah, formatTanggal, formatTanggalLengkap } from "../core/utils.js?v=19";
-import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=20";
+import { buktiBayarUrl, checkinBooking, kelolaBooking } from "../services/booking-service.js?v=24";
 
 const selesai = new Set(["Check-in", "Ditolak", "Dibatalkan"]);
 const statusDetail = {

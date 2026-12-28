@@ -26,30 +26,40 @@ export function photoUrl(path) {
 export async function simpanFotoKamar(room, files, removed, save) {
   const bucket = getCloudClient().storage.from(PHOTO_BUCKET);
   const retained = (room.foto_paths || []).filter((path) => !removed.includes(path));
-  if (retained.length + files.length > MAX_ROOM_PHOTOS) throw new Error(`Maksimal ${MAX_ROOM_PHOTOS} foto per kamar.`);
+  const total = retained.length + files.length;
+  if (!total) throw new Error("Tambahkan minimal satu foto kamar untuk katalog.");
+  if (total > MAX_ROOM_PHOTOS) throw new Error(`Maksimal ${MAX_ROOM_PHOTOS} foto per kamar.`);
   const planned = files.map((file) => [room.id + "/" + crypto.randomUUID() + "." + fileExtension(file), file]);
-  const uploaded = [];
+  const paths = planned.map(([path]) => path);
+  let saved;
   try {
     for (const [path, file] of planned) {
       await cloudResult(bucket.upload(path, file));
-      uploaded.push(path);
     }
-    await save([...retained, ...uploaded]);
+    saved = await save([...retained, ...paths]);
   } catch (err) {
-    if (uploaded.length) await bucket.remove(uploaded);
+    if (paths.length) await hapusFotoKamar(paths).catch(console.warn);
     throw err;
   }
-  if (removed.length) await bucket.remove(removed);
+  if (removed.length) await hapusFotoKamar(removed).catch(console.warn);
+  return saved;
+}
+
+export async function hapusFotoKamar(paths) {
+  if (paths.length) {
+    await cloudResult(getCloudClient().storage.from(PHOTO_BUCKET).remove(paths));
+  }
 }
 
 export function muatKatalog() {
   return cloudResult(getCloudClient().rpc("sikika_katalog"));
 }
 
-export function muatBooking(customerId) {
+export async function muatBooking(customerId) {
   let query = getCloudClient().from("booking_kamar").select().order("dibuat", { ascending: false });
   if (customerId) query = query.eq("customer_id", customerId);
-  return cloudResult(query);
+  const rows = await cloudResult(query);
+  return customerId ? rows.filter((booking) => !booking.riwayat_disembunyikan) : rows;
 }
 
 export function ajukanBooking(room, fields) {
@@ -65,6 +75,10 @@ export function ajukanBooking(room, fields) {
 
 export function batalkanBooking(id) {
   return cloudMutation(getCloudClient().rpc("sikika_batalkan_booking", { p_booking: id }));
+}
+
+export function hapusRiwayatBooking(id) {
+  return cloudMutation(getCloudClient().rpc("sikika_hapus_riwayat_booking", { p_booking: id }));
 }
 
 export function kelolaBooking(id, action, notes, reviewedProof) {
