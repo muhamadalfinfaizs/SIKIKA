@@ -1,28 +1,24 @@
-# Sistem Informasi Manajemen Penyewaan Kamar Kos (Kost Ika)
+# SIKIKA — Sistem Informasi Manajemen Penyewaan Kamar Kos (Kost Ika)
 
-Aplikasi web manajemen penyewaan 12 unit kamar kos untuk **Kost Ika** (**SIKIKA**) sesuai spesifikasi **Product Requirements Document (PRD)**. Seluruh kode diorganisasikan secara modular dengan batas ketat **< 500 baris per file** agar mudah diaudit.
+Aplikasi web manajemen penyewaan 12 unit kamar kos untuk **Kost Ika** (**SIKIKA**), mencakup portal pengelola dan katalog booking pelanggan berbasis Supabase.
 
 ---
 
-## Struktur Direktori & Indeks Audit
+## Struktur Direktori
 
 ```text
 Project-Kost ika/
 ├── index.html                        # Dasbor dan halaman pengelola (Login, Sidebar 6 Menu, Modal, Print Area)
 ├── katalog.html                      # Katalog dan halaman booking pelanggan
-├── PRD.MD                            # Dokumen kebutuhan produk (PRD)
-├── README.md                         # Dokumentasi arsitektur & panduan penggunaan
-├── Run.md                            # Perintah singkat menjalankan server lokal
-├── Aturan Commit.md                  # Standar commit, branch, dan audit repositori
+├── README.md                         # Dokumentasi arsitektur & panduan setup
 ├── tailwind.config.cjs               # Konfigurasi build Tailwind CSS lokal
 ├── supabase/
-│   ├── migrations/                   # SQL untuk skema, transaksi, RLS, dan aturan akses
-│   ├── functions/sikika-login/       # Edge Function login username (Admin & Pelanggan)
-│   └── data-presentasi.sql           # Skrip SQL opsional untuk data presentasi
+│   ├── migrations/                   # SQL berurutan (01–10) untuk skema, transaksi, RLS, dan aturan akses
+│   └── functions/sikika-login/       # Edge Function login username (Admin & Pelanggan)
 ├── css/
 │   ├── tailwind.css                  # CSS hasil build yang disajikan oleh server web
 │   ├── tailwind.input.css            # Sumber build Tailwind
-│   ├── styles.css                    # Desain Precision Metric, status kamar, & aturan @media print
+│   ├── styles.css                    # Styling dasbor, status kamar, & aturan @media print
 │   └── booking.css                   # Tata letak katalog pelanggan, dialog booking, & galeri foto
 └── js/
     ├── supabase-config.js            # Project URL dan Publishable key
@@ -37,25 +33,25 @@ Project-Kost ika/
     │   └── events.js                 # Pengikat event DOM (submit form, filter, & delegasi klik)
     ├── services/
     │   ├── database-client.js        # Koneksi Supabase dan notifikasi perubahan data
-    │   ├── auth-service.js           # [US-01] Layanan Login username/email, Sesi, & Logout
+    │   ├── auth-service.js           # Layanan login username/email, sesi, & logout
     │   ├── booking-service.js        # Layanan katalog, pengajuan booking, bukti bayar, & foto kamar
-    │   ├── realtime-service.js       # Langganan perubahan Postgres
-    │   ├── kamar-service.js          # [US-03] Data kamar dan tarif (maks. 12 unit)
-    │   ├── penghuni-service.js       # [US-04] CRUD Identitas Penghuni (NIK 16 & WA 10-14 digit)
-    │   └── transaksi-service.js      # [US-05, US-08, US-11] Transaksi Sewa, Check-Out, & Profil Kos
+    │   ├── realtime-service.js       # Langganan perubahan Postgres & sinkronisasi data
+    │   ├── kamar-service.js          # Pengelolaan data kamar dan tarif (maks. 12 unit)
+    │   ├── penghuni-service.js       # CRUD identitas penghuni (NIK 16 digit & WA 10–14 digit)
+    │   └── transaksi-service.js      # Transaksi sewa, check-out, & profil kos
     └── views/
-        ├── dasbor-view.js            # [US-02, US-06] Render Dasbor 12 Kamar & Pengingat Jatuh Tempo
-        ├── kamar-view.js             # [US-03] Render Tabel Master 12 Kamar
-        ├── penghuni-view.js          # [US-04, US-07] Render Tabel & Filter/Cari Penghuni
-        ├── sewa-modal.js             # [US-05, US-08] Modal check-in, perpanjangan, & check-out
+        ├── dasbor-view.js            # Render dasbor 12 kamar & pengingat jatuh tempo
+        ├── kamar-view.js             # Render tabel master 12 kamar
+        ├── penghuni-view.js          # Render tabel & filter/cari penghuni
+        ├── sewa-modal.js             # Modal check-in, perpanjangan, & check-out
         ├── edit-modals.js            # Modal edit kamar, profil kos, rekening, & pelunasan
         ├── lease-history.js          # Modal kelola sewa aktif & riwayat sewa per penghuni
         ├── booking-admin.js          # Panel pengelola untuk kelola booking, verifikasi bukti, & check-in
         ├── customer-account.js       # Dialog akun pelanggan, profil, & daftar Booking Saya
         ├── catalog-photos.js         # Galeri pratinjau foto kamar pada katalog pelanggan
         ├── room-photo-editor.js      # Editor unggah & hapus hingga 4 foto kamar pengelola
-        ├── laporan-view.js           # [US-09, US-10] Render Laporan Bulanan & Log Riwayat Sewa
-        └── print-profil-view.js      # [US-11, US-12] Render Profil Kos, Cetak Kwitansi & Laporan
+        ├── laporan-view.js           # Render laporan bulanan & log riwayat sewa
+        └── print-profil-view.js      # Render profil kos, cetak kuitansi, & cetak laporan
 ```
 
 ---
@@ -68,7 +64,7 @@ Akses data dan login memerlukan internet. Supabase Auth menyimpan sesi masuk di 
 
 ### Membangun ulang CSS
 
-Jalankan perintah ini setelah mengubah kelas Tailwind dalam HTML atau JavaScript. Perintah ini memerlukan Node.js dan akses npm saat Tailwind CLI belum tersedia di cache. Presentasi menggunakan CSS hasil build, sehingga perintah ini tidak perlu dijalankan saat akan membuka aplikasi.
+Jalankan perintah ini setelah mengubah kelas Tailwind dalam HTML atau JavaScript. Perintah ini memerlukan Node.js dan akses npm saat Tailwind CLI belum tersedia di cache. Aplikasi langsung menyajikan CSS hasil build (`css/tailwind.css`), sehingga perintah ini tidak perlu dijalankan hanya untuk membuka web.
 
 ```powershell
 npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.css -o css/tailwind.css --minify
@@ -82,7 +78,7 @@ npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.cs
 
    ```sql
    insert into kost_ika_private.admin (user_id, username)
-   values ('UID-PENGELOLA-DARI-SUPABASE'::uuid, 'alfin');
+   values ('UID-PENGELOLA-DARI-SUPABASE'::uuid, 'admin');
    ```
 
 4. Ambil **Project URL** dan **Publishable key** (`sb_publishable_…`) dari panel **Connect** atau **Settings → API Keys**. Isi keduanya di [konfigurasi Supabase](js/supabase-config.js). Simpan kata sandi database dan kunci rahasia di luar kode aplikasi.
@@ -98,25 +94,23 @@ SDK browser yang disertakan berasal dari distribusi resmi `@supabase/supabase-js
 - Simpan bank, nomor rekening, dan nama pemilik sekali di **Profil Kos → Rekening pembayaran**. Saat pengelola memilih **Booking → Terima booking**, salinan rekening muncul di dialog **Profil → Booking Saya** bersama tombol **Unggah bukti**. Perubahan rekening berlaku untuk booking yang diterima berikutnya.
 - Setelah pelanggan mengirim bukti, buka **Booking → Periksa bukti**, cocokkan foto dan nominal dengan dana yang diterima, lalu pilih **Verifikasi lunas**. Simpan check-in saat pelanggan datang atau buka kembali lewat **Catat check-in**. Check-in lebih awal menandai kamar terisi dengan periode sewa sesuai booking.
 - Pada tanggal akhir sewa pukul 00.00 WIB, booking yang belum check-in melepas kamar untuk pemesanan berikutnya. Pembayaran dan check-in ditutup. Jika pelanggan sudah transfer, pengelola tetap dapat memeriksa bukti dan mencatat penyelesaian di menu **Booking**.
-- Pengelola masuk dengan username yang didaftarkan di `kost_ika_private.admin` (default **admin**, contoh **Alfin**) atau email akun pengelola. Pelanggan memakai akun sendiri di katalog. Hak pengelola diberikan melalui anggota `kost_ika_private.admin`. Supabase memeriksa peran dan kepemilikan booking pada setiap operasi.
+- Pengelola masuk dengan username yang didaftarkan di `kost_ika_private.admin` (default **admin**) atau email akun pengelola. Pelanggan memakai akun sendiri di katalog. Hak pengelola diberikan melalui anggota `kost_ika_private.admin`. Supabase memeriksa peran dan kepemilikan booking pada setiap operasi.
 - Bukti transfer disimpan privat. Pemesan dapat mengunggah bukti untuk booking miliknya, sementara pengelola meninjau bukti dari panel Booking.
 - Pilih **Riwayat Sewa** dari **Data Penghuni** untuk melihat periode sewa per orang, termasuk penghuni yang sudah check-out. Di **Riwayat & Laporan**, filter bulan dan tahun berlaku untuk rekap, riwayat, dan cetak laporan. Rekap dibuka dengan **Semua bulan** dan **Semua tahun**. Pada tabel riwayat, pilih **Semua status sewa** agar sewa aktif ikut tampil.
 
 ---
 
-## Pemetaan Audit 12 User Stories
+## Ringkasan Fitur & Modul
 
-| Kode | Fitur / User Story | Modul Layanan (`js/services/`) | Modul Tampilan (`js/views/`) |
-| :--- | :--- | :--- | :--- |
-| **US-01** | Autentikasi Login Admin & Logout | `auth-service.js` | `main.js` |
-| **US-02** | Dasbor Status Kamar Kosong dan Terisi (12 Kamar) | `realtime-service.js` | `dasbor-view.js` |
-| **US-03** | Manajemen Data Master Kamar (maks. 12 Kamar & Foto) | `kamar-service.js`, `booking-service.js` | `kamar-view.js`, `edit-modals.js`, `room-photo-editor.js` |
-| **US-04** | Pencatatan Data Identitas Penghuni (NIK 16 digit & WA) | `penghuni-service.js` | `penghuni-view.js`, `sewa-modal.js` |
-| **US-05** | Pencatatan Transaksi & Periode Sewa (Check-In / Perpanjangan) | `transaksi-service.js` | `sewa-modal.js` |
-| **US-06** | Notifikasi Indikator Jatuh Tempo Sewa ($\le$ 7 Hari) | `core/utils.js` | `dasbor-view.js` |
-| **US-07** | Pencarian Instan & Filter Data Penghuni / Status Kamar | `realtime-service.js` | `penghuni-view.js`, `dasbor-view.js` |
-| **US-08** | Pembaruan Status Check-Out Penghuni | `transaksi-service.js` | `sewa-modal.js`, `lease-history.js` |
-| **US-09** | Riwayat Riil Penyewaan Kamar & Penghuni | `realtime-service.js` | `laporan-view.js`, `lease-history.js` |
-| **US-10** | Rekap Laporan Bulanan Okupansi & Pendapatan | `realtime-service.js` | `laporan-view.js`, `print-profil-view.js` |
-| **US-11** | Manajemen Profil Pengelola Kos & Rekening | `transaksi-service.js`, `booking-service.js` | `print-profil-view.js`, `edit-modals.js` |
-| **US-12** | Cetak Tanda Terima Sewa / Kwitansi (`window.print()`) | `transaksi-service.js` | `print-profil-view.js` |
+| Fitur | Modul Layanan (`js/services/`) | Modul Tampilan (`js/views/`) |
+| :--- | :--- | :--- |
+| Autentikasi Login Admin & Logout | `auth-service.js` | `main.js` |
+| Dasbor Status Kamar Kosong & Terisi (12 Kamar) | `realtime-service.js` | `dasbor-view.js` |
+| Manajemen Data Master Kamar (maks. 12 Kamar & Foto) | `kamar-service.js`, `booking-service.js` | `kamar-view.js`, `edit-modals.js`, `room-photo-editor.js` |
+| Pencatatan Identitas Penghuni (NIK 16 digit & WA) | `penghuni-service.js` | `penghuni-view.js`, `sewa-modal.js` |
+| Transaksi Sewa (Check-In / Perpanjangan / Check-Out) | `transaksi-service.js` | `sewa-modal.js`, `lease-history.js` |
+| Pengingat Jatuh Tempo ($\le$ 7 Hari) | `core/utils.js` | `dasbor-view.js` |
+| Pencarian Instan & Filter Penghuni / Status Kamar | `realtime-service.js` | `penghuni-view.js`, `dasbor-view.js` |
+| Portal Katalog & Booking Pelanggan | `booking-service.js`, `auth-service.js` | `customer-account.js`, `catalog-photos.js`, `booking-admin.js` |
+| Riwayat Sewa & Rekap Laporan Bulanan | `realtime-service.js` | `laporan-view.js`, `print-profil-view.js` |
+| Profil Pengelola Kos, Rekening, & Cetak Kuitansi | `transaksi-service.js`, `booking-service.js` | `print-profil-view.js`, `edit-modals.js` |

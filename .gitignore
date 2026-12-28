@@ -7,6 +7,8 @@ pnpm-lock.yaml
 # Build & Temp Outputs
 dist/
 build/
+output/
+docs/
 .cache/
 .temp/
 *.tmp
