@@ -11,7 +11,7 @@ import {
   getTodayISO,
   escapeHtml
 } from "../core/utils.js?v=19";
-import { getFilteredLaporanSewa } from "./laporan-view.js?v=20";
+import { getFilteredLaporanSewa } from "./laporan-view.js?v=29";
 
 export function renderProfilIdentity() {
   const p = state.profilKos || {};
@@ -37,11 +37,33 @@ export function renderProfilIdentity() {
   if (kopKontak) kopKontak.textContent = namaPengelola && noWa ? `Pengelola: ${namaPengelola} • Telp/WA: ${noWa}` : "Kontak belum diisi";
 }
 
+function tanggalTransaksiISO(trx) {
+  if (trx.created_at) {
+    const date = new Date(trx.created_at);
+    if (!Number.isNaN(date.getTime())) {
+      return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", dateStyle: "short" }).format(date);
+    }
+  }
+  return trx.tgl_mulai || getTodayISO();
+}
+
 function buildKwitansiHtml(trx) {
   const profil = state.profilKos || {};
   const kamar = state.kamarList.find((k) => k.id === trx.kamar_id);
   const penghuni = state.penghuniList.find((p) => p.id === trx.penghuni_id);
-  const nomorNota = `KW/${String(trx.id || "001").toUpperCase().slice(-6)}/${new Date().getFullYear()}`;
+  const tglTransaksi = tanggalTransaksiISO(trx);
+  const tahunNota = tglTransaksi.slice(0, 4);
+  const nomorNota = `KW/${String(trx.id || "001").toUpperCase().slice(-6)}/${tahunNota}`;
+  const kontakParts = [
+    profil.nama_pengelola ? `Pengelola: ${escapeHtml(profil.nama_pengelola)}` : "",
+    profil.no_whatsapp_pengelola ? `WhatsApp: ${escapeHtml(profil.no_whatsapp_pengelola)}` : ""
+  ].filter(Boolean);
+  const kamarDetail = kamar?.lantai && kamar?.tipe
+    ? ` &mdash; Lantai ${escapeHtml(kamar.lantai)} (${escapeHtml(kamar.tipe)})`
+    : "";
+  const catatanStatus = trx.status_bayar === "Lunas"
+    ? "Simpan kuitansi ini sebagai bukti pembayaran."
+    : "Status pembayaran belum lunas. Simpan sebagai catatan tagihan sementara.";
 
   return `
     <div class="receipt border-2 border-slate-900 p-6 sm:p-8 bg-white text-slate-900 max-w-2xl mx-auto">
@@ -51,12 +73,10 @@ function buildKwitansiHtml(trx) {
             profil.nama_kos || "Kost Ika"
           )}</h1>
           <p class="text-xs text-slate-700 mt-0.5">${escapeHtml(
-            profil.alamat_kos || "—"
+            profil.alamat_kos || "Alamat belum diisi"
           )}</p>
           <p class="text-xs text-slate-700 mt-0.5 tabular-nums">
-            Pengelola: ${escapeHtml(profil.nama_pengelola || "—")} &bull; WhatsApp: ${escapeHtml(
-    profil.no_whatsapp_pengelola || "-"
-  )}
+            ${kontakParts.length ? kontakParts.join(" &bull; ") : "Kontak pengelola belum diisi"}
           </p>
         </div>
         <div class="sm:text-right">
@@ -65,7 +85,7 @@ function buildKwitansiHtml(trx) {
           </div>
           <div class="text-xs text-slate-600 mt-1 tabular-nums">No: ${escapeHtml(nomorNota)}</div>
           <div class="text-xs text-slate-600 tabular-nums">Tanggal: ${formatTanggalLengkap(
-            getTodayISO()
+            tglTransaksi
           )}</div>
         </div>
       </div>
@@ -80,9 +100,7 @@ function buildKwitansiHtml(trx) {
         <div class="receipt-detail grid grid-cols-3 gap-2 py-1.5 border-b border-slate-200">
           <span class="text-slate-600 font-medium">Unit Kamar Disewa</span>
           <span class="col-span-2 font-semibold text-slate-900">
-            ${escapeHtml(trx.nomor_kamar)} ${
-    kamar ? `&mdash; Lantai ${escapeHtml(kamar.lantai)} (${escapeHtml(kamar.tipe)})` : ""
-  }
+            ${escapeHtml(trx.nomor_kamar)}${kamarDetail}
           </span>
         </div>
         <div class="receipt-detail grid grid-cols-3 gap-2 py-1.5 border-b border-slate-200">
@@ -112,11 +130,11 @@ function buildKwitansiHtml(trx) {
             ${formatRupiah(trx.nominal_bayar)}
           </div>
           <p class="text-[11px] text-slate-500 mt-2">
-            Simpan kuitansi ini sebagai bukti pembayaran.
+            ${catatanStatus}
           </p>
         </div>
         <div class="text-center sm:min-w-[180px]">
-          <div class="text-xs text-slate-700">${formatTanggalLengkap(getTodayISO())}</div>
+          <div class="text-xs text-slate-700">${formatTanggalLengkap(tglTransaksi)}</div>
           <div class="text-xs text-slate-600 mt-0.5">Pengelola ${escapeHtml(
             profil.nama_kos || "Kost Ika"
           )},</div>

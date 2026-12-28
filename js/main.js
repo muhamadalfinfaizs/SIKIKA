@@ -6,19 +6,19 @@
 import { DEFAULT_PROFIL_KOS, state } from "./core/state.js?v=20";
 import { resetModal, setMobileMenuOpen, switchMenu } from "./core/ui.js?v=20";
 import { formatTanggalLengkap, getTodayISO, hariBooking } from "./core/utils.js?v=19";
-import { bindAppEvents } from "./core/events.js?v=20";
+import { bindAppEvents } from "./core/events.js?v=29";
 
 import { initDatabaseService } from "./services/database-client.js?v=20";
 import { subscribeAuthState } from "./services/auth-service.js?v=20";
 import { subscribeAllCollections } from "./services/realtime-service.js?v=20";
 
 import { renderSidebarBadges, renderDasborView } from "./views/dasbor-view.js?v=20";
-import { renderKamarView } from "./views/kamar-view.js?v=20";
+import { renderKamarView } from "./views/kamar-view.js?v=23";
 import { renderPenghuniView } from "./views/penghuni-view.js?v=20";
-import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=20";
-import { renderProfilIdentity } from "./views/print-profil-view.js?v=20";
-import { renderBookingAdmin } from "./views/booking-admin.js?v=20";
-import { renderRekeningKos } from "./views/edit-modals.js?v=20";
+import { initFilterPeriodeLaporan, renderLaporanView } from "./views/laporan-view.js?v=29";
+import { renderProfilIdentity } from "./views/print-profil-view.js?v=29";
+import { renderBookingAdmin } from "./views/booking-admin.js?v=23";
+import { renderRekeningKos } from "./views/edit-modals.js?v=26";
 
 let dataReady = false;
 

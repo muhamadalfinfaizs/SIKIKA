@@ -13,7 +13,7 @@ Project-Kost ika/
 ├── README.md                         # Dokumentasi arsitektur & panduan setup
 ├── tailwind.config.cjs               # Konfigurasi build Tailwind CSS lokal
 ├── supabase/
-│   ├── migrations/                   # SQL berurutan (01–10) untuk skema, transaksi, RLS, dan aturan akses
+│   ├── migrations/                   # SQL berurutan (01–05) untuk skema, transaksi, RLS, dan aturan akses
 │   └── functions/sikika-login/       # Edge Function login username (Admin & Pelanggan)
 ├── css/
 │   ├── tailwind.css                  # CSS hasil build yang disajikan oleh server web
@@ -73,7 +73,7 @@ npx.cmd --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tailwind.input.cs
 ## Hubungkan Supabase
 
 1. Buat proyek Supabase dengan **Enable Data API** dan **Enable RLS on new tables automatically** aktif. Migrasi memberi hak Data API secara eksplisit untuk setiap tabel, jadi opsi **Grant API access to new tables automatically** bisa dimatikan untuk proyek ini.
-2. Buka **SQL Editor**, lalu jalankan berkas di [folder migrasi](supabase/migrations) sesuai urutan nama, masing-masing satu kali. Data awal kosong.
+2. Buka **SQL Editor**, lalu jalankan berkas di [folder migrasi](supabase/migrations) sesuai urutan `01` hingga `05`, masing-masing satu kali. Untuk database SIKIKA yang sudah terpasang, mulai dari migrasi berikutnya yang belum dijalankan.
 3. Buka **Authentication → Users**, buat satu akun pengelola dengan email terkonfirmasi, lalu salin **User UID**. Di **SQL Editor**, jalankan perintah berikut dengan UID tersebut.
 
    ```sql
@@ -90,13 +90,15 @@ SDK browser yang disertakan berasal dari distribusi resmi `@supabase/supabase-js
 
 - Buka [katalog pelanggan](http://127.0.0.1:8080/katalog.html). Pelanggan mendaftar dengan username dan email. Setelah email terkonfirmasi, pelanggan dapat masuk dengan salah satunya. Daftarkan URL katalog yang dipakai pada **Authentication → URL Configuration → Redirect URLs**. [Pengaturan redirect Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
 - Setelah migrasi, deploy Edge Function username dengan `supabase functions deploy sikika-login --use-api --no-verify-jwt`. Fungsi ini menerima login sebelum sesi dibuat dan meneruskan verifikasi kata sandi ke Supabase Auth. Pencarian username dilakukan di server sesuai portal pengelola atau pelanggan.
-- Di **Data Kamar → Edit kamar**, kelola hingga empat foto per kamar. Pratinjau dan hapus foto satu per satu sebelum menyimpan. Foto ilustrasi [Unsplash](https://unsplash.com/license) tampil sampai dihapus atau diganti dengan foto unggahan. Foto katalog dapat dilihat publik.
+- Di **Data Kamar**, pilih tipe dan lantai dari saran yang tersedia atau ketik nilai baru di kolom yang sama. Unggah satu hingga empat foto langsung saat menambah atau mengedit kamar. Katalog publik menampilkan kamar yang sudah memiliki foto unggahan.
+- Gunakan ikon sampah di **Data Kamar** untuk menghapus kamar kosong yang belum terhubung dengan penghuni, booking, atau riwayat sewa.
 - Simpan bank, nomor rekening, dan nama pemilik sekali di **Profil Kos → Rekening pembayaran**. Saat pengelola memilih **Booking → Terima booking**, salinan rekening muncul di dialog **Profil → Booking Saya** bersama tombol **Unggah bukti**. Perubahan rekening berlaku untuk booking yang diterima berikutnya.
 - Setelah pelanggan mengirim bukti, buka **Booking → Periksa bukti**, cocokkan foto dan nominal dengan dana yang diterima, lalu pilih **Verifikasi lunas**. Simpan check-in saat pelanggan datang atau buka kembali lewat **Catat check-in**. Check-in lebih awal menandai kamar terisi dengan periode sewa sesuai booking.
 - Pada tanggal akhir sewa pukul 00.00 WIB, booking yang belum check-in melepas kamar untuk pemesanan berikutnya. Pembayaran dan check-in ditutup. Jika pelanggan sudah transfer, pengelola tetap dapat memeriksa bukti dan mencatat penyelesaian di menu **Booking**.
 - Pengelola masuk dengan username yang didaftarkan di `kost_ika_private.admin` (default **admin**) atau email akun pengelola. Pelanggan memakai akun sendiri di katalog. Hak pengelola diberikan melalui anggota `kost_ika_private.admin`. Supabase memeriksa peran dan kepemilikan booking pada setiap operasi.
 - Bukti transfer disimpan privat. Pemesan dapat mengunggah bukti untuk booking miliknya, sementara pengelola meninjau bukti dari panel Booking.
-- Pilih **Riwayat Sewa** dari **Data Penghuni** untuk melihat periode sewa per orang, termasuk penghuni yang sudah check-out. Di **Riwayat & Laporan**, filter bulan dan tahun berlaku untuk rekap, riwayat, dan cetak laporan. Rekap dibuka dengan **Semua bulan** dan **Semua tahun**. Pada tabel riwayat, pilih **Semua status sewa** agar sewa aktif ikut tampil.
+- **Booking Saya** memisahkan booking aktif dan riwayat. Pelanggan bisa menghapus entri dari tampilan riwayat pribadinya. Pengelola masih bisa melihat catatan booking tersebut.
+- Pilih **Riwayat Sewa** dari **Data Penghuni** untuk melihat periode sewa per orang, termasuk penghuni yang sudah check-out. Di **Riwayat & Laporan**, filter bulan dan tahun berlaku untuk rekap dan cetak laporan, sedangkan tabel daftar transaksi juga dapat disaring per kamar maupun status sewa (`Sewa berjalan` / `Sewa selesai`).
 
 ---
 

@@ -8,11 +8,11 @@ import { showToast, openModal, closeModal, setMobileMenuOpen, switchMenu } from 
 import { escapeHtml } from "./utils.js?v=19";
 
 import { loginAdmin, logoutAdmin } from "../services/auth-service.js?v=20";
-import { hapusDataPenghuni } from "../services/penghuni-service.js?v=20";
+import { hapusDataPenghuni } from "../services/penghuni-service.js?v=26";
 
 import { renderDasborView } from "../views/dasbor-view.js?v=20";
-import { openKamarModal, openPembayaranModal, openProfilModal, openRekeningModal } from "../views/edit-modals.js?v=20";
-import { actOnBooking, renderBookingAdmin } from "../views/booking-admin.js?v=20";
+import { openHapusKamarModal, openKamarModal, openPembayaranModal, openProfilModal, openRekeningModal } from "../views/edit-modals.js?v=26";
+import { actOnBooking, renderBookingAdmin } from "../views/booking-admin.js?v=23";
 import { openKelolaSewaModal, openRiwayatPenghuniModal } from "../views/lease-history.js?v=20";
 import { renderPenghuniView } from "../views/penghuni-view.js?v=20";
 import {
@@ -20,9 +20,9 @@ import {
   openCheckinModal,
   openEditPenghuniModal,
   openPerpanjangModal
-} from "../views/sewa-modal.js?v=20";
-import { renderLaporanView } from "../views/laporan-view.js?v=20";
-import { openKwitansiPreviewAndPrint, printLaporanSewa } from "../views/print-profil-view.js?v=20";
+} from "../views/sewa-modal.js?v=27";
+import { renderLaporanView } from "../views/laporan-view.js?v=29";
+import { openKwitansiPreviewAndPrint, printLaporanSewa } from "../views/print-profil-view.js?v=29";
 
 export function bindAppEvents(renderAllViews) {
   const loginForm = document.getElementById("login-form");
@@ -130,6 +130,8 @@ export function bindAppEvents(renderAllViews) {
       document.getElementById("btn-open-form-kamar")?.click();
     } else if (action === "jump-edit-kamar" || action === "edit-kamar") {
       openKamarModal(target.dataset.kamarId);
+    } else if (action === "hapus-kamar") {
+      openHapusKamarModal(target.dataset.kamarId, renderAllViews);
     } else if (action === "edit-profil") {
       openProfilModal();
     } else if (action === "edit-rekening") {

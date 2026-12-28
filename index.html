@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIKIKA — Sistem Informasi Kos Ika</title>
   <link rel="stylesheet" href="./css/tailwind.css?v=18" />
-  <link rel="stylesheet" href="./css/styles.css?v=18" />
-  <link rel="stylesheet" href="./css/booking.css?v=18" />
+  <link rel="stylesheet" href="./css/styles.css?v=26" />
+  <link rel="stylesheet" href="./css/booking.css?v=27" />
 </head>
 <body class="min-h-screen text-slate-900">
 
@@ -266,29 +266,19 @@
           </div>
 
           <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between"><span id="lap-periode-label" class="font-display text-xs font-bold text-slate-800">Daftar transaksi sewa</span></div>
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span id="lap-periode-label" class="font-display text-xs font-bold text-slate-800">Daftar transaksi sewa</span>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <select id="riwayat-filter-kamar" aria-label="Kamar dalam riwayat" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 focus:border-slate-900 focus:outline-none"><option value="Semua">Semua kamar</option></select>
+                <select id="riwayat-filter-status" aria-label="Status sewa dalam riwayat" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 focus:border-slate-900 focus:outline-none"><option value="Semua">Semua status sewa</option><option value="Berjalan">Sewa berjalan</option><option value="Selesai">Sewa selesai</option></select>
+              </div>
+            </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse table-precision" role="table">
-                <thead><tr><th>Kamar</th><th>Nama penghuni</th><th>Periode &amp; durasi</th><th class="text-right">Pembayaran</th><th class="text-right">Dokumen</th></tr></thead>
+                <thead><tr><th>Kamar</th><th>Nama penghuni</th><th>Periode &amp; durasi</th><th class="text-right">Pembayaran</th><th class="text-right">Aksi</th></tr></thead>
                 <tbody id="tbody-laporan-bulanan" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
               </table>
             </div>
-          </div>
-        </div>
-
-        <div class="surface-card overflow-hidden">
-          <div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div><h3 class="font-display text-sm font-bold text-slate-900">Riwayat sewa</h3><p class="text-xs text-slate-500 mt-0.5" id="riwayat-periode-label"></p></div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <select id="riwayat-filter-kamar" aria-label="Kamar dalam riwayat" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Semua">Semua kamar</option></select>
-              <select id="riwayat-filter-status" aria-label="Status sewa dalam riwayat" class="rounded-lg border border-slate-300 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none"><option value="Selesai">Sewa selesai</option><option value="Semua">Semua status sewa</option></select>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse table-precision" role="table">
-              <thead><tr><th>Kamar</th><th>Penghuni</th><th>Periode &amp; durasi</th><th class="text-right">Pembayaran</th><th class="text-right">Aksi</th></tr></thead>
-              <tbody id="tbody-riwayat-sewa" class="divide-y divide-slate-200/80 text-xs text-slate-700"></tbody>
-            </table>
           </div>
         </div>
       </section>
@@ -360,6 +350,6 @@
   <!-- 4. AREA KHUSUS CETAK (@media print) UNTUK KWITANSI [US-12] & LAPORAN [US-10] -->
   <div id="print-area"></div>
 
-  <script type="module" src="./js/bootstrap.js?v=20"></script>
+  <script type="module" src="./js/bootstrap.js?v=29"></script>
 </body>
 </html>
