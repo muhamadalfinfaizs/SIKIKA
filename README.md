@@ -2,7 +2,7 @@
 
 SIKIKA adalah aplikasi web Kelompok Entitas (IF 23 C) untuk Kost Ika. Pengelola mencatat kamar, penghuni, pembayaran, dan periode sewa. Pelanggan melihat katalog, mengajukan booking, dan mengirim bukti transfer.
 
-Dokumentasi proyek menetapkan **6 unit kamar Kost Ika**. Data awal menyediakan enam kamar, dan pengelola dapat menambah unit lewat menu **Data Kamar**. Jumlah pada dasbor mengikuti data di Supabase yang sedang dipakai.
+Data awal menyediakan **6 unit kamar Kost Ika**, dan pengelola dapat menambah unit baru secara dinamis melalui menu **Data Kamar**.
 
 [Board Scrum Kelompok Entitas](https://trello.com/b/HHrM9kGM/websitekosan)
 
@@ -29,9 +29,7 @@ Vercel menyajikan kedua halaman web. Kedua portal memakai proyek Supabase Cloud 
 | --- | --- | --- |
 | Pengelola | `Alfin` | `12345678` |
 
-Akun pengelola di atas tersedia pada proyek Supabase demo. Untuk menguji fitur pelanggan, buat akun melalui katalog. Deployment demo mengonfirmasi email secara otomatis, sehingga pelanggan bisa langsung masuk dengan email atau username.
-
-Katalog demo menampilkan enam kamar. Foto Kamar 05 dan 06 diberi label ilustrasi sementara. Unggah foto melalui **Data Kamar → Edit kamar** setelah menyiapkan data awal.
+Akun pengelola di atas tersedia pada proyek Supabase demo. Untuk menguji fitur pelanggan, buat akun melalui katalog; pada deployment demo email dikonfirmasi otomatis sehingga pelanggan dapat langsung masuk dengan email atau username.
 
 ## Instalasi Supabase Baru
 
@@ -45,9 +43,7 @@ Katalog demo menampilkan enam kamar. Foto Kamar 05 dan 06 diberi label ilustrasi
    | 3 | [Login dan aturan booking](supabase/migrations/20261228020000_03_login_dan_aturan_booking.sql) |
    | 4 | [Label foto ilustrasi](supabase/migrations/20261229040000_04_label_foto_ilustrasi.sql) |
 
-   Jalankan [seed.sql](supabase/seed.sql) untuk membuat enam kamar awal serta contoh profil dan rekening. Impor ini mengisi data simulasi. Foto kamar, pengguna Auth, dan bukti transfer dikelola terpisah lewat aplikasi atau Supabase.
-
-   Untuk impor dalam satu langkah, jalankan [ekspor SQL skema dan data demo](supabase/export-sikika-demo.sql) sebagai pengganti empat migrasi dan `seed.sql` di atas.
+   Jalankan [seed.sql](supabase/seed.sql) untuk mengisi data awal (enam kamar, profil kos, dan rekening contoh), atau jalankan [export-sikika-demo.sql](supabase/export-sikika-demo.sql) untuk mengimpor seluruh skema dan data awal dalam satu langkah.
 3. Di **Authentication → Users**, buat satu akun pengelola dengan email terkonfirmasi. Salin **User UID**, lalu jalankan SQL berikut dengan UID tersebut.
 
    ```sql
@@ -64,7 +60,7 @@ Katalog demo menampilkan enam kamar. Foto Kamar 05 dan 06 diberi label ilustrasi
 
 5. Di **Authentication → URL Configuration**, isi **Site URL** dengan domain web dan tambahkan URL lengkap katalog ke **Redirect URLs** untuk konfirmasi email pelanggan. Pada deployment SIKIKA, alamatnya `https://sikika-eight.vercel.app` dan `https://sikika-eight.vercel.app/katalog.html`. [Panduan Redirect URLs Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
 6. Isi `url` dan `publishableKey` di [js/supabase-config.js](js/supabase-config.js) dengan Project URL dan kunci `sb_publishable_…` proyek. Simpan kata sandi database, secret key, dan service-role key di luar repositori. [Panduan API keys Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
-7. Deploy frontend ke Vercel. Masuk sebagai pengelola, lengkapi profil kos dan rekening pembayaran, lalu unggah 1–4 foto per kamar dari **Data Kamar → Edit kamar**. Daftar akun pelanggan melalui katalog dan konfirmasi emailnya.
+7. Deploy frontend ke Vercel, lalu masuk sebagai pengelola untuk melengkapi profil kos, rekening pembayaran, dan foto kamar (1–4 foto per kamar) melalui **Data Kamar → Edit kamar**.
 
 ### Deployment Frontend di Vercel
 
