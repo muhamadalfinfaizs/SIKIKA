@@ -43,6 +43,7 @@ Katalog menampilkan kamar yang sudah memiliki foto. Unggah foto melalui **Data K
    | 1 | [Fondasi sewa](supabase/migrations/20261228000000_01_fondasi_sewa.sql) |
    | 2 | [Katalog dan peran](supabase/migrations/20261228010000_02_katalog_dan_peran.sql) |
    | 3 | [Login dan aturan booking](supabase/migrations/20261228020000_03_login_dan_aturan_booking.sql) |
+   | 4 | [Label foto ilustrasi](supabase/migrations/20261229040000_04_label_foto_ilustrasi.sql) |
 
    Jalankan [seed.sql](supabase/seed.sql) untuk membuat enam kamar awal serta contoh profil dan rekening. Impor ini mengisi data simulasi. Foto kamar, pengguna Auth, dan bukti transfer dikelola terpisah lewat aplikasi atau Supabase.
 3. Di **Authentication → Users**, buat satu akun pengelola dengan email terkonfirmasi. Salin **User UID**, lalu jalankan SQL berikut dengan UID tersebut.

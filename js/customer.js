@@ -39,13 +39,14 @@ function renderCatalog() {
     return `<article class="catalog-card">
       <div class="catalog-media">
         <div class="catalog-photo-empty">Foto belum tersedia</div>
-        <img class="catalog-photo" src="${escapeHtml(cover)}" loading="lazy" alt="Foto ${name}">
+        <img class="catalog-photo" src="${escapeHtml(cover)}" loading="lazy" alt="${room.foto_ilustrasi ? "Foto ilustrasi untuk" : "Foto"} ${name}">
       </div>
       <div class="catalog-card-body">
         <div class="catalog-card-title"><h2>${name}</h2>
           <span class="catalog-status ${room.tersedia ? "is-open" : ""}">${room.tersedia ? "Tersedia" : "Tidak tersedia"}</span>
         </div>
         <p class="catalog-room-meta">${escapeHtml(room.tipe)}${room.lantai ? ` · Lantai ${escapeHtml(room.lantai)}` : ""}</p>
+        ${room.foto_ilustrasi ? '<p class="form-hint">Foto ilustrasi sementara</p>' : ""}
         <p class="catalog-rate"><strong>${formatRupiah(room.harga_sewa)}</strong> <span>/ bulan</span></p>
         <div class="room-actions">
           <button type="button" class="secondary-button" data-detail="${id}">Lihat kamar</button>
@@ -266,6 +267,7 @@ function openDetail(room) {
     bodyHtml: `
       <div class="catalog-gallery">${room.photoUrls.map((url, index) =>
         `<a href="${escapeHtml(url)}" target="_blank" rel="noopener"><img src="${escapeHtml(url)}" alt="Foto kamar ${index + 1}"></a>`).join("")}</div>
+      ${room.foto_ilustrasi ? '<p class="form-hint">Foto ilustrasi sementara</p>' : ""}
       <section class="catalog-detail-section" aria-label="Informasi sewa">
         <p class="catalog-rate"><strong>${formatRupiah(room.harga_sewa)}</strong> <span>/ bulan</span></p>
         <p class="catalog-room-meta">${escapeHtml(room.tipe)}${room.lantai ? ` · Lantai ${escapeHtml(room.lantai)}` : ""}</p>
