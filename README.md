@@ -29,9 +29,9 @@ Vercel menyajikan kedua halaman web. Kedua portal memakai proyek Supabase Cloud 
 | --- | --- | --- |
 | Pengelola | `Alfin` | `12345678` |
 
-Akun pengelola di atas tersedia pada proyek Supabase yang sudah dikonfigurasi. Untuk menguji fitur pelanggan, daftar melalui katalog dan konfirmasi email sebelum masuk.
+Akun pengelola di atas tersedia pada proyek Supabase demo. Untuk menguji fitur pelanggan, buat akun melalui katalog. Deployment demo mengonfirmasi email secara otomatis, sehingga pelanggan bisa langsung masuk dengan email atau username.
 
-Katalog menampilkan kamar yang sudah memiliki foto. Unggah foto melalui **Data Kamar → Edit kamar** setelah menyiapkan data awal.
+Katalog demo menampilkan enam kamar. Foto Kamar 05 dan 06 diberi label ilustrasi sementara. Unggah foto melalui **Data Kamar → Edit kamar** setelah menyiapkan data awal.
 
 ## Instalasi Supabase Baru
 
@@ -46,6 +46,8 @@ Katalog menampilkan kamar yang sudah memiliki foto. Unggah foto melalui **Data K
    | 4 | [Label foto ilustrasi](supabase/migrations/20261229040000_04_label_foto_ilustrasi.sql) |
 
    Jalankan [seed.sql](supabase/seed.sql) untuk membuat enam kamar awal serta contoh profil dan rekening. Impor ini mengisi data simulasi. Foto kamar, pengguna Auth, dan bukti transfer dikelola terpisah lewat aplikasi atau Supabase.
+
+   Untuk impor dalam satu langkah, jalankan [ekspor SQL skema dan data demo](supabase/export-sikika-demo.sql) sebagai pengganti empat migrasi dan `seed.sql` di atas.
 3. Di **Authentication → Users**, buat satu akun pengelola dengan email terkonfirmasi. Salin **User UID**, lalu jalankan SQL berikut dengan UID tersebut.
 
    ```sql
