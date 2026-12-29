@@ -1,7 +1,9 @@
-# Supabase
+# Backend Supabase SIKIKA
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+Supabase Cloud menangani PostgreSQL, autentikasi, penyimpanan foto dan bukti transfer, serta sinkronisasi data SIKIKA. Frontend tersedia di [Vercel](https://sikika-eight.vercel.app/).
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
+- [Migrasi](migrations/) membentuk skema, kebijakan akses, dan fungsi transaksi.
+- [Seed](seed.sql) mengisi contoh profil, rekening, dan enam kamar awal.
+- [sikika-login](functions/sikika-login/index.ts) menangani login dengan username.
 
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+Panduan pemasangan ada di [Instalasi Supabase Baru](../README.md#instalasi-supabase-baru). Dalam pengaturan Auth, pakai domain Vercel sebagai **Site URL** dan [URL katalog](https://sikika-eight.vercel.app/katalog.html) sebagai **Redirect URL** konfirmasi email pelanggan. Simpan kredensial privat di luar repositori.

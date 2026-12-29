@@ -18,16 +18,10 @@ Dokumentasi proyek menetapkan **6 unit kamar Kost Ika**. Data awal menyediakan e
 
 ## Menjalankan Aplikasi
 
-Siapkan Python 3, browser, dan koneksi internet ke Supabase. Jalankan perintah berikut dari folder proyek.
+- [Portal pengelola](https://sikika-eight.vercel.app/) melayani pengelolaan kamar, data penghuni, dan transaksi sewa. Masuk dengan akun pengelola.
+- [Katalog pelanggan](https://sikika-eight.vercel.app/katalog.html) menampilkan informasi kamar untuk publik. Masuk dengan akun pelanggan untuk mengajukan booking.
 
-```powershell
-python -m http.server 8080 --bind 127.0.0.1
-```
-
-- [Portal pengelola](http://127.0.0.1:8080/) melayani operasional kos.
-- [Katalog pelanggan](http://127.0.0.1:8080/katalog.html) dapat dibuka tanpa login. Login diperlukan untuk mengajukan booking.
-
-Server HTTP lokal menyajikan HTML, CSS, dan JavaScript. Kedua portal memakai proyek Supabase yang ditetapkan di [js/supabase-config.js](js/supabase-config.js). Tekan **Ctrl+C** untuk menghentikan server.
+Vercel menyajikan kedua halaman web. Kedua portal memakai proyek Supabase Cloud yang ditetapkan di [js/supabase-config.js](js/supabase-config.js).
 
 ### Akun Uji
 
@@ -65,9 +59,19 @@ Katalog menampilkan kamar yang sudah memiliki foto. Unggah foto melalui **Data K
    supabase functions deploy sikika-login --project-ref PROJECT_REF --use-api --no-verify-jwt
    ```
 
-5. Di **Authentication → URL Configuration → Redirect URLs**, izinkan `http://127.0.0.1:8080/katalog.html` dan URL katalog pada hosting jika dipublikasikan. Tautan ini dipakai setelah konfirmasi email pelanggan. [Panduan Redirect URLs Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
+5. Di **Authentication → URL Configuration**, isi **Site URL** dengan domain web dan tambahkan URL lengkap katalog ke **Redirect URLs** untuk konfirmasi email pelanggan. Pada deployment SIKIKA, alamatnya `https://sikika-eight.vercel.app` dan `https://sikika-eight.vercel.app/katalog.html`. [Panduan Redirect URLs Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
 6. Isi `url` dan `publishableKey` di [js/supabase-config.js](js/supabase-config.js) dengan Project URL dan kunci `sb_publishable_…` proyek. Simpan kata sandi database, secret key, dan service-role key di luar repositori. [Panduan API keys Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
-7. Jalankan server lokal. Masuk sebagai pengelola, lengkapi profil kos dan rekening pembayaran, lalu unggah 1–4 foto per kamar dari **Data Kamar → Edit kamar**. Daftar akun pelanggan melalui katalog dan konfirmasi emailnya.
+7. Deploy frontend ke Vercel. Masuk sebagai pengelola, lengkapi profil kos dan rekening pembayaran, lalu unggah 1–4 foto per kamar dari **Data Kamar → Edit kamar**. Daftar akun pelanggan melalui katalog dan konfirmasi emailnya.
+
+### Deployment Frontend di Vercel
+
+Impor repositori di Vercel. Gunakan branch produksi `master`, preset **Other**, dan direktori root `.`. Isi **Build Command** dengan perintah berikut dan tetapkan **Output Directory** ke `dist`.
+
+```sh
+mkdir -p dist && cp index.html katalog.html dist/ && cp -R css js dist/
+```
+
+Hasil deployment memuat HTML, CSS, dan JavaScript. Migrasi, seed, dan fungsi login tetap tersedia di folder [supabase/](supabase/) untuk instalasi backend.
 
 ## Alur Booking dan Pembayaran
 
@@ -83,6 +87,7 @@ Bukti transfer tersimpan privat. Pemesan hanya dapat mengakses buktinya sendiri,
 
 | Bagian | Teknologi dan berkas |
 | --- | --- |
+| Hosting frontend | Vercel ([SIKIKA](https://sikika-eight.vercel.app/)) |
 | Frontend statis | HTML5 ([index.html](index.html), [katalog.html](katalog.html)), Tailwind CSS 3.4.17, dan JavaScript ES Modules ([js/](js/)) |
 | Basis data | Supabase PostgreSQL, RLS, fungsi RPC transaksional, dan Realtime ([migrasi](supabase/migrations/)) |
 | Autentikasi | Supabase Auth dan Edge Function Deno/TypeScript [sikika-login](supabase/functions/sikika-login/index.ts) |
